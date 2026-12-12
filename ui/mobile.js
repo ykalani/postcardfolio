@@ -1,7 +1,6 @@
 (() => {
   const mobile = matchMedia('(max-width:650px)');
   const nav = document.querySelector('.scene-nav');
-  const toggle = document.querySelector('.painting-toggle');
   const sheet = document.querySelector('.paper-sheet');
   const content = sheet?.querySelector('.paper-content');
   const card = document.querySelector('.postcard');
@@ -17,36 +16,11 @@
     event.preventDefault();
     homeLink.click();
   });
-  let savedScroll = 0;
-  let inerted = [];
-
-  function expand(open) {
-    open = open && mobile.matches;
-    if (open === document.body.classList.contains('viewing')) return;
-    if (open) {
-      savedScroll = window.scrollY;
-      inerted = [...document.body.children]
-        .filter(child => child !== document.querySelector('main') && !child.classList.contains('cloud-curtain'))
-        .map(child => [child, child.inert]);
-      inerted.forEach(([child]) => { child.inert = true; });
-    } else {
-      inerted.forEach(([child, wasInert]) => { child.inert = wasInert; });
-      inerted = [];
-    }
-    document.body.classList.toggle('viewing', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close painting' : 'Expand painting');
-    if (!open) window.scrollTo(0, savedScroll);
-  }
-  toggle.addEventListener('click', () => expand(!document.body.classList.contains('viewing')));
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     const menuWasOpen = menu.open;
     menu.open = false;
-    if (document.body.classList.contains('viewing')) {
-      expand(false);
-      toggle.focus({ preventScroll: true });
-    } else if (menuWasOpen) menu.querySelector('summary').focus();
+    if (menuWasOpen) menu.querySelector('summary').focus();
   });
   document.addEventListener('click', event => {
     if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
@@ -56,7 +30,6 @@
   });
 
   function layout() {
-    expand(false);
     menu.open = false;
     if (mobile.matches) {
       if (!home) {
@@ -87,9 +60,9 @@
     }
   }
   mobile.addEventListener('change', layout);
-  addEventListener('pagehide', () => { expand(false); menu.open = false; });
+  addEventListener('pagehide', () => { menu.open = false; });
   addEventListener('pageshow', event => {
-    if (event.persisted) { expand(false); menu.open = false; }
+    if (event.persisted) menu.open = false;
   });
   layout();
 })();

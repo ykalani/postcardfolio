@@ -70,11 +70,12 @@ async function pixels(page) {
           await summary.click();
           assert.equal(await page.locator('.journal-bar details').evaluate(details=>details.open),false,`${route}: mobile menu closes`);
         }
-        const toggle=page.locator('.painting-toggle');
-        await toggle.click();
-        assert.ok(await page.locator('main').evaluate(main=>main.getBoundingClientRect().height>=innerHeight-1),`${route}: expanded painting fills viewport`);
-        await toggle.click();
-        assert.ok(await page.locator('main').evaluate(main=>main.getBoundingClientRect().height<innerHeight),`${route}: painting closes`);
+        assert.equal(await page.locator('.painting-caption').isVisible(),true,`${route}: painting caption is visible`);
+        assert.equal(await page.locator('.painting-toggle').count(),0,`${route}: no painting expansion button`);
+        const stageHeight=await page.locator('main').evaluate(main=>main.getBoundingClientRect().height);
+        await page.locator('main').click({position:{x:viewport.width/2,y:stageHeight/2}});
+        assert.equal(await page.locator('body').evaluate(body=>body.classList.contains('viewing')),false,`${route}: tapping painting does not expand it`);
+        assert.equal(await page.locator('main').evaluate(main=>main.getBoundingClientRect().height),stageHeight,`${route}: painting remains at its initial height`);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${route}: mobile interaction has no horizontal overflow`);
       }
       await page.evaluate(()=>{window.pauseScene(true);window.seekScene(0);});
