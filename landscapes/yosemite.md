@@ -37,14 +37,14 @@ Use the shared Playwright checks for stills, a motion sequence, performance, and
 
 - Existing guide: `assets/yosemite-guide.jpg`.
 - Existing terrain cache: `assets/yosemite-painting.webp`.
-- Existing implementation: `scene.js`; framing: `style.css`.
+- Existing implementation: `scenes/yosemite.js`; framing: `ui/base.css`.
 - [Asset credits](../assets/CREDITS.md): EF5's CC0 Tunnel View photograph and its exact source/license links.
 
 Retain these existing paths. Do not migrate Yosemite into a new asset directory merely to match new scenes, and do not overwrite uncommitted scene or painting edits.
 
 ## Current runtime and verification
 
-The finished display painting and common/foreground atlases are prebuilt; normal visits do not load the Yosemite reference guide. Local authoring still uses the CC0 guide and `?bake=1`. `scripts/bake-assets.cjs` regenerates the detailed terrain, display cache,96 painted canopy patches, pine-only loose leaves, common live atlas, three foreground atlases, and transition-cloud atlas. Keep the source image authoring-only in Vercel exclusions.
+The finished display painting and common/foreground atlases are prebuilt; normal visits do not load the Yosemite reference guide. Local authoring still uses the CC0 guide and `?bake=1`. `scripts/bake/yosemite.cjs` regenerates the detailed terrain, display cache,96 painted canopy patches, pine-only loose leaves, common live atlas, three foreground atlases, and transition-cloud atlas. Keep the source image authoring-only in Vercel exclusions.
 
 Portrait focus was adjusted to58.5% across the logical canvas so Bridalveil Fall clears the right edge; the160svh height and centered initial scroll remain. The deterministic QA hook measures actual visible birds against skyline and viewport clipping. Recheck occupancy after framing changes; never inherit a previous100% result as a guarantee for new crops.
 
@@ -55,7 +55,7 @@ Home uses matching `brush3` display, live manifest, and foreground atlases. The 
 
 The upper bough uses the transparent painted source `assets/yosemite-pine-bough.png`, with connected irregular forks, coarse layered pine fans, open gaps, and a muted palette referenced from the existing pine. Keep its aspect ratio, modest scale, and attachment beyond the right edge; regenerate the bird-occlusion mask when rebaking. Normal visits use the baked atlas and do not load this authoring source.
 
-Use `node scripts/bake-assets.cjs --foreground-only` to regenerate these layers from the existing terrain painting without repainting the granite. The normal bake command still rebuilds the complete painting. Verify desktop, portrait, wide crops, motion, and bird occupancy after changing branch geometry.
+Use `node scripts/bake/yosemite.cjs --foreground-only` to regenerate these layers from the existing terrain painting without repainting the granite. The normal bake command still rebuilds the complete painting. Verify desktop, portrait, wide crops, motion, and bird occupancy after changing branch geometry.
 
 Background foliage receives a cool atmospheric glaze that fades out toward the near trees. Bake it into the display and canopy layers; retain the ungraded terrain cache so repeated bakes cannot compound the grade. Preserve the warm foreground highlights and the granite and sky values.
 

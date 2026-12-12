@@ -16,7 +16,7 @@ Yosemite's painted cloud banks travel only left to right, with recurring gaps be
 
 Preserve the 160svh stage. Focus at .54 across the painting and start at .7 scroll to show the dunes and waving foreground together. Scrolling upward reveals the snowy peaks and more sky.
 
-The scene uses the v12 painting, fallback, and paired live caches. Bake only Projects with `node scripts/bake-landscapes.cjs projects`. Test Projects at 1600 and 390 pixels, inspect stills and a short motion comparison, and verify that clouds stay behind the mountains. Normal visits use cached art, never the supplied photograph.
+The scene uses the v12 painting, fallback, and paired live caches. Bake only Projects with `node scripts/bake/landscapes.cjs projects`. Test Projects at 1600 and 390 pixels, inspect stills and a short motion comparison, and verify that clouds stay behind the mountains. Normal visits use cached art, never the supplied photograph.
 
 ## Contrast and foreground brush (v9)
 

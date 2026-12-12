@@ -1,12 +1,37 @@
 # Postcardfolio
-- Home: Yosemite.
-- Experience (`/experiences`): Hawaiʻi Volcanoes.
-- Projects (`/projects`): Great Sand Dunes.
-- Writing: Pictured Rocks, using the supplied arch-and-kayaks photo.
-- Tech Blog: Beaumont Tower.
-- About: Lake Louise (Banff).
 
-Plain HTML, CSS and JavaScript. 
+Static HTML, CSS and JavaScript. Read [AGENTS.md](AGENTS.md) before editing.
+
+## Route map
+
+| Route | Content | Landscape | Renderer |
+| --- | --- | --- | --- |
+| `/` | [index.html](index.html) | Yosemite | [yosemite.js](scenes/yosemite.js) |
+| `/experiences` | [experiences.html](experiences.html) | Hawaiʻi Volcanoes | [hawaii-volcanoes.js](scenes/hawaii-volcanoes.js) |
+| `/projects` | [projects.html](projects.html) | Great Sand Dunes | [great-sand-dunes.js](scenes/great-sand-dunes.js) |
+| `/writing` | [writing.html](writing.html) | Pictured Rocks | [sleeping-bear.js](scenes/sleeping-bear.js) |
+| `/tech-blog` | [tech-blog.html](tech-blog.html) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
+| `/about` | [about.html](about.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
+
+Photo attribution lives in [credits.html](credits.html). Olympic has no active route.
+
+## Shared files
+
+- [ui/](ui/) pairs styles and behavior by feature. Start with `base.css` for layout and navigation, `cloud-transition` for page transitions, `postcard` for Home and About, and `paper` for the other four pages.
+- [scenes/scene-painter.js](scenes/scene-painter.js) loads paintings and motion layers for every route except Yosemite, which has its own loader. [brush-painting.js](scenes/brush-painting.js) provides shared painting tools.
+- [landscapes/](landscapes/) contains design notes by renderer name. [assets/](assets/) uses the same names, with Yosemite files prefixed `yosemite-` directly under `assets/`. See [LANDSCAPE_PLAYBOOK.md](LANDSCAPE_PLAYBOOK.md) for the painting workflow.
+- [scripts/](scripts/) contains local tools. [archive/](archive/) holds historical work. Vercel excludes both via [.vercelignore](.vercelignore).
+
+## Local checks
+
+Run `npm run check` for syntax, page links and asset checks. Start the site with `npm run dev` and run the following in a second PowerShell terminal with Playwright and Chromium available.
+
+```powershell
+$env:SCENE_URL = 'http://127.0.0.1:5173'
+npm run check:browser
+```
+
+For an external installation, set `PLAYWRIGHT_MODULE` to the Playwright package directory and `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to the browser executable. Screenshots and the report go to `QA_OUTPUT` or the system temporary directory under `postcardfolio-scene-qa`.
 
 will eventually be featured in a tech blog! 
 tech blog link: 

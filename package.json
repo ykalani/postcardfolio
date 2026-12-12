@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "node server.mjs",
-    "start": "node server.mjs",
-    "check": "node check.mjs",
-    "check:browser": "node scripts/check-landscapes.cjs",
-    "bake:landscapes": "node scripts/bake-landscapes.cjs",
-    "bake:yosemite": "node scripts/bake-assets.cjs"
+    "dev": "node scripts/server.mjs",
+    "start": "node scripts/server.mjs",
+    "check": "node scripts/check.mjs",
+    "check:browser": "node scripts/check/landscapes.cjs",
+    "bake:landscapes": "node scripts/bake/landscapes.cjs",
+    "bake:yosemite": "node scripts/bake/yosemite.cjs"
   }
 }

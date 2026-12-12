@@ -4,6 +4,14 @@ type: instructions
 
 # Repository Instructions
 
+## Finding files
+
+Start with the [route map](README.md#route-map). Edit page content in the root HTML files, shared interface code in `ui/`, and painting or animation logic in `scenes/`. Match the scene name to `landscapes/<name>.md` for design notes. Use the page and renderer to identify active asset versions. Exclude `archive/` from routine searches with `rg -g '!archive/**' <pattern>`.
+
+Run commands from the repository root. See [local checks](README.md#local-checks) for server and Playwright setup. Browser checks live in `scripts/check/` and art generators in `scripts/bake/`.
+
+## Editing and release
+
 Read [ART_DIRECTION.md](ART_DIRECTION.md) before making visual changes. All additions must match the project's established brush-painted style, including animated effects.
 
 After changing any files in this repository, run the relevant checks, commit the changes, and deploy to Vercel production by default. Do not ask for confirmation unless the user explicitly requests a different workflow.

@@ -34,7 +34,7 @@ The scene module is `scenes/beaumont.js`, using the shared `startScene` pipeline
 
 Check source/copy byte equality, scene syntax, exact center-cover crop, and that foliage cutouts exclude the clock and masonry. Keep browser verification scoped to Beaumont when only this scene changes.
 
-Current runtime caches are the v9 edition. `scripts/check-beaumont-branches.cjs` verifies opaque silhouettes, cleared resting flowers, and at least ten scene pixels of actual tip travel per flowering cluster, plus desktop/mobile motion screenshots.
+Current runtime caches are the v9 edition. `scripts/check/beaumont-branches.cjs` verifies opaque silhouettes, cleared resting flowers, and at least ten scene pixels of actual tip travel per flowering cluster, plus desktop/mobile motion screenshots.
 
 
 ## Local tower detail edition

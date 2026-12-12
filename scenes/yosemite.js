@@ -36,7 +36,7 @@
       const col=pigment(x,y),at=(y*W+x)*4;
       graded[at]=col.r;graded[at+1]=col.g;graded[at+2]=col.b;graded[at+3]=255;
     }
-    const {paintBrushwork}=await import('./scenes/brush-painting.js');
+    const {paintBrushwork}=await import('./brush-painting.js');
     await paintBrushwork({ctx:p,pixels:graded,width:W,height:H,random:rand,
       background:'#bdc8bd',
       angle:(x,y)=>{const material=pigment(x,y);return material.sky?-.04:material.leaf?-1.05+Math.sin(x*.02+y*.017)*.5:1.45;}});
@@ -291,7 +291,7 @@
     }
     c.clearRect(0,0,900,260);
     const savedSeed=seed;seed=8623;
-    const {paintBrushwork}=await import('./scenes/brush-painting.js');
+    const {paintBrushwork}=await import('./brush-painting.js');
     await paintBrushwork({ctx:c,pixels:samples,width:900,height:260,random:rand,scale:.55,
       angle:(x,y)=>-.55+Math.sin(x*.025+y*.021)*.7});
     c.globalCompositeOperation='destination-in';c.drawImage(silhouette,0,0);c.globalCompositeOperation='source-over';

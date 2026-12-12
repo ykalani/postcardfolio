@@ -204,7 +204,7 @@ All brushwork and masks are prepared offline. During ordinary visits there is no
 
 If a live atlas fails, retain the static painting. If the optimized display image fails, try the older cached terrain as a static fallback. Do **not** download the guide and attempt to repaint the scene on a visitor’s device.
 
-For authoring, run the local dev server and use `?bake=1`. The guide is allowed only in this explicit local authoring path. `window.paintLandscape()` can rebuild the terrain; `window.exportPainting()` exports its cache. After changing art or animation masks, run `scripts/bake-assets.cjs` against the local server. Set `PLAYWRIGHT_MODULE` to an installed Playwright module if it is not installed in the project. The baker exports the display, common atlas, three foreground atlases, manifest and cloud curtain. No Playwright dependency is shipped to visitors.
+For authoring, run the local dev server and use `?bake=1`. The guide is allowed only in this explicit local authoring path. `window.paintLandscape()` can rebuild the terrain; `window.exportPainting()` exports its cache. After changing art or animation masks, run `scripts/bake/yosemite.cjs` against the local server. Set `PLAYWRIGHT_MODULE` to an installed Playwright module if it is not installed in the project. The baker exports the display, common atlas, three foreground atlases, manifest and cloud curtain. No Playwright dependency is shipped to visitors.
 
 Version the display, manifest and matching atlas filenames together before shipping a new set; current Yosemite assets use `p2`. HTML preload URLs and runtime URLs must match. Asset caching is one hour, so stale metadata must never be paired with new atlas coordinates.
 
@@ -213,7 +213,7 @@ Version the display, manifest and matching atlas filenames together before shipp
 
 The four new scenes follow the same authoring/runtime boundary. Normal visits load `painting.webp` immediately, then `live-v1.json` and `live-v1.webp`. The metadata records the actual painted cutout rectangles, fixed motion origins, source-derived masks, and seeded movement parameters. The loader restores cached canvas layers from the atlas without downloading a guide, reading pixel data, classifying terrain, or painting new sprites. If live assets fail, retain static art. If the primary painting fails, use the smaller `fallback.webp`; do not generate terrain on a visitor's device.
 
-`?repaint=1` is the explicit local authoring path. `scripts/bake-landscapes.cjs` creates the original terrain painting, small fallback, live atlas, and matching metadata. Reference guides stay in Git and are excluded from Vercel deployment. Use new paired live-pack filenames after structural changes so cached metadata cannot reference an incompatible atlas. A guide failure during authoring is an error; a guide is never a normal visitor dependency.
+`?repaint=1` is the explicit local authoring path. `scripts/bake/landscapes.cjs` creates the original terrain painting, small fallback, live atlas, and matching metadata. Reference guides stay in Git and are excluded from Vercel deployment. Use new paired live-pack filenames after structural changes so cached metadata cannot reference an incompatible atlas. A guide failure during authoring is an error; a guide is never a normal visitor dependency.
 
 ## 7. Layering and art direction
 
@@ -291,7 +291,7 @@ https://www.clash.ninja/images/content/what-are-the-clouds-clouding-problems-2.j
 
 The implementation uses original painted clouds, not extracted game assets. Study the big overlapping banks, pale blue-gray folds and near-opaque warm centers.
 
-Current files are `cloud-transition.js`, `cloud-transition.css`, the shared navigation styles in `style.css`, and all six HTML pages. Links use relative clean URLs so they work beneath `/postcardfolio/`. The local server and Vercel map clean section URLs to their HTML pages. Keep this prefix-safe behavior. The arrival marker records the destination pathname and is consumed once, including on pages that also contain outgoing links.
+Current files are `ui/cloud-transition.js`, `ui/cloud-transition.css`, the shared navigation styles in `ui/base.css`, and all six HTML pages. Links use relative clean URLs so they work beneath `/postcardfolio/`. The local server and Vercel map clean section URLs to their HTML pages. Keep this prefix-safe behavior. The arrival marker records the destination pathname and is consumed once, including on pages that also contain outgoing links.
 
 Flow:
 
@@ -413,7 +413,7 @@ The upper Yosemite branch was restored and is part of Home. Preserve the existin
 
 New scenes use `liveVersion:2`, `painting-v2.webp`, `fallback-v2.webp`, and matching `live-v2.json`/`live-v2.webp`. Existing Volcanoes and Great Sand Dunes retain their original v1 packs; Home retains its p2 atlas set. `sourceY` is an optional vertical crop anchor for local authoring, used by Banff to keep mountain walls, lake, and canoe foreground in one coherent full-bleed crop. No stretching or invented side-fill is used.
 
-Rebake only the three new/replacement scenes with `node scripts/bake-landscapes.cjs writing about tech-blog`. Normal visits still do not fetch source guides. Browser checks cover all six destinations at four viewport sizes, including navigation, Back, live/static fallback, and unchanged Yosemite bird occupancy. Blog articles and publishing workflows are separate from the landscape destination.
+Rebake only the three new/replacement scenes with `node scripts/bake/landscapes.cjs writing about tech-blog`. Normal visits still do not fetch source guides. Browser checks cover all six destinations at four viewport sizes, including navigation, Back, live/static fallback, and unchanged Yosemite bird occupancy. Blog articles and publishing workflows are separate from the landscape destination.
 
 ## Foreground and distance
 
