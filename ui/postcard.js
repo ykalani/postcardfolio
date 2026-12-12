@@ -4,7 +4,7 @@
   const show = document.querySelector('#show-postcard');
   const putAway = document.querySelector('#put-away');
   function land() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(max-width:650px), (prefers-reduced-motion: reduce)').matches) return;
     card.getAnimations().forEach(animation => animation.cancel());
     card.animate([
       {transform: 'translate(-110vw,10vh) rotate(-8deg)'},

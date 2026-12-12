@@ -48,7 +48,7 @@
   }
   function fit(){
     const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=document.querySelector('main').clientHeight;
-    scale=Math.max(w/W,h/H);ox=w*.5-W*scale*(w<650?.585:.5);oy=(h-H*scale)*.5;
+    scale=Math.max(w/W,h/H);ox=Math.min(0,Math.max(w-W*scale,w*.5-W*scale*(w<=650?.585:.5)));oy=(h-H*scale)*.5;
     for(const c of [canvas,motion]){
       if(c.width!==Math.round(w*dpr))c.width=Math.round(w*dpr);
       if(c.height!==Math.round(h*dpr))c.height=Math.round(h*dpr);
@@ -493,13 +493,10 @@
     }
     return visible;
   };
+  new ResizeObserver(fit).observe(document.querySelector('main'));
   let timer;addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{fit();if(liveReady&&foregroundManifest)loadVisibleForeground();},100);});
   addEventListener('visibilitychange',()=>{last=performance.now();});
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   window.breezePaused=reduce.matches;reduce.addEventListener('change',e=>{window.breezePaused=e.matches;if(e.matches)fit();});
   fit();requestAnimationFrame(animate);
-  if(matchMedia('(max-width:650px)').matches){
-    history.scrollRestoration='manual';
-    requestAnimationFrame(()=>scrollTo({top:(document.documentElement.scrollHeight-innerHeight)/2,behavior:'instant'}));
-  }
 })();

@@ -146,7 +146,7 @@ export async function startScene(options) {
     if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,hydrate(item,atlas)]));
     return value;
   }
-  fit();addEventListener('resize',fit);
+  fit();new ResizeObserver(fit).observe(document.querySelector('main'));
   const authoring = new URLSearchParams(location.search).has('repaint');
   try {
     if (authoring) {await loadGuide();await paint();}
@@ -172,7 +172,6 @@ export async function startScene(options) {
     notice.textContent='The painting could not load. Please try again.';
     document.querySelector('main').append(notice);console.error(error);
   }
-  if (innerWidth <= 650) requestAnimationFrame(() => scrollTo(0, Math.max(0, (document.documentElement.scrollHeight - innerHeight) * (options.initialScroll ?? .5))));
   function tick(now) {
     if (!document.hidden && !reduced.matches && !window.scenePaused && prepared) {
       if (previous) elapsed += Math.min((now - previous) / 1000, .1);

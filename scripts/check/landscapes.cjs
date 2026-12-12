@@ -46,8 +46,37 @@ async function pixels(page) {
       }));
       assert.equal(layout.overflow,false,`${route}: horizontal overflow`);
       assert.equal(layout.nav,6);assert.equal(layout.current,1);
-      for(const r of layout.links) assert.ok(r.x>=0&&r.right<=viewport.width&&r.top>=0&&r.bottom<=viewport.height,`${route}: navigation outside viewport`);
-      if(viewport.width<=650) assert.ok(layout.scroll>0&&layout.stage>viewport.height,`${route}: mobile stage/initial scroll`);
+      if(viewport.width>650) for(const r of layout.links) assert.ok(r.x>=0&&r.right<=viewport.width&&r.top>=0&&r.bottom<=viewport.height,`${route}: navigation outside viewport`);
+      if(viewport.width<=650) {
+        assert.equal(layout.scroll,0,`${route}: mobile starts at the top`);
+        assert.ok(layout.stage/viewport.height>=.30&&layout.stage/viewport.height<=.41,`${route}: mobile hero height ${layout.stage/viewport.height}`);
+        if(route && route!=='about') {
+          assert.equal(await page.locator('.paper-content').isVisible(),true,`${route}: paper content is visible`);
+          assert.equal(await page.locator('.paper-content').evaluate(content=>content.parentElement===document.body),true,`${route}: paper content is inline`);
+        }
+        const visibleLinks=async()=>page.locator('.scene-nav a:visible').evaluateAll(links=>links.map(link=>{
+          const rect=link.getBoundingClientRect();return{height:rect.height,top:rect.top,bottom:rect.bottom};
+        }));
+        const assertTapTargets=(links,label)=>{
+          assert.equal(links.length,5,`${route}: ${label} shows five links`);
+          for(const link of links) assert.ok(link.height>=44,`${route}: ${label} link is at least 44px tall`);
+        };
+        if(!route) assertTapTargets(await visibleLinks(),'home navigation');
+        else {
+          const summary=page.locator('.journal-bar summary');
+          await summary.click();
+          assert.equal(await page.locator('.journal-bar details').evaluate(details=>details.open),true,`${route}: mobile menu opens`);
+          assertTapTargets(await visibleLinks(),'mobile menu');
+          await summary.click();
+          assert.equal(await page.locator('.journal-bar details').evaluate(details=>details.open),false,`${route}: mobile menu closes`);
+        }
+        const toggle=page.locator('.painting-toggle');
+        await toggle.click();
+        assert.ok(await page.locator('main').evaluate(main=>main.getBoundingClientRect().height>=innerHeight-1),`${route}: expanded painting fills viewport`);
+        await toggle.click();
+        assert.ok(await page.locator('main').evaluate(main=>main.getBoundingClientRect().height<innerHeight),`${route}: painting closes`);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${route}: mobile interaction has no horizontal overflow`);
+      }
       await page.evaluate(()=>{window.pauseScene(true);window.seekScene(0);});
       const first=await pixels(page);
       await page.screenshot({path:path.join(output,`${route||'home'}-${viewport.width}-t0.png`)});

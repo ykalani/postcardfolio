@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="ui/cloud-transition.css">
   <script type="module" src="scenes/sleeping-bear.js"></script>
   <script src="ui/cloud-transition.js" defer></script>
+  <link rel="stylesheet" href="ui/mobile.css">
+  <script src="ui/mobile.js" defer></script>
 </head>
 <body>
   <main aria-label="Pictured Rocks, painted and alive">
@@ -22,8 +24,8 @@
     <canvas id="landscape" aria-hidden="true"></canvas>
     <canvas id="motion" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
+    <button class="painting-toggle" type="button" aria-expanded="false" aria-label="Expand painting"><span>Pictured Rocks, Michigan</span></button>
   </main>
-  <a class="scene-credit" href="credits.html#pictured-rocks">image credits</a>
   <button type="button" class="content-slip" aria-controls="paper-sheet" aria-expanded="false" aria-haspopup="dialog">
     <span>Writing</span>
     <svg class="paper-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
@@ -41,6 +43,7 @@
       <p>For the technical side of what I’m building, visit the <a href="tech-blog">tech blog</a>.</p>
     </div>
   </dialog>
+  <a class="scene-credit" href="credits.html#pictured-rocks">image credits</a>
   <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link>home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link aria-current="page">writing</a><a href="tech-blog" data-cloud-link>tech blog</a><a href="about" data-cloud-link>about</a></nav>
 </body>
 </html>
