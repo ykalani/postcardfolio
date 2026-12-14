@@ -1,4 +1,4 @@
-.painting-caption,.mobile-intro{display:none}
+.painting-caption{display:none}
 @media(max-width:650px){
   body{background-color:#faf5e8;min-height:100svh;padding-bottom:max(24px,env(safe-area-inset-bottom))}
   main{overflow:hidden;box-shadow:0 3px 9px #493a2429}
@@ -9,7 +9,6 @@
   .postcard{position:relative;visibility:visible;aspect-ratio:auto;transform:none;background:none;border:none;box-shadow:none;padding:30px 7vw 18px}
   .postcard h2{position:static;font-size:34px;margin:0 0 12px}
   .postcard-stamp{top:27px;right:8vw}
-  .mobile-intro{display:block;font:17px/1.5 Georgia,serif;margin:0;padding-right:67px}
   .paper-content{padding:28px 7vw 12px}
   .paper-content h2{margin-bottom:14px;font-size:35px}
   .paper-intro{margin-bottom:22px}

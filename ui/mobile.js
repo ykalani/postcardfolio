@@ -4,7 +4,7 @@
   const sheet = document.querySelector('.paper-sheet');
   const content = sheet?.querySelector('.paper-content');
   const card = document.querySelector('.postcard');
-  const home = !!document.querySelector('.mobile-intro');
+  const home = nav?.querySelector('[aria-current=page]')?.getAttribute('href') === './';
   const bar = document.createElement('header');
   bar.className = 'journal-bar';
   bar.innerHTML = '<a href="./">Yash Kalani</a><details><summary>Menu</summary></details>';
