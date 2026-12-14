@@ -18,3 +18,9 @@ html[data-postcard-ready] .postcard{visibility:visible}
 @media(max-width:650px){.postcard-stage{padding:28px 24px 125px}.postcard{padding:24px}.postcard-stamp{right:22px;top:20px;width:49px;height:61px;font-size:10px}.postcard h2{position:absolute;left:24px;bottom:24px;margin:0;font-size:32px}}
 @media(max-height:550px){.postcard{width:min(560px,100%);max-height:calc(100svh - 130px)}.postcard h2{font-size:32px}}
 .postcard,.postcard-return{background-image:var(--paper-texture);background-size:240px 240px}
+
+
+/* A place-specific photo stamp; the profile stamp stays on the postcard. */
+.scene-photo-stamp{position:absolute;z-index:2;left:max(24px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:clamp(70px,7vw,100px);margin:0;padding:5px;background:#faf5e8 var(--paper-texture);border:1px dashed #a69c81;outline:1px solid #faf5e8;outline-offset:2px;box-shadow:2px 5px 14px #1c2a284a;transform:rotate(-6deg)}
+.scene-photo-stamp img{display:block;width:100%;height:auto}
+@media(max-width:650px){.scene-photo-stamp{left:auto;right:max(16px,env(safe-area-inset-right));bottom:14px;width:clamp(54px,17vw,78px);padding:4px;transform:rotate(5deg)}}
