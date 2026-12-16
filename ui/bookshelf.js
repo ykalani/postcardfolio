@@ -49,7 +49,9 @@ function updateArrows() {
   previous.disabled = shelf.scrollLeft < 1;
   next.disabled = shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 1;
 }
+let arrowUsed = false;
 function selectBook() {
+  arrowUsed = false;
   for (const book of shelf.children) {
     const open = book.dataset.slug === location.hash.slice(1);
     book.setAttribute('aria-pressed', String(open));
@@ -73,7 +75,7 @@ shelf.addEventListener('scroll', updateArrows);
 shelf.addEventListener('transitionend', event => {
   if (event.propertyName !== 'width') return;
   // Opening a cover can extend the scroll range beyond the initial scroll limit.
-  if (event.target.matches('[aria-pressed=true]')) centerSelection();
+  if (!arrowUsed && event.target.matches('[aria-pressed=true]')) centerSelection();
   else updateArrows();
 });
 new ResizeObserver(centerSelection).observe(shelf);
@@ -95,6 +97,7 @@ for (const button of [previous, next]) {
   window.addEventListener('blur', stop);
   button.addEventListener('click', () => {
     stop();
+    arrowUsed = true;
     shelf.scrollBy({left:direction * shelf.clientWidth * .8, behavior:reduced.matches ? 'instant' : 'smooth'});
   });
 }
