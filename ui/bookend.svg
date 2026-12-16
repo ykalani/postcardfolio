@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="164" viewBox="0 0 124 164">
+  <defs>
+    <filter id="brush">
+      <feTurbulence baseFrequency=".16 .42" numOctaves="3" seed="11" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="paint"/>
+      <feColorMatrix in="grain" values="0.7 0 0 0 0  0.7 0 0 0 0  0.7 0 0 0 0  0 0 0 0 .34"/>
+      <feComposite in2="paint" operator="in"/>
+      <feBlend in2="paint" mode="soft-light"/>
+    </filter>
+    <pattern id="walnut" width="119" height="29" patternUnits="userSpaceOnUse">
+      <path fill="#84422b" d="M0 0h119v29H0z"/>
+      <path fill="#a45a35" d="M0 1q25 4 58 0l61 1v3L64 3Q28 9 0 4M0 14Q17 18 43 13T87 10L119 14v3Q80 8 52 15T0 16"/>
+      <path fill="#5c3022" d="M0 8Q20 11 49 7T119 8Q74 5 51 9T0 10M0 21Q31 23 60 16Q75 12 92 18L119 21v3Q98 23 85 19Q72 15 58 19Q30 25 0 22"/>
+      <path fill="#c57a46" d="M4 12l40-1-16 2M47 23q27-9 49 0-20-6-49 0M13 26l53-1-23 2"/>
+      <path fill="#442820" d="M55 12q14-5 24-1l-10-1M4 18l29 1-14 1M92 26l24 1-19 1"/>
+    </pattern>
+    <pattern id="vertical" href="#walnut" patternTransform="rotate(90) scale(.74)"/>
+    <pattern id="diagonal" href="#walnut" patternTransform="rotate(47) scale(.85)"/>
+    <g id="screw">
+      <circle r="2.4" fill="#794521"/>
+      <circle cy="-.5" r="1.9" fill="#f3ce82"/>
+      <path stroke="#694026" d="M-1.4 1l2.7-2.2"/>
+    </g>
+  </defs>
+  <!-- Shadow, cap and the return of the upright -->
+  <path fill="#321d16" opacity=".64" d="M0 161l12-9 112 4-12 8H0z"/>
+  <g filter="url(#brush)">
+  <path fill="#41241b" d="M1 9L13 1h20l2 3v112H1z"/>
+  <path fill="#713820" d="M21 9l12-6v103l-12 8z"/>
+  <path fill="#c9854e" d="M1 9l12-8h19l-11 8z"/>
+  <path fill="#f2b876" d="M2 9l12-7-7 6h14l-2 2z"/>
+  <path fill="url(#vertical)" d="M2 10h17v104H2z"/>
+  <path fill="#dd9454" d="M2 10h2L3 72l1 37H2zM5 11l13-1-4 2z"/>
+  <path fill="#48261b" d="M18 11l-2 48 1 51h4V10zM22 28l11-7v85H21z"/>
+  <!-- Plinth top and the shadow cast by the curved bracket -->
+  <path fill="#b47143" d="M1 114l13-10h107l-12 11z"/>
+  <path fill="#5a3020" d="M2 112l13-8h101l-16 8z"/>
+  <path fill="#341d18" d="M19 113l5-13 88 5-10 8z"/>
+  <!-- Sculpted quarter bracket, with a lighter bevel along its cut edge -->
+  <path fill="#68341f" d="M20 29l11-7h7c4 46 31 70 73 74l1 9-12 8H20z"/>
+  <path fill="#b86c3c" d="M20 29l11-7h7c4 46 31 70 73 74l-12 8C56 97 31 77 27 30z"/>
+  <path fill="#e7a967" d="M27 30l10-7 1 9-3-5-5 4 2 18zM45 54q14 31 53 40l-17-3Q56 83 45 54"/>
+  <path fill="url(#diagonal)" d="M20 29h7q6 66 72 74l1 10H20z"/>
+  <path fill="#e0a064" d="M20 29h8q6 62 72 73v2Q34 95 26 31h-6z"/>
+  <path fill="#4c291f" d="M20 39l4 44v26l74 2v2H20zM29 62q12 33 50 43Q40 98 29 62"/>
+  <path fill="#c58349" d="M29 73q10 24 39 33Q38 99 29 73"/>
+  <!-- Rebated front face and brass plate -->
+  <path fill="#44261b" d="M1 114h108l13-10v49l-13 10H1z"/>
+  <path fill="#693620" d="M110 116l11-10v44l-11 9z"/>
+  <path fill="url(#walnut)" d="M2 115h106v44H2z"/>
+  <path fill="#e4a464" d="M1 113h108l13-9-12 12H2zM2 119l2 38H2z"/>
+  <path fill="#b46b37" d="M3 157h105l-2 2H5z"/>
+  </g>
+  <path fill="#43241a" d="M6 118h99v38H6z"/>
+  <path fill="#ad733b" d="M8 120h95v34H8z"/>
+  <path fill="#e3b868" d="M8 120h94v32H8z"/>
+  <path fill="#f3d38c" d="M8 120h94v1H10v30H8zM11 127l23-5h40l-52 5zM68 150l32-9v5z"/>
+  <path fill="#c2904b" opacity=".6" d="M10 147l31-7-30 11zM55 132l47-9v3z"/>
+  <use href="#screw" x="14" y="136"/>
+  <use href="#screw" x="96" y="136"/>
+</svg>
