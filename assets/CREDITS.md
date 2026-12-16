@@ -17,3 +17,19 @@ Current expressive-paint edition: `yosemite-terrain-brush1.webp` and `yosemite-d
 Current Yosemite half-size brush edition uses `yosemite-*-brush2.*`, with the same reference provenance and smaller expressive paint marks.
 
 Current cohesive-paint edition uses `yosemite-*-brush3.*`. The bough source is repainted with the shared bristled renderer and pigment sampled from the painted left pine; source provenance remains unchanged.
+
+## Editable Yosemite bough
+
+Both traces retain the ImageGen provenance above. They were traced independently with `@neplex/vectorizer@0.1.0` (VTracer, stacked color polygons), with alpha threshold 120. The named groups follow paint order from silhouette to fine bristle marks. Both contain only editable paths.
+
+- `yosemite-pine-bough-original.svg` traces the 1920 × 819 source PNG. This is a reference for editing the original design. The original PNG remains available to the procedural authoring pass.
+- **Edit `yosemite-pine-bough-brush3.svg` for the live scene.** It traces the 900 × 260 upper branch from the existing right atlas after the pine pigment and brushwork pass. Keep its transparent canvas and right-edge attachment. The two SVGs are independent so a new trace cannot overwrite manual paint edits during baking.
+
+From the repository root, install Sharp locally once and run the branch-only bake. Tested with Node 24. No browser, server or tracer is required for this command.
+
+```sh
+npm install --no-save --package-lock=false sharp@0.35.6
+npm run bake:yosemite -- --bough-only
+```
+
+The bake reads the upper patch rectangle from `yosemite-live-brush3.json`, replaces only that region in `yosemite-near-right-brush3.webp` (currently x 2, y 240), and updates its bird occlusion mask. Lossless WebP with exact transparent colors preserves every other decoded pixel. The full and `--foreground-only` Yosemite bakes require Sharp alongside Playwright and apply the same SVG as their final bough pass. Visitors load the raster atlas and metadata. The SVGs are authoring files.

@@ -25,6 +25,14 @@ for (const script of scripts) {
 for (const [scene,guide,version] of scenes) for (const file of [guide,`painting${version===1?'':'-v'+version}.webp`,`fallback${version===1?'':'-v'+version}.webp`,`live-v${version}.json`,`live-v${version}.webp`,'CREDITS.md']) {
   await access(new URL(`assets/${scene}/${file}`,root));
 }
+const assets = new URL('assets/', root);
+for (const file of await readdir(assets, {recursive:true})) {
+  if (!/\.svg$/i.test(file)) continue;
+  const svg = (await readFile(new URL(file, assets), 'utf8')).replace(/<!--[\s\S]*?-->/g, '');
+  assert.match(svg, /<svg\b[^>]*>[\s\S]*<\/svg>/, file + ': missing SVG root');
+  assert.match(svg, /<path\b[^>]*?\sd\s*=\s*["']\s*[Mm]\s*[-+]?(?:\d|\.\d)/, file + ': missing vector path data');
+  assert.doesNotMatch(svg, /<(?:[\w.-]+:)?(?:image|feImage|foreignObject)\b|data:\s*image\/|;base64\s*,|url\([^)]*\.(?:png|jpe?g|webp|gif|avif|bmp)\b/i, file + ': embedded or linked raster');
+}
 await access(new URL('assets/banff/lake-lousie.avif',root));
 await access(new URL('assets/yosemite-guide.jpg',root));
 await access(new URL('assets/yosemite-pine-bough.png',root));
@@ -43,6 +51,14 @@ for (const name of [live.atlas,...live.foreground.map(group=>group.atlas),'cloud
 }
 for (const page of [...Object.keys(pageScenes),'credits.html']) {
   const html = await readFile(new URL(page,root),'utf8');
+  if (page === 'bookshelf.html') {
+    const images = html.replace(/<!--[\s\S]*?-->/g, '').match(/<img\b[^>]*>/g) ?? [];
+    for (const part of ['trail-post', 'trail-pika-body', 'trail-pika-head']) {
+      const image = images.find(tag => tag.includes('class="' + part + '"'));
+      const name = part === 'trail-post' ? 'post-source-brush-v6' : 'pika-source-brush-v7';
+      assert.equal(image?.match(/\ssrc="([^"]+)"/)?.[1], 'assets/banff/' + name + '.svg', part + ': expected bookshelf SVG');
+    }
+  }
   const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match=>match[1]);
   assert.equal(new Set(ids).size,ids.length,`${page}: unique IDs`);
   const scene = pageScenes[page];

@@ -434,6 +434,7 @@
     else{try{const cached=await loadImage('assets/yosemite-terrain-brush3.webp');p.drawImage(cached,0,0,W,H);cacheCanopy();showPainting(cached);}catch{await buildPainting();}}
     document.documentElement.dataset.sceneLive='true';
   }
+  const foregroundVersion='brush-3-bough-1';
   let foregroundGroups=[],foregroundManifest;
   const foregroundLoads=new Map();
   async function loadVisibleForeground(){
@@ -441,7 +442,7 @@
     const visible=foregroundGroups.filter(group=>group.canopy.some(patch=>Math.min(right,patch.x+patch.rect[2])-Math.max(left,patch.x)>=12));
     const results=await Promise.allSettled(visible.map(group=>{
       if(!foregroundLoads.has(group.atlas))foregroundLoads.set(group.atlas,(async()=>{
-        const url=new URL(group.atlas,foregroundManifest);url.searchParams.set('v','brush-3');
+        const url=new URL(group.atlas,foregroundManifest);url.searchParams.set('v',foregroundVersion);
         const atlas=await loadImage(url.href);
         canopy.push(...group.canopy.map(record=>({...record,sprite:{image:atlas,rect:record.rect,width:record.rect[2],height:record.rect[3]}})));
         fit();
@@ -454,6 +455,7 @@
   async function loadLiveAssets(){
     try{
       const url=new URL('assets/yosemite-live-brush3.json',location.href);
+      url.searchParams.set('v',foregroundVersion);
       const response=await fetch(url,{priority:'low'});if(!response.ok)throw new Error('Live manifest unavailable');
       const data=await response.json();if(data.version!==2||data.skyline.length!==W)throw new Error('Invalid scene assets');
       const atlas=await loadImage(new URL(data.atlas,url).href);

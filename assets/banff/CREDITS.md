@@ -49,3 +49,7 @@ The source-brush-v5 edition adds a final layer of 121 bold marks on the post and
 The source-brush-v6 edition unifies the props with the landscape using the same shared broken-bristle renderer, pigment quantization and directional paint planes. Original-reference colors are blended with the generated wear and anatomy, graded toward cooler shadows, and repainted at a matching visible stroke scale. The separate high-contrast polygon overlay is removed; two small matte painted dabs retain the eye and nose. No additional ImageGen edits are used.
 
 The pika source-brush-v7 cutout strengthens the profile eye with overlapping near-black painted dabs and bristle accents. Two overlapping CSS-clipped layers reuse that same cutout to bob the head gently while the body and paws remain anchored; both head motion and the existing shuffle stop for reduced motion. The post remains the v6 cutout.
+
+## Editable Bookshelf props
+
+Bookshelf loads `pika-source-brush-v7.svg` and `post-source-brush-v6.svg` directly. Each is a Node @neplex/vectorizer trace of the identically named WebP above and retains its photographic, ImageGen and coded brushwork provenance. The WebPs remain authoring references. The SVGs contain editable paths grouped by painting order and eight traced opacity levels in an alpha mask for soft bristle edges. Both animated pika layers reuse the same 420 by 280 viewBox to preserve registration. Edit the SVGs directly. Rebuilding the WebPs alone does not update the live artwork.

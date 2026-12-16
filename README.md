@@ -28,6 +28,25 @@ Edit the `books` array in [ui/bookshelf.js](ui/bookshelf.js). Each entry needs a
 
 Add `read` (date), `rating` (such as `'7/10'`) and `notes` (review) as plain-text strings. Omit any fields you don’t want displayed. Use `sample: true` to label an example review. Remove that flag when replacing the example with your own notes.
 
+## Editable artwork
+
+| Artwork | Where to edit |
+| --- | --- |
+| Bookshelf post and pika | The page loads `assets/banff/post-source-brush-v6.svg` and `assets/banff/pika-source-brush-v7.svg` directly. Keep the pika viewBox aligned for both animated layers. |
+| Yosemite pine | Edit `assets/yosemite-pine-bough-brush3.svg` on its 900 × 260 canvas. The independent `assets/yosemite-pine-bough-original.svg` is a reference. |
+| Historical artwork | Earlier post and pika versions are in `assets/editable/banff/`. The gouache master and kayak study are in `assets/editable/sleeping-bear/`. These and the pine SVGs stay out of production. |
+
+Traces approximate raster colors, edges and transparency. They cannot recover the original brush strokes or layers. Keep the source images for comparison.
+
+After editing the pine, run these commands from the repository root (install Sharp once).
+
+```sh
+npm install --no-save --package-lock=false sharp@0.35.6
+npm run bake:yosemite -- --bough-only
+```
+
+Bump `foregroundVersion` in `scenes/yosemite.js` so browsers fetch the new atlas and mask together. Commit it with the edited SVG, `assets/yosemite-near-right-brush3.webp` and `assets/yosemite-live-brush3.json`. See [pine bake details](assets/CREDITS.md#editable-yosemite-bough).
+
 ## Local checks
 
 Run `npm run check` for syntax, page links and asset checks. Start the site with `npm run dev` and run the following in a second PowerShell terminal with Playwright and Chromium available.

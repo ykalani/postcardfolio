@@ -8,6 +8,8 @@ LANDSCAPE_PLAYBOOK.md
 assets/**/CREDITS.md
 
 # Authoring references and intermediate artwork.
+assets/editable/
+assets/yosemite-pine-bough-*.svg
 assets/yosemite-guide.jpg
 assets/yosemite-pine-bough.png
 sleeping-source.html
