@@ -46,9 +46,21 @@
     if(sprite.image)c.drawImage(sprite.image,...sprite.rect,x,y,w,h);
     else c.drawImage(sprite,x,y,w,h);
   }
+  const falls = document.querySelector('#falls');
+  falls.addEventListener('click', () => {
+    const open = falls.getAttribute('aria-expanded') !== 'true';
+    falls.setAttribute('aria-expanded', String(open));
+    falls.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' childhood photo at Bridalveil Fall');
+    falls.querySelector('span').textContent = open ? 'Hide photo' : 'Click the falls';
+  });
   function fit(){
     const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=document.querySelector('main').clientHeight;
     scale=Math.max(w/W,h/H);ox=Math.min(0,Math.max(w-W*scale,w*.5-W*scale*(w<=650?.585:.5)));oy=(h-H*scale)*.5;
+    const fallsX = ox + 1044 * scale;
+    falls.style.left = fallsX + 'px';
+    falls.style.setProperty('--label-shift', Math.min(0, w - fallsX - 64) + 'px');
+    falls.style.top = (oy + 493 * scale) + 'px';
+    falls.style.height = Math.max(48, 72 * scale) + 'px';
     for(const c of [canvas,motion]){
       if(c.width!==Math.round(w*dpr))c.width=Math.round(w*dpr);
       if(c.height!==Math.round(h*dpr))c.height=Math.round(h*dpr);

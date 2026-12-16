@@ -11,13 +11,13 @@ Static HTML, CSS and JavaScript. Read [AGENTS.md](AGENTS.md) before editing.
 | `/projects` | [projects.html](projects.html) | Great Sand Dunes | [great-sand-dunes.js](scenes/great-sand-dunes.js) |
 | `/writing` | [writing.html](writing.html) | Pictured Rocks | [sleeping-bear.js](scenes/sleeping-bear.js) |
 | `/tech-blog` | [tech-blog.html](tech-blog.html) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
-| `/about` | [about.html](about.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
+| `/bookshelf` | [bookshelf.html](bookshelf.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
 
 Photo attribution lives in [credits.html](credits.html). Olympic has no active route.
 
 ## Shared files
 
-- [ui/](ui/) pairs styles and behavior by feature. Start with `base.css` for layout and navigation, `cloud-transition` for page transitions, `postcard` for Home and About, and `paper` for the other four pages.
+- [ui/](ui/) pairs styles and behavior by feature. Start with `base.css` for layout and navigation, `cloud-transition` for page transitions, `postcard` for Home and Bookshelf, and `paper` for the other four pages.
 - [scenes/scene-painter.js](scenes/scene-painter.js) loads paintings and motion layers for every route except Yosemite, which has its own loader. [brush-painting.js](scenes/brush-painting.js) provides shared painting tools.
 - [landscapes/](landscapes/) contains design notes by renderer name. [assets/](assets/) uses the same names, with Yosemite files prefixed `yosemite-` directly under `assets/`. See [LANDSCAPE_PLAYBOOK.md](LANDSCAPE_PLAYBOOK.md) for the painting workflow.
 - [scripts/](scripts/) contains local tools. [archive/](archive/) holds historical work. Vercel excludes both via [.vercelignore](.vercelignore).

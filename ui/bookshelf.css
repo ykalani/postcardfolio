@@ -1,0 +1,27 @@
+.bookshelf{margin:0;font:italic 15px Georgia,serif}
+.bookshelf a{color:inherit;text-underline-offset:3px}
+.shelf-heading{display:flex;align-items:center}
+.shelf-heading #postcard-name{margin:0 auto 0 0;font:normal 23px Georgia,serif}
+.bookshelf button{border:0;background:none;color:inherit;cursor:pointer;font:26px Georgia,serif;width:40px;height:40px}
+.shelf-heading button:disabled{opacity:.3;cursor:default}
+.books{position:relative;display:flex;align-items:end;gap:2px;overflow-x:auto;scrollbar-width:none;padding:8px 2px 0;border-bottom:5px solid #956443;margin-bottom:7px}
+.postcard-stage{grid-template-columns:minmax(0,1fr)}
+.books{--spine:40px;--open:155px;padding-top:18px}
+.books button{--ink:#325962;position:relative;flex:none;width:var(--spine);height:182px;padding:0;color:#fff4cf;perspective:900px}
+.books button:nth-child(5n+2){--ink:#994a34;height:174px}
+.books button:nth-child(5n+3){--ink:#4e6140;height:187px}
+.books button:nth-child(5n+4){--ink:#78502e}
+.books button:nth-child(5n){--ink:#574457;height:177px}
+.spine,.cover{position:absolute;top:0;left:0;height:100%;display:grid;place-items:center;background:var(--ink);border-radius:3px 2px 0 0;box-shadow:inset 3px 0 #ffffff21,inset -3px 0 #25170833;pointer-events:none}
+.spine{width:var(--spine);writing-mode:vertical-rl;font-size:14px;padding:6px 0;transform-origin:right}
+.cover{width:140px;left:var(--spine);background-image:url('../assets/banff/painting-v7.webp');background-size:cover;background-position:center;background-blend-mode:multiply;font-size:19px;padding:12px 8px;align-content:space-between;transform-origin:left;transform:rotateY(90deg);visibility:hidden}
+.cover small{font:italic 13px Georgia,serif}
+.books button[aria-pressed=true]{width:var(--open)}
+.books [aria-pressed=true] .spine{transform:translateX(-20px) rotateY(-60deg)}
+.books [aria-pressed=true] .cover{visibility:visible;transform:translateX(-20px) rotateY(25deg)}
+.books button:focus-visible{outline:2px solid #873e29;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+  .books button{transition:transform .18s,width .5s ease}
+  .cover,.spine{transition:transform .5s ease,visibility .5s}
+  .books button:hover{transform:translateY(-5px)}
+}

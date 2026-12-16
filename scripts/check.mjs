@@ -8,7 +8,7 @@ const pageScenes = {
   'projects.html': 'great-sand-dunes',
   'writing.html': 'sleeping-bear',
   'tech-blog.html': 'beaumont',
-  'about.html': 'banff'
+  'bookshelf.html': 'banff'
 };
 const scenes = [['great-sand-dunes','guide.webp',12],['hawaii-volcanoes','guide.jpg',5],['banff','guide.webp',7],['sleeping-bear','guide.webp',12],['beaumont','guide.webp',9]];
 const root = new URL('../', import.meta.url);
@@ -48,7 +48,7 @@ for (const page of [...Object.keys(pageScenes),'credits.html']) {
   const scene = pageScenes[page];
   if (scene) {
     assert.ok(html.includes(`src="scenes/${scene}.js"`),`${page}: correct scene`);
-    assert.deepEqual([...html.matchAll(/data-cloud-link[^>]*>([^<]+)</g)].map(match=>match[1]),['home','experience','projects','writing','tech blog','about'],`${page}: destination order`);
+    assert.deepEqual([...html.matchAll(/data-cloud-link[^>]*>([^<]+)</g)].map(match=>match[1]),['home','experience','projects','writing','tech blog','bookshelf'],`${page}: destination order`);
     assert.equal([...html.matchAll(/data-cloud-link/g)].length,6,`${page}: six destinations`);
     assert.equal([...html.matchAll(/aria-current="page"/g)].length,1,`${page}: one current destination`);
   }
@@ -56,7 +56,7 @@ for (const page of [...Object.keys(pageScenes),'credits.html']) {
     if (/^(?:https?:|mailto:|#)/.test(reference)) continue;
     let target = reference.split(/[?#]/)[0];
     if (target==='./') target='index.html';
-    if (/^(projects|experiences|writing|tech-blog|about)$/.test(target)) target+='.html';
+    if (/^(projects|experiences|writing|tech-blog|bookshelf)$/.test(target)) target+='.html';
     await access(new URL(target,root));
   }
 }

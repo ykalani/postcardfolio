@@ -21,26 +21,26 @@ const books = [
 ];
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-function reveal(book) {
-  const delta = book.offsetLeft + book.offsetWidth / 2 - shelf.clientWidth / 2;
-  shelf.scrollTo({left: delta, behavior: reduced.matches ? 'instant' : 'smooth'});
-}
-
 for (const [title, author] of books) {
   const book = document.createElement('button');
   book.type = 'button';
+  book.dataset.slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   book.setAttribute('aria-label', title + ' by ' + author);
-  book.setAttribute('aria-pressed', String(!shelf.children.length));
-  const name = document.createElement('span');
-  name.textContent = title;
+  const spine = document.createElement('span');
+  spine.className = 'spine';
+  spine.textContent = title;
+  const cover = document.createElement('span');
+  cover.className = 'cover';
+  cover.textContent = title;
   const byline = document.createElement('small');
   byline.textContent = author;
-  book.append(name, byline);
+  cover.append(byline);
+  book.append(spine, cover);
   shelf.append(book);
   book.addEventListener('click', () => {
-    shelf.querySelector('[aria-pressed=true]').setAttribute('aria-pressed', 'false');
-    book.setAttribute('aria-pressed', 'true');
-    reveal(book);
+    const close = book.getAttribute('aria-pressed') === 'true';
+    history.pushState(null, '', location.pathname + location.search + (close ? '' : '#' + book.dataset.slug));
+    selectBook();
   });
 }
 
@@ -49,11 +49,52 @@ function updateArrows() {
   previous.disabled = shelf.scrollLeft < 1;
   next.disabled = shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 1;
 }
+function selectBook() {
+  for (const book of shelf.children) {
+    const open = book.dataset.slug === location.hash.slice(1);
+    book.setAttribute('aria-pressed', String(open));
+  }
+  centerSelection();
+}
+function centerSelection() {
+  const selected = shelf.querySelector('[aria-pressed=true]');
+  if (selected) {
+    // Center using the final dimensions, even while the previous cover folds away.
+    const index = Array.from(shelf.children).indexOf(selected);
+    const style = getComputedStyle(shelf);
+    const step = parseFloat(style.getPropertyValue('--spine')) + parseFloat(style.columnGap);
+    const center = parseFloat(style.paddingLeft) + index * step + parseFloat(style.getPropertyValue('--open')) / 2;
+    shelf.scrollTo({left:center - shelf.clientWidth / 2, behavior:reduced.matches ? 'instant' : 'smooth'});
+  }
+  updateArrows();
+}
+addEventListener('popstate', selectBook);
 shelf.addEventListener('scroll', updateArrows);
-new ResizeObserver(updateArrows).observe(shelf);
+shelf.addEventListener('transitionend', event => {
+  if (event.propertyName !== 'width') return;
+  // Opening a cover can extend the scroll range beyond the initial scroll limit.
+  if (event.target.matches('[aria-pressed=true]')) centerSelection();
+  else updateArrows();
+});
+new ResizeObserver(centerSelection).observe(shelf);
+selectBook();
+
 for (const button of [previous, next]) {
-  button.addEventListener('click', () => shelf.scrollBy({
-    left: (button === next ? 1 : -1) * shelf.clientWidth * .8,
-    behavior: reduced.matches ? 'instant' : 'smooth'
-  }));
+  const direction = button === next ? 1 : -1;
+  let timer;
+  function stop() {
+    clearInterval(timer);
+  }
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && !reduced.matches) {
+      timer = setInterval(() => shelf.scrollLeft += direction * 3, 20);
+    }
+  });
+  button.addEventListener('pointerleave', stop);
+  button.addEventListener('pointercancel', stop);
+  window.addEventListener('blur', stop);
+  button.addEventListener('click', () => {
+    stop();
+    shelf.scrollBy({left:direction * shelf.clientWidth * .8, behavior:reduced.matches ? 'instant' : 'smooth'});
+  });
 }

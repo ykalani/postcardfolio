@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="ui/base.css">
   <link rel="stylesheet" href="ui/cloud-transition.css">
   <link rel="stylesheet" href="ui/postcard.css">
+  <link rel="stylesheet" href="ui/about.css">
   <script src="ui/postcard.js" defer></script>
   <script src="scenes/yosemite.js" defer></script>
   <script src="ui/cloud-transition.js" defer></script>
@@ -24,14 +25,35 @@
     <canvas id="motion" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
     <span class="painting-caption">Yosemite Valley, California</span>
-    <figure class="scene-photo-stamp">
+    <button type="button" id="falls" aria-controls="memory" aria-expanded="false" aria-label="Show childhood photo at Bridalveil Fall"><span>Click the falls</span></button>
+    <figure class="scene-photo-stamp" id="memory">
       <img src="assets/yosemite-photo-stamp.webp" width="360" height="540" alt="Yash as a child in Yosemite, with a waterfall behind him" decoding="async">
     </figure>
   </main>
-  <div class="postcard-stage">
+  <div class="postcard-stage yosemite-card">
     <article class="postcard" id="postcard" aria-labelledby="postcard-name">
       <div class="postcard-stamp"><img src="assets/pfp_stamp.webp" alt="Yash Kalani" width="65" height="79"></div>
       <h2 id="postcard-name">Yash Kalani</h2>
+      <button type="button" id="flip" aria-controls="profiles" aria-expanded="false">Flip to About &rarr;</button>
+      <div id="profiles" class="about-profiles" hidden>
+        <nav class="about-links" aria-label="Yash Kalani’s profiles">
+          <a href="https://www.instagram.com/_yashtagram" target="_blank" rel="noreferrer"><span>Instagram</span><small>@_yashtagram</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://www.linkedin.com/in/ykalani" target="_blank" rel="noreferrer"><span>LinkedIn</span><small>/in/ykalani</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://substack.com/@ykalani" target="_blank" rel="noreferrer"><span>Substack</span><small>@ykalani</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://open.spotify.com/user/wryc9ygbfzza83otspz3wrdd2" target="_blank" rel="noreferrer"><span>Spotify</span><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://i.airbuds.fm/ykal/yGCsWrQ6Uo" target="_blank" rel="noreferrer"><span>Airbuds</span><small>@ykal</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ykalani" target="_blank" rel="noreferrer"><span>GitHub</span><small>@ykalani</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://www.admonymous.co/yash-kalani" target="_blank" rel="noreferrer"><span>Admonymous</span><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://beliapp.co/app/ykalani" target="_blank" rel="noreferrer"><span>Beli</span><small>@ykalani</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://letterboxd.com/ykalani" target="_blank" rel="noreferrer"><span>Letterboxd</span><small>@ykalani</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://www.goodreads.com/user/show/202569379-yash-kalani" target="_blank" rel="noreferrer"><span>Goodreads</span><small>Yash Kalani</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://link.clashroyale.com/invite/friend/en?tag=2VGYGC8Q0" target="_blank" rel="noreferrer"><span>Clash Royale</span><small>2VGYGC8Q0</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://link.brawlstars.com/invite/friend/en/?tag=GUPPR8UYC" target="_blank" rel="noreferrer"><span>Brawl Stars</span><small>GUPPR8UYC</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://www.chess.com/member/minimagnus2017" target="_blank" rel="noreferrer"><span>Chess.com</span><small>minimagnus2017</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://myanimelist.net/profile/ykal" target="_blank" rel="noreferrer"><span>MyAnimeList</span><small>@ykal</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://discord.com/users/733835629926023209" target="_blank" rel="noreferrer"><span>Discord</span><small>Yash Kalani</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
       <button type="button" class="postcard-close" id="put-away" aria-label="Close postcard" aria-controls="postcard">×</button>
     </article>
     <button type="button" class="postcard-return" id="show-postcard" aria-label="Open postcard from Yash" aria-controls="postcard" hidden>
@@ -39,6 +61,6 @@
       <span class="postcard-return-address"><span class="postcard-return-name">Yash Kalani</span><span class="postcard-return-location"><span class="postcard-return-place">Yosemite Valley, California</span><span class="postcard-return-institution">Yosemite National Park</span></span></span>
     </button>
   </div>
-  <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link aria-current="page">home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link>writing</a><a href="tech-blog" data-cloud-link>tech blog</a><a href="about" data-cloud-link>about</a></nav>
+  <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link aria-current="page">home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link>writing</a><a href="tech-blog" data-cloud-link>tech blog</a><a href="bookshelf" data-cloud-link>bookshelf</a></nav>
 </body>
 </html>

@@ -24,6 +24,19 @@ fs.mkdirSync(output, {recursive:true});
         assert.equal(await page.locator('.content-slip').count(),0);
         if (route === 'about') assert.equal(await card.locator('.about-links a').count(),15);
         else assert.equal(await card.locator('p').count(),0,'Home has no biography');
+        assert.equal(await page.isVisible('#profiles'),route === 'about');
+        assert.equal(await page.isVisible('#memory'),width===390);
+        assert.equal(await page.isVisible('#falls'),width!==390);
+        if(width!==390) {
+          await page.click('#falls');
+          assert.ok(await page.isVisible('#memory'));
+          await page.keyboard.press('Enter');
+          assert.ok(!await page.isVisible('#memory'));
+        }
+        await page.click('#flip');
+        await card.evaluate(async el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+        assert.equal(await page.isVisible('#profiles'),route !== 'about');
+        if(width===390) continue;
         const box = await card.boundingBox();
         assert.ok(box.x>=0&&box.x+box.width<=width&&box.y>=0&&box.y+box.height<page.viewportSize().height,'Card fits the viewport');
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -38,6 +51,21 @@ fs.mkdirSync(output, {recursive:true});
         await page.locator('#show-postcard').press('Enter');
         assert.equal(await card.isVisible(),true);
         assert.equal(await page.locator('#put-away').evaluate(el=>el===document.activeElement),true);
+      }
+      await page.goto(base+'/bookshelf');
+      const book = page.locator('.books button').nth(2);
+      await book.click();
+      await page.waitForURL('**/bookshelf#a-thousand-brains');
+      await book.evaluate(async el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+      await page.screenshot({path:path.join(output,'books-'+width+'.png')});
+      await book.click();
+      assert.equal(await book.getAttribute('aria-pressed'),'false');
+      await page.goBack();
+      await page.waitForSelector('.books [aria-pressed=true]');
+      if(width===390) {
+        assert.deepEqual(errors,[]);
+        await page.close();
+        continue;
       }
       await page.getByRole('link',{name:'home',exact:true}).click();
       await page.waitForURL(`${base}/`);

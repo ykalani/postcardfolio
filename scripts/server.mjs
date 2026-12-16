@@ -6,8 +6,9 @@ const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-
 const server = createServer(async (req,res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    if (pathname === '/about' || pathname === '/about.html') {res.writeHead(302, {Location:'/?about=1'}).end();return;}
     if (pathname === '/experience' || pathname === '/experience.html') {res.writeHead(308, {Location:'/experiences'}).end();return;}
-    const route = pathname === '/' ? '/index.html' : /^\/(projects|experiences|writing|tech-blog|about)$/.test(pathname) ? pathname + '.html' : pathname;
+    const route = pathname === '/' ? '/index.html' : /^\/(projects|experiences|writing|tech-blog|bookshelf)$/.test(pathname) ? pathname + '.html' : pathname;
     const file = resolve(root, '.' + route);
     if (!file.startsWith(root + sep)) {res.writeHead(403).end();return;}
     const content = await readFile(file);

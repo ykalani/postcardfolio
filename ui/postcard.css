@@ -24,3 +24,13 @@ html[data-postcard-ready] .postcard{visibility:visible}
 .scene-photo-stamp{position:absolute;z-index:2;left:max(24px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:clamp(70px,7vw,100px);margin:0;padding:5px;background:#faf5e8 var(--paper-texture);border:1px dashed #a69c81;outline:1px solid #faf5e8;outline-offset:2px;box-shadow:2px 5px 14px #1c2a284a;transform:rotate(-6deg)}
 .scene-photo-stamp img{display:block;width:100%;height:auto}
 @media(max-width:650px){.scene-photo-stamp{left:auto;right:max(16px,env(safe-area-inset-right));bottom:14px;width:clamp(54px,17vw,78px);padding:4px;transform:rotate(5deg)}}
+#falls{display:none}
+@media(min-width:651px){
+  .yosemite-card{padding-right:41vw}
+  .yosemite-card .postcard{min-width:0}
+  #falls{display:block;position:absolute;transform:translate(-50%,-50%);width:54px;background:none;border:none;cursor:pointer;z-index:2}
+  #falls span{position:absolute;top:100%;left:calc(50% + var(--label-shift,0px));transform:translateX(-50%) rotate(-4deg);white-space:nowrap;padding:5px 10px;color:#354839;background:#faf5e8 var(--paper-texture);font:italic 15px Georgia,serif;box-shadow:1px 2px 4px #28211540}
+  #falls span::before{content:"";position:absolute;top:-7px;left:min(calc(45% - var(--label-shift,0px)),100% - 16px);border:solid transparent;border-width:0 6px 8px;border-bottom-color:#faf5e8}
+  #falls:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:3px}
+  #falls[aria-expanded=false]+#memory{display:none}
+}

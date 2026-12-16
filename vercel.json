@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "redirects": [
+    {"source":"/about","destination":"/?about=1","permanent":false},
     {"source":"/experience","destination":"/experiences","permanent":true},
     {"source":"/experience.html","destination":"/experiences","permanent":true}
   ],

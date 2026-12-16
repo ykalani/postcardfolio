@@ -32,3 +32,34 @@
     putAway.focus({preventScroll: true});
   });
 })();
+(() => {
+  const flip = document.querySelector('#flip');
+  if (!flip) return;
+  const card = flip.closest('article');
+  const profiles = document.querySelector('#profiles');
+  function setSide(back) {
+    profiles.hidden = !back;
+    card.classList.toggle('postcard-about', back);
+    flip.setAttribute('aria-expanded', String(back));
+    flip.textContent = back ? '\u2190 Flip to front' : 'Flip to About \u2192';
+  }
+  setSide(new URLSearchParams(location.search).has('about'));
+  flip.addEventListener('click', () => {
+    if (card.classList.contains('turning')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setSide(profiles.hidden);
+      return;
+    }
+    card.classList.add('turning');
+    const back = profiles.hidden;
+    const midpoint = setTimeout(() => setSide(back), 240);
+    const turn = card.getAnimations().find(animation => animation.animationName === 'turn-card');
+    const finish = () => {
+      clearTimeout(midpoint);
+      if (profiles.hidden === back) setSide(back);
+      card.classList.remove('turning');
+    };
+    if (turn) turn.finished.then(finish, finish);
+    else finish();
+  });
+})();
