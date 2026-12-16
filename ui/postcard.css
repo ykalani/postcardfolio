@@ -32,5 +32,10 @@ html[data-postcard-ready] .postcard{visibility:visible}
   #falls span{position:absolute;top:100%;left:calc(50% + var(--label-shift,0px));transform:translateX(-50%) rotate(-4deg);white-space:nowrap;padding:5px 10px;color:#354839;background:#faf5e8 var(--paper-texture);font:italic 15px Georgia,serif;box-shadow:1px 2px 4px #28211540}
   #falls span::before{content:"";position:absolute;top:-7px;left:min(calc(45% - var(--label-shift,0px)),100% - 16px);border:solid transparent;border-width:0 6px 8px;border-bottom-color:#faf5e8}
   #falls:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:3px}
-  #falls[aria-expanded=false]+#memory{display:none}
+  #memory{display:none}
 }
+#photo-viewer{margin:auto;padding:10px;border:0;background:#faf5e8 var(--paper-texture);box-shadow:0 12px 40px #142b2a66}
+#photo-viewer::backdrop{background:rgba(15,28,26,.74)}
+#photo-viewer img{display:block;width:min(540px,56vh,84vw);height:auto}
+#photo-viewer button{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;background:#faf5e8 var(--paper-texture);color:#304c44;font:32px/1 Georgia,serif;cursor:pointer}
+#photo-viewer button:focus-visible{outline:2px solid #b36543}

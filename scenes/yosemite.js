@@ -47,11 +47,24 @@
     else c.drawImage(sprite,x,y,w,h);
   }
   const falls = document.querySelector('#falls');
+  const viewer = document.querySelector('#photo-viewer');
+  const stamp = document.querySelector('#memory');
+  const photo = stamp.querySelector('img');
+  const desktop = matchMedia('(min-width:651px)');
   falls.addEventListener('click', () => {
-    const open = falls.getAttribute('aria-expanded') !== 'true';
-    falls.setAttribute('aria-expanded', String(open));
-    falls.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' childhood photo at Bridalveil Fall');
-    falls.querySelector('span').textContent = open ? 'Hide photo' : 'Click the falls';
+    viewer.append(photo);
+    viewer.showModal();
+  });
+  viewer.addEventListener('click', event => {
+    if (event.target !== photo) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    if (viewer.open) return;
+    stamp.append(photo);
+    if (desktop.matches) falls.focus({preventScroll:true});
+  });
+  desktop.addEventListener('change', () => {
+    if (!desktop.matches) viewer.close();
   });
   function fit(){
     const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=document.querySelector('main').clientHeight;

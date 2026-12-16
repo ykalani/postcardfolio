@@ -25,11 +25,14 @@
     <canvas id="motion" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
     <span class="painting-caption">Yosemite Valley, California</span>
-    <button type="button" id="falls" aria-controls="memory" aria-expanded="false" aria-label="Show childhood photo at Bridalveil Fall"><span>Click the falls</span></button>
+    <button type="button" id="falls" aria-controls="photo-viewer" aria-haspopup="dialog" aria-label="Show childhood photo at Bridalveil Fall"><span>feel the falls!</span></button>
     <figure class="scene-photo-stamp" id="memory">
       <img src="assets/yosemite-photo-stamp.webp" width="360" height="540" alt="Yash as a child in Yosemite, with a waterfall behind him" decoding="async">
     </figure>
   </main>
+  <dialog id="photo-viewer" aria-label="Childhood photo at Bridalveil Fall">
+    <button type="button" aria-label="Close photo" autofocus>×</button>
+  </dialog>
   <div class="postcard-stage yosemite-card">
     <article class="postcard" id="postcard" aria-labelledby="postcard-name">
       <div class="postcard-stamp"><img src="assets/pfp_stamp.webp" alt="Yash Kalani" width="65" height="79"></div>

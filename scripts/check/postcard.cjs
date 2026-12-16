@@ -27,11 +27,31 @@ fs.mkdirSync(output, {recursive:true});
         assert.equal(await page.isVisible('#profiles'),route === 'about');
         assert.equal(await page.isVisible('#memory'),width===390);
         assert.equal(await page.isVisible('#falls'),width!==390);
-        if(width!==390) {
-          await page.click('#falls');
-          assert.ok(await page.isVisible('#memory'));
-          await page.keyboard.press('Enter');
-          assert.ok(!await page.isVisible('#memory'));
+        const viewer = page.locator('#photo-viewer');
+        assert.ok(!await viewer.isVisible());
+        if(width===390) {
+          assert.ok(await page.isVisible('#memory img'));
+          await page.screenshot({path:path.join(output,`stamp-${route || 'home'}.png`)});
+        } else {
+          const falls = page.locator('#falls');
+          assert.equal(await falls.innerText(),'feel the falls!');
+          for(const action of ['close','escape','outside']) {
+            if(action==='escape') await falls.press('Enter');
+            else await falls.click();
+            assert.ok(await viewer.evaluate(el=>el.matches(':modal')));
+            const image = viewer.locator('img');
+            await image.evaluate(el=>el.decode());
+            const rect = await image.boundingBox();
+            assert.ok(rect.height>600 && Math.abs(rect.x+rect.width/2-width/2)<2 && Math.abs(rect.y+rect.height/2-500)<2);
+            if(action==='close') {
+              await page.screenshot({path:path.join(output,`photo-${route || 'home'}.png`)});
+              await image.click();
+              await viewer.getByRole('button',{name:'Close photo'}).click();
+            } else if(action==='escape') await page.keyboard.press('Escape');
+            else await page.mouse.click(20,20);
+            await page.waitForSelector('#falls:focus');
+            assert.ok(!await viewer.isVisible());
+          }
         }
         await page.click('#flip');
         await card.evaluate(async el=>Promise.all(el.getAnimations().map(a=>a.finished)));
