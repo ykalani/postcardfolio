@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="ui/base.css">
   <link rel="stylesheet" href="ui/postcard.css">
   <link rel="stylesheet" href="ui/about.css">
+  <script src="ui/bookshelf.js" defer></script>
   <script src="ui/postcard.js" defer></script>
   <link rel="stylesheet" href="ui/cloud-transition.css">
   <link rel="stylesheet" href="ui/banff.css">
@@ -42,6 +43,15 @@
         <h2 id="postcard-name">Yash Kalani</h2>
       </header>
       <div class="about-profiles" tabindex="0" role="region" aria-label="Yash’s links">
+        <section class="bookshelf" aria-label="Bookshelf">
+          <div class="shelf-heading">
+            <h3>Bookshelf</h3>
+            <button type="button" aria-label="Previous books">&lsaquo;</button>
+            <button type="button" aria-label="Next books">&rsaquo;</button>
+          </div>
+          <div class="books"></div>
+          <small>Selected from <a href="https://github.com/adam-maj/adammaj.com/tree/main/content/books">Adam Maj’s bookshelf</a></small>
+        </section>
         <nav class="about-links" aria-label="Yash Kalani’s profiles">
           <a href="https://www.instagram.com/_yashtagram" target="_blank" rel="noreferrer"><span>Instagram</span><small>@_yashtagram</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>
           <a href="https://www.linkedin.com/in/ykalani" target="_blank" rel="noreferrer"><span>LinkedIn</span><small>/in/ykalani</small><span class="about-link-arrow" aria-hidden="true">↗</span></a>

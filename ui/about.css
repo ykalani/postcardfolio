@@ -24,3 +24,23 @@
   .about-links small{font-size:10px}
 }
 @media(max-height:550px){.postcard-about{max-height:calc(100svh - 142px);padding-top:32px}.postcard-about h2{font-size:28px}.about-profiles{margin-top:12px}}
+.bookshelf{margin-bottom:14px;font:italic 15px Georgia,serif}
+.bookshelf a{color:inherit;text-underline-offset:3px}
+.shelf-heading{display:flex;align-items:center}
+.shelf-heading h3{margin:0 auto 0 0;font:normal 23px Georgia,serif}
+.bookshelf button{border:0;background:none;color:inherit;cursor:pointer;font:26px Georgia,serif;width:40px;height:40px}
+.shelf-heading button:disabled{opacity:.3;cursor:default}
+.books{position:relative;display:flex;align-items:end;gap:2px;overflow-x:auto;scrollbar-width:none;padding:8px 2px 0;border-bottom:5px solid #956443;margin-bottom:7px}
+.books button{--ink:#325962;flex:none;width:36px;height:182px;background:var(--ink);color:#fff4cf;border-radius:3px 2px 0 0;box-shadow:inset 3px 0 #ffffff21,inset -3px 0 #25170833;writing-mode:vertical-rl;font-size:14px;padding:7px 0;display:grid;place-items:center}
+.books button:nth-child(5n+2){--ink:#994a34;height:174px}
+.books button:nth-child(5n+3){--ink:#4e6140;height:187px}
+.books button:nth-child(5n+4){--ink:#78502e}
+.books button:nth-child(5n){--ink:#574457;height:177px}
+.books button small{display:none}
+.books button[aria-pressed=true]{width:121px;height:188px;writing-mode:horizontal-tb;background-image:url('../assets/banff/painting-v7.webp');background-size:cover;background-position:center;background-blend-mode:multiply;font-size:19px;padding:12px 8px;align-content:space-between}
+.books button[aria-pressed=true] small{display:block;font:italic 13px Georgia,serif}
+.books button:focus-visible{outline:2px solid white;outline-offset:-4px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .books button{transition:transform .18s}
+  .books button:hover{transform:translateY(-5px)}
+}
