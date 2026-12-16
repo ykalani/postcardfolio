@@ -1,0 +1,9 @@
+/* A place-specific photo stamp; the profile stamp stays on the postcard. */
+.scene-photo-stamp{position:absolute;z-index:2;cursor:zoom-in;right:max(26px,env(safe-area-inset-right));top:max(26px,env(safe-area-inset-top));width:clamp(70px,7vw,100px);margin:0;padding:5px;background:#faf5e8 var(--paper-texture);border:1px dashed #a69c81;outline:1px solid #faf5e8;outline-offset:2px;box-shadow:2px 5px 14px #1c2a284a;transform:rotate(-6deg)}
+.scene-photo-stamp img{display:block;width:100%;height:auto}
+@media(max-width:650px){.scene-photo-stamp{top:auto;right:max(16px,env(safe-area-inset-right));bottom:14px;width:clamp(54px,17vw,78px);padding:4px;transform:rotate(5deg)}}
+#photo-viewer{margin:auto;padding:10px;border:0;background:#faf5e8 var(--paper-texture);box-shadow:0 12px 40px #142b2a66}
+#photo-viewer::backdrop{background:rgba(15,28,26,.74)}
+#photo-viewer img{display:block;width:auto;height:auto;max-width:min(960px,84vw);max-height:84dvh}
+#photo-viewer button{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;background:#faf5e8 var(--paper-texture);color:#304c44;font:32px/1 Georgia,serif;cursor:pointer}
+.scene-photo-stamp:focus-visible,#photo-viewer button:focus-visible{outline:3px solid #b36543}

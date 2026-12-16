@@ -47,25 +47,6 @@
     else c.drawImage(sprite,x,y,w,h);
   }
   const falls = document.querySelector('#falls');
-  const viewer = document.querySelector('#photo-viewer');
-  const stamp = document.querySelector('#memory');
-  const photo = stamp.querySelector('img');
-  const desktop = matchMedia('(min-width:651px)');
-  falls.addEventListener('click', () => {
-    viewer.append(photo);
-    viewer.showModal();
-  });
-  viewer.addEventListener('click', event => {
-    if (event.target !== photo) viewer.close();
-  });
-  viewer.addEventListener('close', () => {
-    if (viewer.open) return;
-    stamp.append(photo);
-    if (desktop.matches) falls.focus({preventScroll:true});
-  });
-  desktop.addEventListener('change', () => {
-    if (!desktop.matches) viewer.close();
-  });
   function fit(){
     const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=document.querySelector('main').clientHeight;
     scale=Math.max(w/W,h/H);ox=Math.min(0,Math.max(w-W*scale,w*.5-W*scale*(w<=650?.585:.5)));oy=(h-H*scale)*.5;

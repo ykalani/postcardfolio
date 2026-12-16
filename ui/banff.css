@@ -9,3 +9,8 @@
 @keyframes pika-shuffle{0%,20%,100%{transform:translateX(0) rotate(0)}35%,45%{transform:translateX(2px) rotate(.6deg)}65%,75%{transform:translateX(-1px) rotate(-.4deg)}}
 @media(prefers-reduced-motion:reduce){.trail-pika,.trail-pika-head{animation:none}}
 @media(max-width:650px){.trail-companion{left:10px;bottom:160px;width:200px;height:200px}.trail-post{width:190px;left:3px}.trail-pika{width:94px;left:21px;bottom:88px}}
+
+/* Keep the photo stamp reachable beside the open bookshelf on narrow screens. */
+@media(min-width:651px) and (max-width:1040px){
+  .postcard-stage{padding-right:120px}
+}

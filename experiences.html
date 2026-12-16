@@ -9,6 +9,8 @@
   <script>try{if(sessionStorage.getItem('postcard-cloud-arrival')===location.pathname){document.documentElement.classList.add('cloud-arrival');window.cloudFallback=setTimeout(()=>document.documentElement.classList.remove('cloud-arrival'),3000)}}catch{}</script>
   <link rel="preload" as="image" href="assets/hawaii-volcanoes/painting-v5.webp" fetchpriority="high">
   <link rel="stylesheet" href="ui/base.css">
+  <link rel="stylesheet" href="ui/photo.css">
+  <script src="ui/photo.js" defer></script>
   <link rel="stylesheet" href="ui/paper.css">
   <script src="ui/paper.js" defer></script>
   <link rel="stylesheet" href="ui/cloud-transition.css">
@@ -25,7 +27,13 @@
     <canvas id="motion" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
     <span class="painting-caption">Hawai&#699;i Volcanoes, Hawai&#699;i</span>
+    <button type="button" class="scene-photo-stamp" aria-controls="photo-viewer" aria-haspopup="dialog" aria-label="Show childhood photo at Hawaiʻi Volcanoes">
+      <img src="assets/hawaii-volcanoes/childhood.jpg" width="1280" height="960" alt="Yash in a blue jacket beside steaming volcanic rock" decoding="async">
+    </button>
   </main>
+  <dialog id="photo-viewer" aria-label="Childhood photo at Hawaiʻi Volcanoes">
+    <button type="button" aria-label="Close photo" autofocus>×</button>
+  </dialog>
   <button type="button" class="content-slip" aria-controls="paper-sheet" aria-expanded="false" aria-haspopup="dialog">
     <span>Experience</span>
     <svg class="paper-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
