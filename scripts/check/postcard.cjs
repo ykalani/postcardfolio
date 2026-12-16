@@ -73,15 +73,55 @@ fs.mkdirSync(output, {recursive:true});
         assert.equal(await page.locator('#put-away').evaluate(el=>el===document.activeElement),true);
       }
       await page.goto(base+'/bookshelf');
-      const book = page.locator('.books button').nth(2);
-      await book.click();
-      await page.waitForURL('**/bookshelf#a-thousand-brains');
-      await book.evaluate(async el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
-      await page.screenshot({path:path.join(output,'books-'+width+'.png')});
-      await book.click();
-      assert.equal(await book.getAttribute('aria-pressed'),'false');
+      const shelf = page.locator('.books');
+      const exit = shelf.getByRole('button',{name:/^Exit, Voice, and Loyalty by /});
+      const brains = shelf.getByRole('button',{name:/^A Thousand Brains by /});
+      const exitHash = '#exit-voice-and-loyalty';
+      const brainsHash = '#a-thousand-brains';
+      const note = page.locator('#book-note');
+      async function checkSelection(hash) {
+        await page.waitForURL(base+'/bookshelf'+hash);
+        const selected = shelf.locator('[aria-pressed=true]');
+        assert.equal(await selected.count(),hash ? 1 : 0);
+        assert.equal(await note.isVisible(),Boolean(hash));
+        if (!hash) return;
+        assert.equal(await selected.getAttribute('data-slug'),hash.slice(1));
+        const title = await note.locator('#book-title').innerText();
+        const details = await note.locator('.book-details').innerText();
+        if (hash === exitHash) {
+          assert.equal(title,'Exit, Voice, and Loyalty');
+          assert.equal(details,'By: Alberto Hirschman - Read: December 29, 2025 - Rating: 7/10');
+          assert.match(await note.locator('#book-notes').innerText(),/^Useful commentary/);
+        } else {
+          assert.equal(title,'A Thousand Brains');
+          assert.equal(details,'By: Jeff Hawkins');
+          assert.equal(await note.locator('#book-notes').textContent(),'');
+          assert.equal(await note.locator('#book-sample').isVisible(),false);
+        }
+      }
+      async function captureShelf(name) {
+        await page.mouse.move(0,0);
+        await page.waitForFunction(()=>document.querySelector('.books').getAnimations({subtree:true}).length===0);
+        await page.screenshot({path:path.join(output,name+'-'+width+'.png'),fullPage:true});
+      }
+      assert.equal(await exit.evaluate(el=>el===el.parentElement.firstElementChild),true);
+      await exit.click();
+      await checkSelection(exitHash);
+      await captureShelf('books-note');
+      await brains.click();
+      await checkSelection(brainsHash);
+      await captureShelf('books');
+      await brains.click();
+      await checkSelection('');
       await page.goBack();
-      await page.waitForSelector('.books [aria-pressed=true]');
+      await checkSelection(brainsHash);
+      await page.goBack();
+      await checkSelection(exitHash);
+      await exit.click();
+      await checkSelection('');
+      await page.goto('about:blank');
+      await page.goto(base+'/bookshelf'+exitHash);
+      await checkSelection(exitHash);
       if(width===390) {
         assert.deepEqual(errors,[]);
         await page.close();
@@ -94,6 +134,6 @@ fs.mkdirSync(output, {recursive:true});
       assert.deepEqual(errors,[]);
       await page.close();
     }
-    console.log(JSON.stringify({passed:true,output,checks:'Home and About postcards, 15 profiles without biography, foreground controls, desktop/mobile fit, motion screenshots, hide/show, focus and navigation'}));
+    console.log(JSON.stringify({passed:true,output,checks:'Home and About postcards, 15 profiles without biography, foreground controls, desktop/mobile fit, motion screenshots, hide/show, focus, bookshelf notes, history, deep links and navigation'}));
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

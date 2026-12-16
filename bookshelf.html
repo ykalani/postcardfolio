@@ -47,6 +47,14 @@
             <button type="button" aria-label="Next books">&rsaquo;</button>
           </div>
           <div class="books"></div>
+          <div aria-live="polite" aria-atomic="true">
+            <section id="book-note" aria-labelledby="book-title" hidden>
+              <strong id="book-sample">Sample reading note</strong>
+              <h3 id="book-title"></h3>
+              <p class="book-details"><span id="book-author"></span><span id="book-read"></span><span id="book-rating"></span></p>
+              <p id="book-notes"></p>
+            </section>
+          </div>
           <small>Selected from <a href="https://github.com/adam-maj/adammaj.com/tree/main/content/books">Adam Maj’s bookshelf</a></small>
         </section>
       </div>

@@ -1,29 +1,39 @@
 const shelf = document.querySelector('.books');
 const books = [
-  ['Endurance', 'Alfred Lansing'],
-  ['Chip War', 'Chris Miller'],
-  ['A Thousand Brains', 'Jeff Hawkins'],
-  ['Antifragile', 'Nassim Nicholas Taleb'],
-  ['Flowers for Algernon', 'Daniel Keyes'],
-  ['Atomic Habits', 'James Clear'],
-  ['Childhood’s End', 'Arthur C. Clarke'],
-  ['A Brief History of Time', 'Stephen Hawking'],
-  ['Give and Take', 'Adam Grant'],
-  ['Ego Is the Enemy', 'Ryan Holiday'],
-  ['7 Powers', 'Hamilton Helmer'],
-  ['Finite and Infinite Games', 'James P. Carse'],
-  ['High Output Management', 'Andrew Grove'],
-  ['Immune', 'Philipp Dettmer'],
-  ['Basic Economics', 'Thomas Sowell'],
-  ['Good to Great', 'Jim Collins'],
-  ['Getting Things Done', 'David Allen'],
-  ['Blitzscaling', 'Reid Hoffman & Chris Yeh']
+  // Optional fields: read, rating and notes are display strings. Remove sample for your own review.
+  {
+    title: 'Exit, Voice, and Loyalty',
+    author: 'Alberto Hirschman',
+    sample: true,
+    read: 'December 29, 2025',
+    rating: '7/10',
+    notes: 'Useful commentary on the effective mechanisms of repair for organizations. Exit is the primary instrument of change in free market competition, while voice is the tool of politics. Loyalty influences a group members pre-disposition to express dissatisfaction through exit or voice. Important ideas for institutional design, but would have been better off as a short essay.'
+  },
+  { title: 'Endurance', author: 'Alfred Lansing' },
+  { title: 'Chip War', author: 'Chris Miller' },
+  { title: 'A Thousand Brains', author: 'Jeff Hawkins' },
+  { title: 'Antifragile', author: 'Nassim Nicholas Taleb' },
+  { title: 'Flowers for Algernon', author: 'Daniel Keyes' },
+  { title: 'Atomic Habits', author: 'James Clear' },
+  { title: 'Childhood’s End', author: 'Arthur C. Clarke' },
+  { title: 'A Brief History of Time', author: 'Stephen Hawking' },
+  { title: 'Give and Take', author: 'Adam Grant' },
+  { title: 'Ego Is the Enemy', author: 'Ryan Holiday' },
+  { title: '7 Powers', author: 'Hamilton Helmer' },
+  { title: 'Finite and Infinite Games', author: 'James P. Carse' },
+  { title: 'High Output Management', author: 'Andrew Grove' },
+  { title: 'Immune', author: 'Philipp Dettmer' },
+  { title: 'Basic Economics', author: 'Thomas Sowell' },
+  { title: 'Good to Great', author: 'Jim Collins' },
+  { title: 'Getting Things Done', author: 'David Allen' },
+  { title: 'Blitzscaling', author: 'Reid Hoffman & Chris Yeh' }
 ];
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-for (const [title, author] of books) {
+for (const {title, author} of books) {
   const book = document.createElement('button');
   book.type = 'button';
+  book.setAttribute('aria-controls', 'book-note');
   book.dataset.slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   book.setAttribute('aria-label', title + ' by ' + author);
   const spine = document.createElement('span');
@@ -44,28 +54,51 @@ for (const [title, author] of books) {
   });
 }
 
+const bookButtons = Array.from(shelf.querySelectorAll('button'));
+const bookend = document.createElement('span');
+bookend.className = 'bookend';
+bookend.textContent = 'Currently reading';
+bookButtons[2]?.after(bookend);
+
 const [previous, next] = document.querySelectorAll('.shelf-heading button');
 function updateArrows() {
   previous.disabled = shelf.scrollLeft < 1;
   next.disabled = shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 1;
 }
+function showNote(book) {
+  const note = document.querySelector('#book-note');
+  note.hidden = !book;
+  if (!book) return;
+  document.querySelector('#book-sample').hidden = !book.sample;
+  document.querySelector('#book-title').textContent = book.title;
+  document.querySelector('#book-author').textContent = 'By: ' + book.author;
+  document.querySelector('#book-read').textContent = book.read ? ' - Read: ' + book.read : '';
+  document.querySelector('#book-rating').textContent = book.rating ? ' - Rating: ' + book.rating : '';
+  document.querySelector('#book-notes').textContent = book.notes || '';
+}
+
 let arrowUsed = false;
 function selectBook() {
   arrowUsed = false;
-  for (const book of shelf.children) {
+  let selected;
+  for (const [index, book] of bookButtons.entries()) {
     const open = book.dataset.slug === location.hash.slice(1);
     book.setAttribute('aria-pressed', String(open));
+    if (open) selected = books[index];
   }
+  showNote(selected);
   centerSelection();
 }
 function centerSelection() {
   const selected = shelf.querySelector('[aria-pressed=true]');
   if (selected) {
     // Center using the final dimensions, even while the previous cover folds away.
-    const index = Array.from(shelf.children).indexOf(selected);
+    const index = bookButtons.indexOf(selected);
     const style = getComputedStyle(shelf);
-    const step = parseFloat(style.getPropertyValue('--spine')) + parseFloat(style.columnGap);
-    const center = parseFloat(style.paddingLeft) + index * step + parseFloat(style.getPropertyValue('--open')) / 2;
+    const gap = parseFloat(style.columnGap);
+    const step = parseFloat(style.getPropertyValue('--spine')) + gap;
+    const extra = selected.matches('.bookend ~ button') ? bookend.offsetWidth + gap : 0;
+    const center = parseFloat(style.paddingLeft) + index * step + extra + parseFloat(style.getPropertyValue('--open')) / 2;
     shelf.scrollTo({left:center - shelf.clientWidth / 2, behavior:reduced.matches ? 'instant' : 'smooth'});
   }
   updateArrows();
