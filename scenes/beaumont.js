@@ -67,11 +67,26 @@ function branchBackground(painting, foliage, W, H) {
   c.putImageData(pigment,0,0);return background;
 }
 
+const focusX = .445, focusY = .47;
+const towerOutline=[[647,69],[663,91],[672,151],[708,166],[716,186],[755,185],[770,225],[784,350],[804,470],[819,570],[840,755],[826,900],[568,900],[549,800],[550,477],[558,394],[580,349],[586,241],[607,196],[624,183],[629,116]];
+
+// Match the painting's cover crop so the link follows the masonry on resize.
+const towerMap = document.querySelector('#tower-map');
+if (towerMap) {
+  towerMap.querySelector('polygon').setAttribute('points', towerOutline.join(' '));
+  new ResizeObserver(([{contentRect: {width, height}}]) => {
+    const scale = Math.max(width / 1600, height / 1000);
+    const w = width / scale, h = height / scale;
+    const x = clamp(1600 * focusX - w / 2, 0, 1600 - w);
+    const y = clamp(1000 * focusY - h / 2, 0, 1000 - h);
+    towerMap.setAttribute('viewBox', [x, y, w, h].join(' '));
+  }).observe(towerMap);
+}
+
 async function refineTower({ctx,pixels,sourcePixels,random,W,H}){
   const mask=document.createElement('canvas');mask.width=W;mask.height=H;
   const m=mask.getContext('2d');
-  const outline=[[647,69],[663,91],[672,151],[708,166],[716,186],[755,185],[770,225],[784,350],[804,470],[819,570],[840,755],[826,900],[568,900],[549,800],[550,477],[558,394],[580,349],[586,241],[607,196],[624,183],[629,116]];
-  m.beginPath();outline.forEach(([x,y],i)=>i?m.lineTo(x,y):m.moveTo(x,y));m.closePath();m.fill();
+  m.beginPath();towerOutline.forEach(([x,y],i)=>i?m.lineTo(x,y):m.moveTo(x,y));m.closePath();m.fill();
   const alpha=m.getImageData(0,0,W,H);
   for(let y=60;y<905;y++)for(let x=540;x<850;x++){
     const at=(y*W+x)*4,r=sourcePixels[at],g=sourcePixels[at+1],b=sourcePixels[at+2];
@@ -179,7 +194,7 @@ function draw({ctx, t, state, wind}) {
 startScene({
   liveVersion:9,
   id:'beaumont', guide:'assets/beaumont/guide.webp', cache:'assets/beaumont/painting-v9.webp',
-  background:'#7b8d72', focusX:.445, focusY:.47, initialScroll:.25,
+  background:'#7b8d72', focusX, focusY, initialScroll:.25,
   grade:(r, g, b, x, y) => {
     const light = r * .3 + g * .55 + b * .15;
     const flower=blossom(r,g,b),pine=needle(r,g,b);
