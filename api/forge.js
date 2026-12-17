@@ -13,7 +13,7 @@ module.exports = async function forge(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   const fail = status => res.writeHead(status).end();
-  const key = process.env.GEMINI_API_KEY;
+  const key = (process.env.GEMINI_API_KEY || process.env.app_forge || '').trim();
   if (req.method === 'GET') {
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({configured:Boolean(key)}));
