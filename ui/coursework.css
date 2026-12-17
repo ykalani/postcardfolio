@@ -1,0 +1,34 @@
+#coursework {
+  margin-top: 24px;
+  scroll-margin-top: 60px;
+}
+#coursework-title {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+#coursework-title::after {
+  content: "";
+  flex: 1;
+  height: 74px;
+  background: url("../assets/great-sand-dunes/painting-v12.webp") center 60% / cover;
+  mask-image: linear-gradient(90deg, transparent, black 20%, black 90%, transparent);
+}
+.course-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  column-gap: 36px;
+}
+.course-notes .entry-meta {
+  color: #865035;
+}
+.course-notes h3 {
+  font-size: 25px;
+}
+.course-notes p:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 650px) {
+  #coursework-title::after { height: 56px; }
+}
