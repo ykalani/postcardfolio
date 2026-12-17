@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/yashOS/">
   <title>App Forge · yashOS</title>
-  <link rel="icon" href="assets/macOS/Terminal_Dark.png">
+  <link rel="icon" href="assets/macOS/Finder.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -31,12 +31,22 @@
     <strong>App Forge</strong>
     <button id="back" hidden>New App</button>
   </div>
+  <aside aria-label="App Forge sidebar">
+    <b>Favorites</b>
+    <button id="create"><span aria-hidden="true">&#43;</span>New App</button>
+    <button id="export" disabled><span aria-hidden="true">&#8595;</span>Download HTML</button>
+    <button id="preferences"><span aria-hidden="true">&#9881;&#xfe0e;</span>Connection</button>
+    <b>My apps</b>
+    <div id="library"></div>
+    <p>Apps stay open until you reload this tab.</p>
+  </aside>
+  <div class="workspace">
   <section>
-    <img src="assets/macOS/Terminal_Dark.png" width="86" height="86" alt="">
+    <img src="assets/macOS/Finder.png" width="86" height="86" alt="">
     <h1>App Forge</h1>
-    <p>Describe an app to build it here.</p>
+    <p>Describe an app to add it to your Dock.</p>
   </section>
-  <iframe hidden title="Generated app" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+  <div id="windows"></div>
   <form id="build">
     <textarea maxlength="4000" required aria-label="App description" placeholder="What would you like to build?" autofocus></textarea>
     <div class="row">
@@ -45,8 +55,9 @@
     </div>
   </form>
   <output aria-live="polite"></output>
+  </div>
 </main>
-<footer><button title="App Forge" aria-label="Open App Forge"><img src="assets/macOS/Terminal_Dark.png" width="60" height="60" alt=""></button></footer>
+<footer aria-label="Dock"><button id="forge" title="App Forge" aria-label="Open App Forge"><img src="assets/macOS/Finder.png" width="60" height="60" alt=""></button></footer>
 <dialog>
   <form id="connect">
     <h2>Connection settings</h2>

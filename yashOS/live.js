@@ -75,7 +75,26 @@ export async function readApp(response, progress) {
   return html;
 }
 
-export function preview(html) {
+// Keep sandboxed apps that expect Web Storage working without granting origin access.
+function setupPreview() {
+  const report = () => parent.postMessage('forge-script-error', '*');
+  addEventListener('error', report);
+  addEventListener('unhandledrejection', report);
+  for (const name of ['localStorage','sessionStorage']) {
+    const entries = new Map();
+    Object.defineProperty(window, name, {value:{
+      get length() { return entries.size; },
+      key: index => [...entries.keys()][index] ?? null,
+      getItem: key => entries.get(String(key)) ?? null,
+      setItem: (key,value) => entries.set(String(key),String(value)),
+      removeItem: key => entries.delete(String(key)),
+      clear: () => entries.clear()
+    }});
+  }
+}
+
+export function preview(html, embedded = false) {
   return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">` +
+    (embedded ? '<script>(' + setupPreview.toString() + ')()</script>' : '') +
     html.replace(/^<!doctype html>/i,'');
 }
