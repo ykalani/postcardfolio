@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/yashOS/">
-  <title>App Forge · yashOS</title>
+  <title>Finder · yashOS</title>
   <link rel="icon" href="assets/macOS/Finder.png">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,9 +13,10 @@
   <a href="/projects" aria-label="Back to Projects" title="Back to Projects">
     <svg width="17" height="19" viewBox="0 0 20 23" fill="currentColor" aria-hidden="true"><path d="M10 5C10 2.4 12.4.2 15 0c0 2.7-2.3 5-5 5M16 12c0 2.6 2.1 4 3 4.2-1 3-3.2 6-5 6-1.2 0-2.2-.9-4-.9s-2.6.9-4 .9C3 22.2 0 16.1 0 11.9 0 8 2.5 5.3 5.9 5.3c1.6 0 3 1 4.1 1s2.5-1.1 4.5-1.1c1.8 0 3.4.8 4.4 2.3A5 5 0 0 0 16 12"/></svg>
   </a>
-  <button id="show"><b>App Forge</b></button>
+  <button id="show"><b>Finder</b></button>
   <details><summary>File</summary><nav>
-    <button id="new">New App <kbd>⌘ N</kbd></button>
+    <button id="new">New Search <kbd>⌘ N</kbd></button>
+    <button id="edit" disabled>Edit App</button>
     <button id="save" disabled>Download HTML</button>
     <a href="/projects">Back to Projects</a>
   </nav></details>
@@ -28,36 +29,34 @@
 <main>
   <div id="bar">
     <div class="lights"><button title="Close" aria-label="Close">×</button><button title="Minimize" aria-label="Minimize">−</button><button title="Zoom" aria-label="Zoom">↗</button></div>
-    <strong>App Forge</strong>
-    <button id="back" hidden>New App</button>
+    <button id="back" aria-label="Back to Applications" title="Back to Applications" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <strong>Applications</strong>
+    <button id="view" title="List view" aria-label="List view"><svg viewBox="0 0 24 24"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13"/></svg></button>
+    <form id="build" role="search">
+      <button id="run" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+      <input type="search" aria-label="Search Finder" placeholder="Search" maxlength="4000" autocomplete="off" required autofocus>
+    </form>
   </div>
-  <aside aria-label="App Forge sidebar">
+  <aside aria-label="Finder sidebar">
     <b>Favorites</b>
-    <button id="create"><span aria-hidden="true">&#43;</span>New App</button>
-    <button id="export" disabled><span aria-hidden="true">&#8595;</span>Download HTML</button>
-    <button id="preferences"><span aria-hidden="true">&#9881;&#xfe0e;</span>Connection</button>
-    <b>My apps</b>
-    <div id="library"></div>
-    <p>Apps stay open until you reload this tab.</p>
+    <button id="recent"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Recents</button>
+    <button id="create" class="selected"><svg viewBox="0 0 24 24"><path d="M5 20L14 4m-4 0 9 16M3 15h18"/></svg>Applications</button>
+    <b>Locations</b>
+    <a href="/projects"><svg viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11z"/></svg>Projects</a>
   </aside>
   <div class="workspace">
-  <section>
-    <img src="assets/macOS/Finder.png" width="86" height="86" alt="">
-    <h1>App Forge</h1>
-    <p>Describe an app to add it to your Dock.</p>
-  </section>
-  <div id="windows"></div>
-  <form id="build">
-    <textarea maxlength="4000" required aria-label="App description" placeholder="What would you like to build?" autofocus></textarea>
-    <div class="row">
-      <button type="button" id="connection"><i></i><span>Connecting</span> ⌄</button>
-      <button class="primary" id="run">Generate <kbd>⌘ ↵</kbd></button>
-    </div>
-  </form>
-  <output aria-live="polite"></output>
+    <section id="empty">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="19"/><path d="M40 40l16 16"/></svg>
+      <h1>Search for anything</h1>
+      <p>Type a name or idea and press Return.</p>
+    </section>
+    <div id="library" hidden></div>
+    <div id="windows"></div>
+    <output aria-live="polite"></output>
+    <div id="info"><span>0 items</span><button id="connection" title="Connection settings" aria-label="Connection settings"><i></i></button></div>
   </div>
 </main>
-<footer aria-label="Dock"><button id="forge" title="App Forge" aria-label="Open App Forge"><img src="assets/macOS/Finder.png" width="60" height="60" alt=""></button></footer>
+<footer aria-label="Dock"><button id="forge" title="Finder" aria-label="Open Finder"><img src="assets/macOS/Finder.png" width="60" height="60" alt=""></button></footer>
 <dialog>
   <form id="connect">
     <h2>Connection settings</h2>

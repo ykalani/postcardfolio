@@ -49,7 +49,7 @@ test('hosted API protects credentials and passes previous app to Gemini', async 
     assert.equal(JSON.parse(init.body).contents[1].parts[0].text,html);
     return new Response(event(html));
   });
-  for(let i=0;i<3;i++) assert.equal(await readApp(await post('edit'),()=>{}),html);
+  for(let i=0;i<6;i++) assert.equal(await readApp(await post('edit'),()=>{}),html);
   assert.equal((await post('edit')).status,429);
 });
 

@@ -25,31 +25,46 @@ async function check(browser, width) {
   await page.locator('#connection.ready').waitFor();
   await shot('start');
   assert.equal(await dock.count(),1);
-  async function generate(prompt) {
-    await page.locator('textarea').fill(prompt);
+  async function generate(prompt, edit = false) {
+    await page.locator('#build input').fill(prompt);
     const response = page.waitForResponse(r => r.url().endsWith('/api/forge') && r.request().method()==='POST',{timeout:60000});
-    await page.locator('#run').click();
+    await page.locator('#build input').press('Enter');
     assert.equal((await response).status(),200);
-    await page.waitForFunction(()=>!document.querySelector('textarea').readOnly,null,{timeout:60000});
+    await page.waitForFunction(()=>!document.querySelector('#build input').readOnly,null,{timeout:60000});
     assert.equal(await page.locator('main output').innerText(),'');
+    if (!edit) {
+      await page.locator('#library button:visible').waitFor();
+      await shot('result');
+      if (width === 390) await page.locator('#library button:visible').click();
+      else await page.keyboard.press('Enter');
+    }
   }
   await generate(live ? 'Create a counter with exactly one button. Its label is 0 initially. Each click increments the numeric button label by one. Title it Counter.' : 'Counter');
   const button = frame.getByRole('button').first();
   await button.waitFor();
   if (live) await button.click();
-  else await page.keyboard.press('ArrowUp');
+  else {
+    const child = await (await page.locator('iframe:visible').elementHandle()).contentFrame();
+    await child.waitForFunction(()=>document.hasFocus(),null,{timeout:3000});
+    await page.keyboard.press('ArrowUp');
+    assert.equal(await button.innerText(),'1');
+  }
   await button.click();
   await shot('counter');
   assert.equal(await button.innerText(),'2');
   if (!live) {
-    await dock.first().click();
-    await generate('Notes');
-    await generate('Edit');
+    await generate('Counter');
+    assert.equal(await dock.count(),3);
+    await page.locator('summary').first().click();
+    await page.locator('#edit').click();
+    await generate('Edit',true);
     assert.equal(await dock.count(),3);
     await dock.nth(1).click();
     assert.equal(await button.innerText(),'2');
     await dock.first().click();
     await shot('library');
+    await page.locator('#view').click();
+    assert.equal(await page.locator('#library.list button').count(),2);
     await page.locator('[title="Minimize"]').click();
     await dock.nth(2).click();
     assert.equal(await button.innerText(),'0');

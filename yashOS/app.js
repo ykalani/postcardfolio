@@ -1,8 +1,9 @@
 ﻿import {requestApp, readApp, preview, modelName} from './live.js';
 
 const $ = selector => document.querySelector(selector);
-const main = $('main'), input = $('textarea'), dialog = $('dialog');
-const status = $('main output'), run = $('#run'), password = $('input');
+const main = $('main'), input = $('#build input'), dialog = $('dialog');
+const status = $('main output'), run = $('#run'), password = $('#connect input');
+let editing = false;
 let key = '', hosted = false, active, job, connecting;
 const clock = () => {
   $('time').textContent = new Date().toLocaleString('en-US', {
@@ -14,7 +15,7 @@ clock();
 setInterval(clock, 10000);
 
 function connection() {
-  $('#connection span').textContent = key ? 'Personal key' : hosted || 'Connect Gemini';
+  $('#connection').title = key ? 'Personal key' : hosted || 'Connect Gemini';
   $('#connection').classList.toggle('ready', Boolean(key || hosted));
   $('#disconnect').hidden = !key;
   $('#mode').textContent = key ? 'Using your personal key.' : hosted ?
@@ -62,7 +63,9 @@ function center() { main.style.removeProperty('left'); main.style.removeProperty
 function show() {
   main.hidden = false;
   document.body.classList.remove('closed');
-  (active?.frame || input).focus();
+  if (!active) input.focus();
+  else if (active.loaded) active.frame.focus();
+  else input.blur();
 }
 const apps = [];
 const icons = [
@@ -77,13 +80,15 @@ const icons = [
 function addApp(title) {
   const available = icons.filter(([icon]) => !apps.some(app => app.icon === icon));
   const pool = available.length ? available : icons;
-  const [icon] = pool.find(([,pattern]) => pattern.test(title)) || pool[apps.length % pool.length];
+  const [icon] = icons.find(([,pattern]) => pattern.test(title)) || pool[apps.length % pool.length];
   const frame = document.createElement('iframe');
   frame.sandbox = 'allow-scripts';
   frame.referrerPolicy = 'no-referrer';
+  frame.hidden = true;
   $('#windows').append(frame);
   const app = {frame,icon};
   frame.onload = () => {
+    app.loaded = true;
     if (app === active && !main.hidden && document.activeElement !== input) frame.focus();
   };
   apps.push(app);
@@ -104,40 +109,72 @@ function addApp(title) {
 
 window.addEventListener('message', event => {
   if (active && event.source === active.frame.contentWindow && event.data === 'forge-script-error' && !job) {
-    status.textContent = 'This app hit a script error. Describe what failed to request a fix.';
+    status.textContent = 'This app hit a script error. Use File → Edit App to request a fix.';
   }
 });
 
-function selectApp(app) {
+function selectApp(app, folder = 'Applications', result = null) {
   job?.abort();
   active = app;
-  for (const item of apps) {
+  main.classList.toggle('preview', Boolean(active));
+  editing = false;
+  const recent = folder === 'Recents';
+  const sorted = [...apps].sort((a,b) => recent ? b.opened - a.opened : a.frame.title.localeCompare(b.frame.title));
+  for (const item of sorted) {
     item.frame.hidden = item !== active;
     item.dock.classList.toggle('selected', item === active);
-    item.shortcut.classList.toggle('selected', item === active);
+    item.shortcut.hidden = Boolean(result && item !== result);
+    $('#library').append(item.shortcut);
   }
-  $('#create').classList.toggle('selected', !active);
-  $('#bar strong').textContent = app?.frame.title || 'App Forge';
-  $('#back').hidden = $('#save').disabled = $('#export').disabled = !active;
-  main.classList.toggle('preview', Boolean(active));
-  input.value = status.textContent = '';
-  input.placeholder = active ? 'Describe a change to this app...' : 'What would you like to build?';
+  if (app) app.opened = Date.now();
+  $('#create').classList.toggle('selected', !active && !recent && !result);
+  $('#recent').classList.toggle('selected', recent);
+  $('#bar strong').textContent = app?.frame.title || folder;
+  $('#edit').disabled = $('#save').disabled = !active;
+  $('#back').disabled = !active && !recent && !result;
+  $('#view').hidden = Boolean(active);
+
+  $('#empty').hidden = Boolean(apps.length || active);
+  $('#library').hidden = !apps.length || Boolean(active);
+  const count = result ? 1 : apps.length;
+  $('#info span').textContent = active ? 'Application' : count + (count === 1 ? ' item' : ' items');
+  input.value = result?.query || '';
+  status.textContent = '';
+  input.placeholder = 'Search';
   center();
   show();
-  active?.dock.scrollIntoView({block:'nearest',inline:'nearest'});
+  if (result) result.shortcut.focus();
+  (active || result)?.dock.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function reset() { selectApp(null); }
+$('#recent').onclick = () => selectApp(null,'Recents');
+$('#edit').onclick = () => {
+  editing = true;
+  input.placeholder = 'Describe a change';
+  input.value = '';
+  input.focus();
+};
+$('#view').onclick = () => {
+  const list = $('#library').classList.toggle('list');
+  const button = $('#view');
+  button.title = list ? 'Icon view' : 'List view';
+  button.setAttribute('aria-label',button.title);
+  button.querySelector('path').setAttribute('d',list ?
+    'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' :
+    'M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13');
+};
+input.oninput = () => {
+  if (!input.value && !job && !editing && !$('#back').disabled && !active) reset();
+};
 function zoom() { show(); center(); main.classList.toggle('large'); }
-$('#forge').onclick = () => main.hidden || !active ? show() : reset();
-$('#preferences').onclick = settings;
-$('#create').onclick = reset;
+$('#forge').onclick = $('#create').onclick = reset;
 $('#show').onclick = $('#restore').onclick = show;
 $('#new').onclick = $('#back').onclick = reset;
 $('#min').onclick = $('[title="Minimize"]').onclick = () => { main.hidden = true; };
 $('[title="Close"]').onclick = () => { reset(); main.hidden = true; document.body.classList.add('closed'); };
 $('#zoom').onclick = $('[title="Zoom"]').onclick = zoom;
-$('#bar').ondblclick = e => { if (!e.target.closest('button')) zoom(); };
-$('#export').onclick = $('#save').onclick = () => {
+$('#bar').ondblclick = e => { if (!e.target.closest('button,input,form')) zoom(); };
+$('#save').onclick = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([preview(active.html)], {type:'text/html'}));
   link.download = 'app-forge.html';
@@ -151,14 +188,15 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (dialog.open) return;
+  if (e.key === 'Escape' && (job || editing)) { job?.abort(); editing = false; input.placeholder = 'Search'; }
   if (e.key === 'Escape') document.querySelectorAll('details').forEach(menu => menu.open = false);
   if (!e.metaKey && !e.ctrlKey) return;
   if (e.key === 'Enter' && !main.hidden) { e.preventDefault(); $('#build').requestSubmit(); }
-  if (e.key === 'n') { e.preventDefault(); reset(); }
+  if (e.key === 'n' || e.key === 'f') { e.preventDefault(); reset(); }
 });
 window.addEventListener('resize', () => { center(); clock(); });
 $('#bar').onpointerdown = e => {
-  if (e.target.closest('button') || innerWidth < 600 || e.button !== 0) return;
+  if (e.target.closest('button,input,form') || innerWidth < 600 || e.button !== 0) return;
   const bar = e.currentTarget, rect = main.getBoundingClientRect();
   bar.setPointerCapture(e.pointerId);
   bar.onpointermove = event => {
@@ -178,36 +216,47 @@ $('#build').onsubmit = async e => {
   await ready;
   if (job || dialog.open) return;
   if (!key && !hosted) return settings();
-  const html = active?.html || '';
+  const revision = editing && active;
+  const html = revision ? active.html : '';
   const controller = job = new AbortController();
   const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(115000)]);
-  const label = run.innerHTML;
+  main.classList.add('searching');
   input.readOnly = true;
-  run.textContent = 'Stop';
-  status.textContent = 'Waiting for ' + (key ? 'Gemini' : hosted) + '...';
+  run.title = 'Cancel search';
+  run.setAttribute('aria-label',run.title);
+  status.textContent = revision ? 'Updating app…' : 'Searching this Mac…';
   try {
     const response = await (key ? requestApp(key, query, html, signal) : fetch('/api/forge', {
       method:'POST',signal,headers:{'Content-Type':'application/json'},
       body:JSON.stringify({query, previous:html})
     }));
-    const result = await readApp(response, size => {
-      status.textContent = 'Generating · ' + size.toLocaleString() + ' characters received';
-    });
+    const result = await readApp(response, () => {});
     signal.throwIfAborted();
-    const title = result.match(/<title\b[^>]*>([^<]+)<\/title>/i)?.[1].trim().slice(0,60) || active?.frame.title || 'App ' + (apps.length + 1);
-    const app = active || addApp(title);
+    const baseTitle = result.match(/<title\b[^>]*>([^<]+)<\/title>/i)?.[1].trim().slice(0,60) || query.slice(0,60);
+    let title = baseTitle;
+    for (let n = 2; apps.some(item => item !== revision && item.frame.title === title); n++) {
+      title = baseTitle + ' ' + n;
+    }
+    const app = revision || addApp(title);
+    if (!revision) app.query = query;
+    app.opened = Date.now();
     app.html = result;
     app.frame.title = app.label.textContent = app.dock.title = app.shortcut.title = title;
     app.dock.setAttribute('aria-label', 'Open ' + title);
+    app.loaded = false;
     app.frame.srcdoc = preview(result, true);
     job = null;
-    selectApp(app);
+    input.readOnly = false;
+    if (revision) selectApp(app);
+    else selectApp(null,'Search Results',app);
   } catch (err) {
     if (!controller.signal.aborted) status.textContent = signal.aborted ? 'Generation timed out. Try a smaller app.' : err.message;
     else status.textContent = '';
   } finally {
     job = null;
-    run.innerHTML = label;
+    main.classList.remove('searching');
+    run.title = 'Search';
+    run.setAttribute('aria-label',run.title);
     input.readOnly = false;
   }
 };

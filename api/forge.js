@@ -1,11 +1,11 @@
-﻿const daily = new Map();
-let day;
+﻿const attempts = new Map();
+let minute;
 function reserve(ip) {
-  const today = new Date().toISOString().slice(0, 10);
-  if (today !== day) { daily.clear(); day = today; }
-  const count = daily.get(ip) || 0;
-  if (count >= 3 || daily.size >= 5000) return false;
-  daily.set(ip, count + 1);
+  const now = Math.floor(Date.now() / 60000);
+  if (now !== minute) { attempts.clear(); minute = now; }
+  const count = attempts.get(ip) || 0;
+  if (count >= 6 || attempts.size >= 5000) return false;
+  attempts.set(ip, count + 1);
   return true;
 }
 

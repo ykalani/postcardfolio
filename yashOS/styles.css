@@ -1,7 +1,7 @@
 ﻿*{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;display:grid;place-items:center;height:100dvh;overflow:hidden;color:#202127;background:#536882 url(assets/macOS/tahoe.webp) center/cover;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,textarea,input,summary{color:inherit;font:inherit}
+button,input,summary{color:inherit;font:inherit}
 button,summary,a{cursor:pointer;user-select:none}
 button{border:none;background:none;padding:0}
 button:disabled{opacity:.45;cursor:default}
@@ -19,43 +19,52 @@ nav button:hover:enabled,nav a:hover{color:white;background:#087aff}
 time{margin-left:5px;font-variant-numeric:tabular-nums}
 main,dialog{width:min(810px,94vw);border-radius:19px;background:#f7f7f9dc;box-shadow:0 25px 75px #0c142753,0 2px 10px #0002,0 0 0 1px #0003;border:1px solid #ffffffb3;overflow:hidden}
 main{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);max-height:calc(100dvh - 132px);display:grid;grid-template-columns:182px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:min(470px,calc(100dvh - 132px))}
-#bar{grid-column:1/-1;position:relative;display:grid;place-items:center;flex:none;height:44px;user-select:none;touch-action:none;background:#ffffff25;border-bottom:1px solid #0001;font-size:13px;color:#42444a}
+#bar{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:12px;padding:0 17px 0 193px;height:54px;user-select:none;touch-action:none;background:linear-gradient(to right,transparent 181px,#0001 181px 182px,#fafafa 182px);border-bottom:1px solid #0001;color:#42444a}
+#bar strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;margin-right:auto}
+main svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+#bar>button,#run{padding:5px;border-radius:6px;color:#64646a}
+#bar>button:hover:enabled,#run:hover{background:#0001}
 .lights{position:absolute;left:16px;display:flex;gap:8px}
 .lights button{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px #0001;background:#ff5f57;color:transparent;font:bold 11px/13px Arial}
 .lights button+button{background:#ffbd2e}
 .lights button:last-child{background:#28c840}
 .lights:hover button{color:#0008}
-#back{position:absolute;right:16px;color:#0066cd}
-aside{padding:14px 10px;overflow:auto;border-right:1px solid #0001;background:#ffffff29}
-aside b{display:block;margin:6px 9px;color:#61636c;font-size:12px}
-aside b:nth-of-type(2){margin-top:23px}
-aside button{display:flex;width:100%;align-items:center;text-align:left;gap:7px;padding:6px;border-radius:7px;font-size:13px}
-aside button:hover:enabled{background:#0001}
-aside button.selected{background:#007aff;color:white}
-aside>button span{font:20px/20px Arial;width:21px;text-align:center;color:#006be3}
-aside button.selected span{color:white}
-aside p{font-size:12px;margin:10px;color:#62636b}
-#library img{width:22px;height:22px}
-#library span,#bar strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bar strong{max-width:calc(100% - 180px)}
-.workspace{display:flex;flex-direction:column;min-height:0;background:#fff;overflow:auto}
-section{text-align:center;padding:18px 16px;margin:auto}
-#build{flex:none}
-#run{white-space:nowrap}
-#connection{min-width:0}
-#connection span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-section img,footer img{display:block;margin:auto;filter:drop-shadow(0 3px 4px #0002)}
-h1{font-size:30px;letter-spacing:-1.1px;margin:7px 0}
-p{color:#51525a;line-height:1.5;margin:0}
-#build{margin:0 26px 23px;background:#ffffffcc;border-radius:15px;padding:14px;border:1px solid #0002;box-shadow:0 2px 4px #00000008}
+aside{padding:4px 10px;overflow:auto;border-right:1px solid #0001;background:#ffffff20}
+aside b{display:block;margin:13px 9px 5px;color:#646770;font-size:12px}
+aside button,aside a{display:flex;width:100%;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;font-size:13px;color:inherit}
+aside svg{color:#007aff}
+aside button:hover,aside a:hover{background:#0001}
+aside button.selected{background:#37374b19;font-weight:500}
+.workspace{display:flex;flex-direction:column;min-height:0;background:white;overflow:hidden}
+#empty{text-align:center;margin:auto;padding:14px;color:#777980}
+#empty svg{width:62px;height:62px;margin:auto;color:#b7b9bf;stroke-width:4}
+h1{font-size:19px;letter-spacing:-.4px;margin:12px 0 5px;color:#595b61}
+p{line-height:1.5;margin:0}
+#build{display:flex;align-items:center;flex:none;width:205px;border-radius:8px;border:1px solid #0002;background:#fff;box-shadow:0 1px 2px #0001}
 #build:focus-within{box-shadow:0 0 0 3px #1689ff47;border-color:#047cff99}
-textarea{width:100%;resize:none;display:block;border:0;outline:none;background:transparent;height:78px;font-size:17px;line-height:1.4}
+#build input{border:0;margin:0;padding:6px 6px 6px 0;min-width:0;font-size:14px;outline:none;background:transparent}
+.searching #run svg{display:none}
+.searching #run:before{content:"×";display:block;width:19px;line-height:19px;font-size:19px}
+#library{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));align-content:start;padding:16px;gap:12px;overflow:auto;flex:1}
+#library button{display:flex;align-items:center;flex-direction:column;gap:4px;padding:6px;border-radius:8px;min-width:0;font-size:13px}
+#library button:hover{background:#f2f3f5}
+#library button:focus{outline:none;background:#e5f0ff}
+#library button:focus span{background:#087aff;color:white}
+#library span{max-width:100%;overflow-wrap:anywhere;padding:2px 5px;border-radius:4px}
+#library img{width:65px;height:65px}
+#library.list{display:flex;flex-direction:column;gap:0;padding:10px}
+#library.list button{flex-direction:row;text-align:left}
+#library.list img{width:26px;height:26px}
+#library.list button:nth-child(even):not(:focus){background:#f5f5f7}
+#info{margin-top:auto;display:flex;align-items:center;justify-content:space-between;flex:none;background:#f9f9fa;border-top:1px solid #0001;padding:7px 14px;font-size:12px;color:#65666b}
+#connection{padding:4px 6px}
+footer img{display:block;margin:auto;filter:drop-shadow(0 3px 4px #0002)}
 .row{display:flex;align-items:center;gap:10px}
-#connection{display:flex;align-items:center;gap:6px;font-size:13px;color:#49505c}
+
 i{width:8px;height:8px;border-radius:100%;background:#a7a9b0}
 .ready i{background:#32b55a}
 .primary{background:linear-gradient(#248aff,#0070ea);color:#fff;padding:8px 15px;border-radius:9px;font-weight:500;box-shadow:0 1px 3px #0002}
-#run,#cancel{margin-left:auto}
+#cancel{margin-left:auto}
 kbd{font:inherit;margin-left:9px;opacity:.8}
 nav kbd{float:right}
 output:not(:empty){display:block;font-size:13px;padding:0 24px 16px;text-align:center;color:#35383c}
@@ -71,14 +80,14 @@ h2{margin:0;font-size:20px}
 #connect{display:grid;gap:14px}
 input{display:block;width:100%;border:1px solid #bbb;padding:9px;margin-top:6px;border-radius:7px}
 main.preview,main.large{width:min(1060px,96vw);height:calc(100dvh - 138px);top:calc(50% - 29px)}
-main.large section{margin:auto}
+
 #windows{display:none}
 .preview #windows{display:block;flex:1;min-height:90px}
 iframe{display:block;width:100%;height:100%;border:0;background:white}
-.preview section{display:none}
-.preview #build{margin:10px;padding:9px}
-.preview textarea{height:40px;font-size:16px}
 @media(max-width:760px){
+ #bar{padding-left:90px;gap:5px;background:#fafafa}
+ #build{width:38vw}
+ #build input{font-size:16px}
  aside{display:none}
  main{grid-template-columns:minmax(0,1fr);height:min(425px,calc(100dvh - 132px))}
 }
@@ -87,18 +96,18 @@ iframe{display:block;width:100%;height:100%;border:0;background:white}
  header a,header>button,summary{padding:0 6px}
  kbd{display:none}
  nav{left:-95px}
- section{padding:16px 12px}
- #build{margin:0 12px 15px;padding:10px}
- .lights{left:12px;gap:9px}
+ #bar{height:92px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:40px 38px;padding:0 12px;gap:0}
+ #back{margin-left:78px}
+ #bar strong{padding-left:0;text-align:left}
+ #build{grid-column:1/-1;width:auto}
+ .lights{top:13px;left:12px;gap:9px}
  .lights button{height:15px;width:15px}
- #connection{font-size:12px}
+
  .primary{padding:8px 11px}
 }
 @media(max-height:620px){
  footer{bottom:3px;padding:0 5px}
  footer img{width:40px;height:40px}
- section img,section h1{display:none}
- section{padding:8px}
  main,main.preview,main.large{max-height:calc(100dvh - 94px);top:calc(50% - 8px)}
- textarea{height:48px}
+ #empty svg{display:none}
 }
