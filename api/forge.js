@@ -47,11 +47,18 @@ module.exports = async function forge(req, res) {
     const {requestApp} = await import('../yashOS/live.js');
     const response = await requestApp(key, query, previous,
       AbortSignal.any([controller.signal, AbortSignal.timeout(110000)]), process.env.GEMINI_MODEL);
-    if (!response.ok) return fail(response.status === 429 ? 429 : 502);
+    if (!response.ok) {
+      const {error} = await response.json().catch(() => ({}));
+      const reason = error?.details?.find(d => d.reason)?.reason;
+      console.error('Forge upstream', response.status,
+        /^[A-Z_]+$/.test(reason) ? reason : 'NO_REASON');
+      return fail([400,401,403,429].includes(response.status) ? response.status : 502);
+    }
     res.setHeader('Content-Type','text/event-stream; charset=utf-8');
     for await (const chunk of response.body) res.write(chunk);
     res.end();
-  } catch {
+  } catch (error) {
+    console.error('Forge runtime', error.name, error.code);
     if (res.headersSent) res.end();
     else if (!res.destroyed) fail(502);
   }
