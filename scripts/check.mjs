@@ -73,7 +73,7 @@ for (const page of [...Object.keys(pageScenes),'credits.html']) {
     let target = reference.split(/[?#]/)[0];
     if (target==='./') target='index.html';
     if (/^(projects|experiences|writing|tech-blog|bookshelf)$/.test(target)) target+='.html';
-    await access(new URL(target,root));
+    await access(new URL(target.replace(/^\//,''),root));
   }
 }
 console.log('Passed: script syntax, six landscape pages, credits, guides/caches, Yosemite atlases, navigation and local resources.');

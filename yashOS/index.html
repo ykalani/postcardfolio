@@ -1,16 +1,63 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c4a6e" />
-    <title>yashOS</title>
-    <base href="/yashOS/">
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <div id="app" class="app-shell" aria-live="polite"></div>
-    <noscript>This portfolio needs JavaScript enabled to render the desktop interface.</noscript>
-    <script type="module" src="./app.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/yashOS/">
+  <title>App Forge · yashOS</title>
+  <link rel="icon" href="assets/macOS/Terminal_Dark.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <a href="/projects" aria-label="Back to Projects" title="Back to Projects">
+    <svg width="17" height="19" viewBox="0 0 20 23" fill="currentColor" aria-hidden="true"><path d="M10 5C10 2.4 12.4.2 15 0c0 2.7-2.3 5-5 5M16 12c0 2.6 2.1 4 3 4.2-1 3-3.2 6-5 6-1.2 0-2.2-.9-4-.9s-2.6.9-4 .9C3 22.2 0 16.1 0 11.9 0 8 2.5 5.3 5.9 5.3c1.6 0 3 1 4.1 1s2.5-1.1 4.5-1.1c1.8 0 3.4.8 4.4 2.3A5 5 0 0 0 16 12"/></svg>
+  </a>
+  <button id="show"><b>App Forge</b></button>
+  <details><summary>File</summary><nav>
+    <button id="new">New App <kbd>⌘ N</kbd></button>
+    <button id="save" disabled>Download HTML</button>
+    <a href="/projects">Back to Projects</a>
+  </nav></details>
+  <details><summary>Window</summary><nav>
+    <button id="min">Minimize</button><button id="zoom">Zoom</button><button id="restore">Bring to Front</button>
+  </nav></details>
+  <button id="settings" aria-label="Gemini settings" title="Gemini settings"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><rect x="1" y="2" width="18" height="6" rx="3"/><rect x="1" y="12" width="18" height="6" rx="3"/><circle cx="5" cy="5" r="1"/><circle cx="15" cy="15" r="1"/></svg></button>
+  <time></time>
+</header>
+<main>
+  <div id="bar">
+    <div class="lights"><button title="Close" aria-label="Close">×</button><button title="Minimize" aria-label="Minimize">−</button><button title="Zoom" aria-label="Zoom">↗</button></div>
+    <strong>App Forge</strong>
+    <button id="back" hidden>New App</button>
+  </div>
+  <section>
+    <img src="assets/macOS/Terminal_Dark.png" width="86" height="86" alt="">
+    <h1>App Forge</h1>
+    <p>Describe an app and Gemini will build it here.</p>
+  </section>
+  <iframe hidden title="Generated app" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+  <form id="build">
+    <textarea maxlength="4000" required aria-label="App description" placeholder="What would you like to build?" autofocus></textarea>
+    <div class="row">
+      <button type="button" id="connection"><i></i><span>Gemini</span> ⌄</button>
+      <button class="primary" id="run">Generate <kbd>⌘ ↵</kbd></button>
+    </div>
+  </form>
+  <output aria-live="polite"></output>
+</main>
+<footer><button title="App Forge" aria-label="Open App Forge"><img src="assets/macOS/Terminal_Dark.png" width="60" height="60" alt=""></button></footer>
+<dialog>
+  <form id="connect">
+    <h2>Gemini connection</h2>
+    <p id="mode"></p>
+    <p>Your personal key goes directly to Google. It stays in memory until you disconnect or reload. Usage counts toward your Google project.</p>
+    <label>Gemini API key<input type="password" autocomplete="off" spellcheck="false" required></label>
+    <a target="_blank" rel="noreferrer" href="https://aistudio.google.com/apikey">Get a key in Google AI Studio ↗</a>
+    <output></output>
+    <div class="row"><button type="button" id="disconnect" hidden>Disconnect</button><button id="cancel" type="button">Cancel</button><button class="primary">Connect</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
 </html>
