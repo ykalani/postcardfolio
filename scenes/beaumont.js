@@ -70,17 +70,47 @@ function branchBackground(painting, foliage, W, H) {
 const focusX = .445, focusY = .47;
 const towerOutline=[[647,69],[663,91],[672,151],[708,166],[716,186],[755,185],[770,225],[784,350],[804,470],[819,570],[840,755],[826,900],[568,900],[549,800],[550,477],[558,394],[580,349],[586,241],[607,196],[624,183],[629,116]];
 
-// Match the painting's cover crop so the link follows the masonry on resize.
+// Match the painting's cover crop so only the masonry and camera accept taps.
 const towerMap = document.querySelector('#tower-map');
 if (towerMap) {
-  towerMap.querySelector('polygon').setAttribute('points', towerOutline.join(' '));
+  const note = document.querySelector('#tower-note');
+  const xs = towerOutline.map(([x])=>x), ys = towerOutline.map(([,y])=>y);
+  const left = Math.min(...xs), top = Math.min(...ys);
+  const span = Math.max(...xs)-left, rise = Math.max(...ys)-top;
+  const points = towerOutline.map(([x,y])=>`${100*(x-left)/span}% ${100*(y-top)/rise}%`);
+  towerMap.style.setProperty('--outline', `polygon(${points.join(',')})`);
   new ResizeObserver(([{contentRect: {width, height}}]) => {
     const scale = Math.max(width / 1600, height / 1000);
     const w = width / scale, h = height / scale;
     const x = clamp(1600 * focusX - w / 2, 0, 1600 - w);
     const y = clamp(1000 * focusY - h / 2, 0, 1000 - h);
-    towerMap.setAttribute('viewBox', [x, y, w, h].join(' '));
-  }).observe(towerMap);
+    Object.assign(towerMap.style, {
+      left: (left-x)*scale+'px', top: (top-y)*scale+'px',
+      width: span*scale+'px', height: rise*scale+'px'
+    });
+    note.style.setProperty('--tower-right', (left+span-x)*scale+'px');
+    note.style.setProperty('--tower-pin', (top+rise*.44-y)*scale+'px');
+    towerMap.hidden = false;
+  }).observe(towerMap.closest('main'));
+
+  function toggleNote(open) {
+    note.hidden = !open;
+    towerMap.setAttribute('aria-expanded', String(open));
+  }
+  towerMap.addEventListener('click', ()=>toggleNote(note.hidden));
+  function dismiss() {
+    toggleNote(false);
+    towerMap.focus({preventScroll:true});
+  }
+  note.querySelector('button').addEventListener('click', dismiss);
+  document.addEventListener('keydown', event=>{
+    if (!note.hidden && event.key==='Escape') dismiss();
+  });
+  function outside(event) {
+    if (!note.hidden && !towerMap.contains(event.target) && !note.contains(event.target)) toggleNote(false);
+  }
+  document.addEventListener('click', outside);
+  document.addEventListener('focusin', outside);
 }
 
 async function refineTower({ctx,pixels,sourcePixels,random,W,H}){

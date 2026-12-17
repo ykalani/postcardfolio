@@ -17,6 +17,28 @@
   <script src="scenes/yosemite.js" defer></script>
   <script src="ui/cloud-transition.js" defer></script>
   <link rel="stylesheet" href="ui/mobile.css">
+  <style>
+    .resume-pdf {
+      display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;
+      background:#365447 var(--paper-texture);background-blend-mode:multiply;color:#fff9e9;
+      border:1px solid #294537;border-radius:3px;
+      box-shadow:inset 0 0 0 2px #365447,inset 0 0 0 3px #fff9e95c,1px 2px 3px #493a2429;
+      font:17px Georgia,serif;text-decoration:none;
+    }
+    .resume-pdf:is(:hover,:focus-visible){background-color:#243f34;text-decoration:underline;text-underline-offset:3px}
+    .resume-pdf:focus-visible{outline:2px solid #875033;outline-offset:3px}
+    .postcard-about .resume-pdf{display:none}
+    @media(min-width:651px){
+      .resume-pdf{position:absolute;left:40px;bottom:28px}
+    }
+    @media(max-width:800px){
+      .resume-pdf{padding:0 11px;gap:5px;font-size:16px}
+    }
+    @media(max-width:650px){
+      .resume-pdf{margin:10px 16px 0 0;vertical-align:middle}
+      .postcard:not(.postcard-about) .resume-pdf + #flip{vertical-align:middle;margin-top:10px}
+    }
+  </style>
   <script src="ui/mobile.js" defer></script>
 </head>
 <body>
@@ -39,6 +61,7 @@
     <article class="postcard" id="postcard" aria-labelledby="postcard-name">
       <div class="postcard-stamp"><img src="assets/pfp_stamp.webp" alt="Yash Kalani" width="65" height="79"></div>
       <h2 id="postcard-name">Yash Kalani</h2>
+      <a class="resume-pdf" href="assets/Yash_Kalani_Resume-AI.pdf" target="_blank" rel="noopener noreferrer">Résumé PDF <span aria-hidden="true">↗</span></a>
       <button type="button" id="flip" aria-controls="profiles" aria-expanded="false">Flip to About &rarr;</button>
       <div id="profiles" class="about-profiles" hidden>
         <nav class="about-links" aria-label="Yash Kalani’s profiles">
