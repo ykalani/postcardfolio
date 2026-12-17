@@ -1,24 +1,65 @@
 const shelf = document.querySelector('.books');
 const viewer = document.querySelector('#paper-viewer');
 const papers = [...document.querySelectorAll('.papers li')];
+papers.sort((a, b) => b.querySelector('time').dateTime.localeCompare(a.querySelector('time').dateTime));
+document.querySelector('.papers ul').append(...papers);
 const [dismiss, back, forward] = viewer.querySelectorAll('button');
 let paperIndex = 0;
+
+async function loadThoughts() {
+  const response = await fetch('assets/papers/thoughts.json', {cache:'no-cache'});
+  const notes = await response.json();
+  for (const row of papers) {
+    const id = row.dataset.cover;
+    const note = row.querySelector('details p');
+    note.textContent = notes[id] || '';
+    if (!['localhost', '127.0.0.1'].includes(location.hostname)) continue;
+    const form = document.createElement('form');
+    form.innerHTML = '<textarea rows="4" aria-label="My thoughts"></textarea><button>Save locally</button> <output></output>';
+    const input = form.querySelector('textarea');
+    const status = form.querySelector('output');
+    input.value = note.textContent;
+    input.oninput = () => status.textContent = '';
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      try {
+        const result = await fetch('/api/paper-thoughts', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, text})
+        });
+        if (!result.ok) throw new Error();
+        note.textContent = text;
+        status.textContent = 'Saved locally';
+      } catch {
+        status.textContent = 'Save failed. Check the dev server.';
+      }
+    };
+    note.after(form);
+  }
+  if (viewer.open) viewer.querySelector('details p').textContent = papers[paperIndex].querySelector('details p').textContent;
+}
+loadThoughts().catch(() => {
+  for (const note of document.querySelectorAll('.papers details p, .paper-preview details p')) note.textContent = 'Could not load thoughts.';
+});
 
 function previewPaper(index) {
   paperIndex = (index + papers.length) % papers.length;
   const row = papers[paperIndex];
   const {cover, author, length, summary} = row.dataset;
   const link = row.querySelector('a');
-  const article = cover === 'key';
+  const article = link.hostname !== 'arxiv.org';
   const read = viewer.querySelector('.paper-read');
   read.href = article ? link.href : link.href.replace('/abs/', '/pdf/');
   read.textContent = article ? 'Read article ↗' : 'Read PDF ↗';
   viewer.querySelector('.paper-cover').href = read.href;
   viewer.querySelector('img').src = article ? 'assets/banff/painting-v7.webp' : 'assets/papers/' + cover + '.jpg';
-  viewer.querySelector('small').textContent = [article ? 'Hazy Research' : 'arXiv', row.querySelector('span').textContent, length].join('  ·  ');
+  viewer.querySelector('small').textContent = [article ? row.dataset.source : 'arXiv', row.querySelector('time').textContent, length].filter(Boolean).join('  ·  ');
   viewer.querySelector('h2').textContent = link.textContent;
   viewer.querySelector('em').textContent = author;
   viewer.querySelector('p').textContent = summary;
+  const thoughts = viewer.querySelector('details');
+  thoughts.open = false;
+  thoughts.querySelector('p').textContent = row.querySelector('details p').textContent;
   viewer.querySelector('footer span').textContent = (paperIndex + 1) + ' / ' + papers.length;
   viewer.scrollTop = 0;
 }

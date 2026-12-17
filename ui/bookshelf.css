@@ -3,10 +3,21 @@
 .papers{margin-top:20px;font:16px/1.3 Georgia,serif}
 .papers #papers-title{margin:0 0 4px;font:normal 23px Georgia,serif}
 .papers ul{list-style:none;margin:0;padding:0}
-.papers li{display:flex;gap:16px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #95644342}
+.papers li{position:relative;display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;padding:9px 0;border-bottom:1px solid #95644342}
 .papers a{color:#325962;text-decoration:none}
 .papers a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
-.papers span{color:#78502e;font:italic 14px/1.5 Georgia,serif}
+.papers time{margin-right:88px;color:#78502e;font:italic 14px/1.5 Georgia,serif}
+.papers details{grid-column:2/-1}
+.papers summary{position:absolute;right:0;top:0;padding:9px 0}
+:is(.papers,.paper-preview) summary{cursor:pointer;color:#874327;font:italic 15px/1.4 Georgia,serif}
+:is(.papers,.paper-preview) summary:hover{text-decoration:underline}
+:is(.papers,.paper-preview) details p{margin:10px 0 4px;padding-left:12px;border-left:2px solid #95644377;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 Georgia,serif}
+:is(.papers,.paper-preview) details p:empty::before{content:"No thoughts shared yet.";font-style:italic}
+.paper-preview details{margin-bottom:18px}
+.papers details:has(form) p{display:none}
+.papers textarea{display:block;width:100%;margin:8px 0;padding:8px;background:#fffcf3;color:inherit;border:1px solid #95644377;font:16px/1.4 Georgia,serif}
+.papers form button{padding:7px 12px;background:#325962;color:#fff9e9;font:15px Georgia,serif;border:0;cursor:pointer}
+.papers output{font:italic 14px Georgia,serif}
 #book-note{padding:10px 0 14px;font:16px/1.5 Georgia,serif;overflow-wrap:anywhere}
 #book-sample{font:italic 14px Georgia,serif;color:#875033}
 #book-title{margin:3px 0;font:normal 22px/1.2 Georgia,serif}
@@ -42,7 +53,6 @@
 
 @media(max-width:650px){body .scene-credit{display:none}}
 
-.papers a{flex:1}
 .papers li::before{content:"";width:11px;height:15px;margin-top:3px;border:1px solid #956443;background:repeating-linear-gradient(#956443 0 1px,transparent 1px 4px) center/7px 9px no-repeat;transform:rotate(-5deg)}
 body:has(#paper-viewer[open]){overflow:hidden}
 #paper-viewer{width:min(800px,94vw);max-width:none;max-height:92dvh;margin:auto;padding:0;border:0;color:#304c44;background:#faf5e8 var(--paper-texture);background-size:240px;box-shadow:0 16px 60px #14272266;overscroll-behavior:contain}
@@ -61,7 +71,11 @@ body:has(#paper-viewer[open]){overflow:hidden}
 .paper-read{display:inline-block;padding:13px 21px;background:#325962 var(--paper-texture);background-blend-mode:multiply;color:#fff9e9;text-decoration:none}
 .paper-read:hover{background-color:#244340}
 @media(max-width:650px){
-  .papers li{gap:10px}
+  .papers li{column-gap:10px}
+  .papers a{grid-column:2/-1}
+  .papers time{grid-column:2;margin:4px 0 0}
+  .papers details{grid-row:3}
+  .papers summary{top:auto;right:auto;left:74px;margin-top:-26px;padding:5px 0}
   .paper-preview{display:block;padding:20px 22px}
   .paper-cover{width:94px;margin:0 auto 22px}
   .paper-preview p{font-size:16px;margin:14px 0}
