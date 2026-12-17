@@ -8,7 +8,7 @@
   .postcard-stage,.postcard,.paper-content{position:static;display:block;width:100%;padding:0;max-height:none;overflow:visible}
   .postcard{position:relative;visibility:visible;aspect-ratio:auto;transform:none;background:none;border:none;box-shadow:none;padding:30px 7vw 18px}
   .postcard h2{position:static;font-size:34px;margin:0 0 12px}
-  .postcard-stamp{top:27px;right:8vw}
+  .postcard-stamp{top:27px;right:8vw;width:47px;height:59px;padding:0;border:0;outline:0;background:none}
   .paper-content{padding:28px 7vw 12px}
   .paper-content h2{margin-bottom:14px;font-size:35px}
   .paper-intro{margin-bottom:22px}

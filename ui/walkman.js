@@ -1,4 +1,6 @@
 (() => {
+  const JUKEBOX_ENABLED = false; // Keep the player available for a future re-enable.
+  if (!JUKEBOX_ENABLED) return;
   const link = document.createElement('a');
   link.className = 'walkman';
   const id = '6V0LX0hP1S0qH513CChAKt';
