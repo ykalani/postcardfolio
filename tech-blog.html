@@ -25,7 +25,8 @@
     #branch canvas{display:block;position:static;width:100%;height:auto;background:#172e33}
     #branch label{display:flex;align-items:center;gap:10px;padding:12px 0;font:13px monospace}
     #branch input{flex:1;min-width:0;accent-color:#985337}
-    #branch h3 {font-size:clamp(32px,5vw,52px);letter-spacing:-.035em;line-height:1.06}
+    @media(max-width:650px){.paper-entry{scroll-margin-top:52px}}
+    .paper-entry h3 {font-size:clamp(32px,5vw,52px);letter-spacing:-.035em;line-height:1.06}
     #branch h4 {font:normal clamp(23px,3vw,30px)/1.2 Georgia,serif;margin-top:2em;scroll-margin-top:24px}
     #branch .chapters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:28px 0;padding:18px 0;border-block:1px solid #86745466;font:14px/1.45 monospace}
     #branch .chapters a {white-space:pre-wrap;text-decoration:none}
@@ -76,6 +77,15 @@
     </header>
     <div class="paper-content" tabindex="0">
       <h2 id="paper-title">Tech blog</h2>
+      <article class="paper-entry" id="shulker">
+        <p class="entry-meta">December 17, 2026 &middot; Building Shulker</p>
+        <h3>Where did my 4 GB go?</h3>
+        <p>Say you move a 4 GB folder to the Recycle Bin. The folder disappears from your project, the cleanup list gets shorter, and the disk meter barely moves. Which number should a cleanup tool show you?</p>
+        <p>I built <a href="https://github.com/ykalani/shulker">Shulker</a> to explore disk usage from the terminal. I adapted the dashboard and animated meter from <a href="https://github.com/govijr/fix-storage">fix-storage</a> to fit a grid of terminal cells and added a Windows backend. The tricky part was deciding what each number meant.</p>
+        <p>Take a 4 GB build directory with a 1 GB cache inside it. If both turn up in the scan, adding the rows gives you 5 GB. Shulker counts overlapping paths once. Even that 4 GB is an estimate. On Windows the scan adds up file lengths, and the space those files occupy on disk can differ.</p>
+        <p>There&rsquo;s another gap between the scan and the moment you press a key. A folder can change while you&rsquo;re reading the list. Shulker checks the selection again at confirmation. On Windows, for example, it refuses to recycle a junction, a directory that points somewhere else.</p>
+        <p>Try <code>shulker --cleanup --dry-run</code>. Pick a candidate, press <kbd>D</kbd> to review it and <kbd>Y</kbd> to preview the action. The row stays put. Run the same flow without the dry run and a verified folder goes to the bin. You can still restore it, which is exactly why those 4 GB are still on your drive.</p>
+      </article>
       <article class="paper-entry" id="branch">
         <p class="entry-meta">December 16, 2026 &middot; Building Postcardfolio</p>
         <h3>How I built six living postcards</h3>
@@ -201,7 +211,7 @@ place in painting  (  84,  647)   212 × 94</code></pre>
         import { paintedFoliage } from './scenes/beaumont.js'
         const anchor=document.getElementById(location.hash.slice(1))
         if(anchor?.closest('#branch') && !matchMedia('(max-width:650px)').matches) {
-          if(anchor.id!=='branch') anchor.scrollIntoView()
+          anchor.scrollIntoView()
         }
         const image=new Image()
         image.src='assets/beaumont/painting-v9.webp'
