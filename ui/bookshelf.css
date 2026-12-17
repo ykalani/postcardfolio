@@ -1,5 +1,12 @@
 .bookshelf{margin:0;font:italic 15px Georgia,serif}
 .bookshelf a{color:inherit;text-underline-offset:3px}
+.papers{margin-top:20px;font:16px/1.3 Georgia,serif}
+.papers #papers-title{margin:0 0 4px;font:normal 23px Georgia,serif}
+.papers ul{list-style:none;margin:0;padding:0}
+.papers li{display:flex;gap:16px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #95644342}
+.papers a{color:#325962;text-decoration:none}
+.papers a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+.papers span{color:#78502e;font:italic 14px/1.5 Georgia,serif}
 #book-note{padding:10px 0 14px;font:16px/1.5 Georgia,serif;overflow-wrap:anywhere}
 #book-sample{font:italic 14px Georgia,serif;color:#875033}
 #book-title{margin:3px 0;font:normal 22px/1.2 Georgia,serif}
