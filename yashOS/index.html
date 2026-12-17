@@ -22,7 +22,7 @@
   <details><summary>Window</summary><nav>
     <button id="min">Minimize</button><button id="zoom">Zoom</button><button id="restore">Bring to Front</button>
   </nav></details>
-  <button id="settings" aria-label="Gemini settings" title="Gemini settings"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><rect x="1" y="2" width="18" height="6" rx="3"/><rect x="1" y="12" width="18" height="6" rx="3"/><circle cx="5" cy="5" r="1"/><circle cx="15" cy="15" r="1"/></svg></button>
+  <button id="settings" aria-label="Connection settings" title="Connection settings"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><rect x="1" y="2" width="18" height="6" rx="3"/><rect x="1" y="12" width="18" height="6" rx="3"/><circle cx="5" cy="5" r="1"/><circle cx="15" cy="15" r="1"/></svg></button>
   <time></time>
 </header>
 <main>
@@ -34,13 +34,13 @@
   <section>
     <img src="assets/macOS/Terminal_Dark.png" width="86" height="86" alt="">
     <h1>App Forge</h1>
-    <p>Describe an app and Gemini will build it here.</p>
+    <p>Describe an app to build it here.</p>
   </section>
   <iframe hidden title="Generated app" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
   <form id="build">
     <textarea maxlength="4000" required aria-label="App description" placeholder="What would you like to build?" autofocus></textarea>
     <div class="row">
-      <button type="button" id="connection"><i></i><span>Gemini</span> ⌄</button>
+      <button type="button" id="connection"><i></i><span>Connecting</span> ⌄</button>
       <button class="primary" id="run">Generate <kbd>⌘ ↵</kbd></button>
     </div>
   </form>
@@ -49,7 +49,7 @@
 <footer><button title="App Forge" aria-label="Open App Forge"><img src="assets/macOS/Terminal_Dark.png" width="60" height="60" alt=""></button></footer>
 <dialog>
   <form id="connect">
-    <h2>Gemini connection</h2>
+    <h2>Connection settings</h2>
     <p id="mode"></p>
     <p>Your personal key goes directly to Google. It stays in memory until you disconnect or reload. Usage counts toward your Google project.</p>
     <label>Gemini API key<input type="password" autocomplete="off" spellcheck="false" required></label>

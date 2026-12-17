@@ -14,15 +14,15 @@ clock();
 setInterval(clock, 10000);
 
 function connection() {
-  $('#connection span').textContent = key ? 'Personal key' : hosted ? 'Gemini' : 'Connect Gemini';
+  $('#connection span').textContent = key ? 'Personal key' : hosted || 'Connect Gemini';
   $('#connection').classList.toggle('ready', Boolean(key || hosted));
   $('#disconnect').hidden = !key;
   $('#mode').textContent = key ? 'Using your personal key.' : hosted ?
-    'This site provides Gemini access. You can also use your own key.' :
+    'This site provides ' + hosted + ' access. You can also use your own key.' :
     'This site has no shared key. Connect your own to generate apps.';
 }
 const ready = fetch('/api/forge', {cache:'no-store',signal:AbortSignal.timeout(6000)})
-  .then(r => r.json()).then(data => { hosted = data.configured === true; })
+  .then(r => r.json()).then(data => { hosted = data.configured && data.provider; })
   .catch(() => {}).finally(connection);
 function settings() {
   connection();
@@ -127,7 +127,7 @@ $('#build').onsubmit = async e => {
   const label = run.innerHTML;
   input.readOnly = true;
   run.textContent = 'Stop';
-  status.textContent = 'Waiting for Gemini…';
+  status.textContent = 'Waiting for ' + (key ? 'Gemini' : hosted) + '...';
   try {
     const response = await (key ? requestApp(key, query, html, signal) : fetch('/api/forge', {
       method:'POST',signal,headers:{'Content-Type':'application/json'},

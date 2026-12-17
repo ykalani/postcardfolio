@@ -12,7 +12,7 @@ const server = createServer(async (req,res) => {
     if (pathname === '/api/forge') return await forge(req,res);
     const route = /^\/yashOS\/?$/.test(pathname) ? '/yashOS/index.html' : pathname === '/' ? '/index.html' : /^\/(projects|experiences|writing|tech-blog|bookshelf)$/.test(pathname) ? pathname + '.html' : pathname;
     const file = resolve(root, '.' + route);
-    if (!file.startsWith(root + sep)) {res.writeHead(403).end();return;}
+    if (!file.startsWith(root + sep) || file.slice(root.length + 1).split(sep).some(part => part.startsWith("."))) {res.writeHead(403).end();return;}
     const content = await readFile(file);
     res.writeHead(200, {'Content-Type':types[extname(file)] || 'application/octet-stream'}).end(content);
   } catch {res.writeHead(404).end('Not found');}

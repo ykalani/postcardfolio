@@ -13,7 +13,7 @@ Static HTML, CSS and JavaScript. Read [AGENTS.md](AGENTS.md) before editing.
 | `/tech-blog` | [tech-blog.html](tech-blog.html) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
 | `/bookshelf` | [bookshelf.html](bookshelf.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
 
-The [yashOS desktop](yashOS/index.html) opens from Projects at `/yashOS/`. Run `npm --prefix yashOS test` for its unit tests. App Forge generates a standalone web app and sends the previous source with each revision. A personal key stays in page memory and requests go directly to Google. For shared access, set `GEMINI_API_KEY` in the server environment and optionally `GEMINI_MODEL`. Never put credentials in the static directory. The shared API allows three attempts per IP per UTC day per warm process. Configure provider quotas before enabling paid use.
+The [yashOS desktop](yashOS/index.html) opens from Projects at `/yashOS/`. Run `npm --prefix yashOS test` for its unit tests. App Forge generates a standalone web app and sends the previous source with each revision. A personal key stays in page memory and requests go directly to Google. For shared access, set `GROQ_API_KEY` on the server for GPT-OSS 120B. Optional `GEMINI_API_KEY` and `GEMINI_MODEL` enable fallback before streaming begins. Never put credentials in the static directory. The shared API allows three attempts per IP per UTC day per warm process. Configure provider quotas before enabling paid use.
 
 Photo attribution lives in [credits.html](credits.html). Olympic has no active route.
 
