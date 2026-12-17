@@ -42,10 +42,10 @@
     <canvas id="landscape" aria-hidden="true"></canvas>
     <canvas id="motion" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
-    <span class="painting-caption">Yosemite Valley, California</span>
     <button type="button" id="falls" aria-controls="photo-viewer" aria-haspopup="dialog" aria-label="Show childhood photo at Bridalveil Fall"><span>feel the falls!</span></button>
     <button type="button" class="scene-photo-stamp" id="memory" aria-controls="photo-viewer" aria-haspopup="dialog" aria-label="Show childhood photo at Bridalveil Fall">
       <img src="assets/yosemite-childhood.jpg" width="853" height="1280" loading="lazy" alt="Yash as a child in Yosemite, with a waterfall behind him" decoding="async">
+      <span class="painting-caption"><span>Yosemite Valley, CA</span><span>Yosemite Natl. Park</span></span>
     </button>
   </main>
   <dialog id="photo-viewer" aria-label="Childhood photo at Bridalveil Fall">
@@ -79,8 +79,7 @@
       <button type="button" class="postcard-close" id="put-away" aria-label="Close postcard" aria-controls="postcard">×</button>
     </article>
     <button type="button" class="postcard-return" id="show-postcard" aria-label="Open postcard from Yash" aria-controls="postcard" hidden>
-      <img src="assets/pfp_stamp.webp" alt="" width="54" height="60">
-      <span class="postcard-return-address"><span class="postcard-return-name">Yash Kalani</span><span class="postcard-return-location"><span class="postcard-return-place">Yosemite Valley, California</span><span class="postcard-return-institution">Yosemite National Park</span></span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
     </button>
   </div>
   <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link aria-current="page">home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link>writing</a><a href="tech-blog" data-cloud-link>tech blog</a><a href="bookshelf" data-cloud-link>bookshelf</a></nav>

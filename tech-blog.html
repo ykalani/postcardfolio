@@ -10,6 +10,7 @@
   <link rel="preload" as="image" href="assets/beaumont/painting-v9.webp" fetchpriority="high">
   <link rel="stylesheet" href="ui/base.css">
   <link rel="stylesheet" href="ui/paper.css">
+  <link rel="stylesheet" href="ui/photo.css">
   <style>
     #tower-map { position:absolute; pointer-events:none; color:#304c44 }
     #tower-map::before { content:""; position:absolute; inset:0; clip-path:var(--outline); pointer-events:auto }
@@ -71,7 +72,10 @@
         <circle cx="17.7" cy="6.3" r="1.3" fill="currentColor" stroke="none"/>
       </svg>
     </a>
-    <span class="painting-caption">Beaumont Tower, Michigan</span>
+    <div class="scene-location-card">
+      <img src="assets/beaumont/fallback-v9.webp" alt="" decoding="async">
+      <span class="painting-caption"><span>Beaumont Tower, MI</span><span>Michigan State University</span></span>
+    </div>
   </main>
   <button type="button" class="content-slip" aria-controls="paper-sheet" aria-expanded="false" aria-haspopup="dialog">
     <span>Tech blog</span>

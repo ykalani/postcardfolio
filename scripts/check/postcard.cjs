@@ -25,7 +25,7 @@ fs.mkdirSync(output, {recursive:true});
         if (route === 'about') assert.equal(await card.locator('.about-links a').count(),15);
         else assert.equal(await card.locator('p').count(),0,'Home has no biography');
         assert.equal(await page.isVisible('#profiles'),route === 'about');
-        assert.equal(await page.isVisible('#memory'),width===390);
+        assert.equal(await page.isVisible('#memory'),true);
         assert.equal(await page.isVisible('#falls'),width!==390);
         const viewer = page.locator('#photo-viewer');
         assert.ok(!await viewer.isVisible());

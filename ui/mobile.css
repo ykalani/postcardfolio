@@ -1,8 +1,6 @@
-.painting-caption{display:none}
 @media(max-width:650px){
   body{background-color:#faf5e8;min-height:100svh;padding-bottom:max(24px,env(safe-area-inset-bottom))}
   main{overflow:hidden;box-shadow:0 3px 9px #493a2429}
-  .painting-caption{position:absolute;left:14px;bottom:14px;z-index:2;display:inline-block;pointer-events:none;background:#faf5e8;padding:7px 10px;box-shadow:1px 2px 5px #28211540;transform:rotate(-1deg);font:italic 14px Georgia,serif}
   .trail-companion{position:absolute;left:0;bottom:-5px;transform:scale(.62);transform-origin:bottom left}
   .content-slip,.postcard-close,.postcard-return{display:none}
   .postcard-stage,.postcard,.paper-content{position:static;display:block;width:100%;padding:0;max-height:none;overflow:visible}
