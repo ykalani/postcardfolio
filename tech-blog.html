@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#8c9d85">
-  <meta name="description" content="Technical posts on projects, ideas, and things Yash Kalani is learning.">
-  <title>Tech Blog · Yash Kalani</title>
+  <meta name="description" content="Building Postcardfolio with a Canvas brush, six photo-guided landscapes and moving layers you can take apart.">
+  <title>How I built six living postcards · Yash Kalani</title>
   <script>try{if(sessionStorage.getItem('postcard-cloud-arrival')===location.pathname){document.documentElement.classList.add('cloud-arrival');window.cloudFallback=setTimeout(()=>document.documentElement.classList.remove('cloud-arrival'),3000)}}catch{}</script>
   <link rel="preload" as="image" href="assets/beaumont/painting-v9.webp" fetchpriority="high">
   <link rel="stylesheet" href="ui/base.css">
@@ -25,7 +25,19 @@
     #branch canvas{display:block;position:static;width:100%;height:auto;background:#172e33}
     #branch label{display:flex;align-items:center;gap:10px;padding:12px 0;font:13px monospace}
     #branch input{flex:1;min-width:0;accent-color:#985337}
+    #branch h3 {font-size:clamp(32px,5vw,52px);letter-spacing:-.035em;line-height:1.06}
+    #branch h4 {font:normal clamp(23px,3vw,30px)/1.2 Georgia,serif;margin-top:2em;scroll-margin-top:24px}
+    #branch .chapters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:28px 0;padding:18px 0;border-block:1px solid #86745466;font:14px/1.45 monospace}
+    #branch .chapters a {white-space:pre-wrap;text-decoration:none}
+    #branch .chapters a:hover {text-decoration:underline}
+    #branch figure:is(.plate,[data-study]) {max-width:100%;margin:28px auto}
+    #branch img {display:block;width:100%;height:auto}
+    #branch figcaption {font:italic 15px/1.5 Georgia,serif;color:#615540;margin-top:8px}
+    #branch aside {margin:30px 0;padding:18px 0 4px;border-block:1px dashed #86745488;font-size:.93em}
+    #branch footer {margin-top:36px;border-top:1px solid #86745466;padding-top:18px;font-size:15px}
+    #branch label {flex-wrap:wrap}
   </style>
+  <script type="module" src="ui/painting-studies.js"></script>
   <script src="ui/paper.js" defer></script>
   <link rel="stylesheet" href="ui/cloud-transition.css">
   <script type="module" src="scenes/beaumont.js"></script>
@@ -64,13 +76,85 @@
       <h2 id="paper-title">Tech blog</h2>
       <article class="paper-entry" id="branch">
         <p class="entry-meta">December 16, 2026 &middot; Building Postcardfolio</p>
-        <h3>How do you put wind in a painting?</h3>
+        <h3>How I built six living postcards</h3>
+        <p>There’s a button in the first version of my portfolio that says “Enjoy the view.” It hides my name, my bio, and every link I put on the page. I like that the first useful thing you could do with my website was make me disappear.</p>
+        <p>On <a href="./">the homepage</a> now, put away the postcard and find the waterfall. Open the photo there. That’s me as a kid at Bridalveil Fall. The little white mark you clicked is 62 pixels tall in the painting. I spent an unreasonable amount of time getting those 62 pixels right.</p>
+        <nav aria-label="Chapters" class="chapters"><a href="#part0">01  The postcard</a>
+          <a href="#part1">02  Painting with code</a>
+          <a href="#part2">03  Yosemite</a>
+          <a href="#part3">04  Hawaiʻi Volcanoes</a>
+          <a href="#part4">05  Great Sand Dunes</a>
+          <a href="#part5">06  Pictured Rocks</a>
+          <a href="#part6">07  Beaumont Tower</a>
+          <a href="#part7">08  Lake Louise</a>
+          <a href="#part8">09  Between pages</a>
+          <a href="#part9">10  Making it fast</a></nav>
+        <h4 id="part0">A postcard with two sides</h4>
+        <p>I kept coming back to <a href="https://ronacher.eu/">Armin Ronacher’s site</a>. My notes on the reference have a specific instruction to look at it with the postcard put away. What’s left has to hold your attention.</p>
+        <p>The <a href="https://github.com/ykalani/postcardfolio/blob/main/archive/postcard/index.html">first card</a> had a little mountain stamp drawn in SVG, an introduction on the front and a directory of links on the back. I archived the whole thing to work on Yosemite. For a while the site was just the view. Then a writing slip showed up at the bottom, and that little piece of paper grew into the navigation.</p>
+        <p>The card came back with a portrait stamp and a flip side for profiles. A résumé link fits on a postcard. A long essay plainly doesn’t. For those pages I gave the paper one more dimension to grow in. Press the slip and a native HTML dialog opens. I measure both rectangles and animate the sheet from the slip’s width, height and distance from the bottom of the window. The browser handles focus while you read.</p>
+        <p>On a phone that left me scrolling a narrow piece of paper inside another narrow piece of glass. At 650 pixels wide and below, the layout script moves the same block of text out of the dialog and into the page. You can scroll straight from the picture into the story. Rotate a tablet back across that boundary and the text moves back inside.</p>
+        <h4 id="part1">The part I could write down</h4>
+        <p>“More painterly” is a terrible bug report. A blurry photo and a mountain made of a dozen triangles both answer it. I got much better results working with coding agents once I could point to a specific mark and say what was wrong with it.</p>
+        <p>So the project grew a set of Markdown files. The <a href="https://github.com/ykalani/postcardfolio/blob/main/ART_DIRECTION.md">style guide</a> says which way to pull the brush. Follow the rock face, the flow of the water, the growth of a tree. The <a href="https://github.com/ykalani/postcardfolio/blob/main/LANDSCAPE_PLAYBOOK.md">landscape playbook</a> keeps the failed attempts and the fixes. Each <a href="https://github.com/ykalani/postcardfolio/tree/main/landscapes">scene brief</a> records a viewpoint, a palette, what moves and where to crop it on a phone.</p>
+        <p>That gave me a way to work on several places in parallel. A change to the brush could travel across all six. A decision about where snow ends and sky begins belonged in Colorado. The notes accumulated history, too. An older brief puts Banff on Writing. The <a href="https://github.com/ykalani/postcardfolio#route-map">route map</a> and the files each page actually loads tell you what shipped.</p>
+        <p>Here’s the smallest example of that shared brush. I made a tiny study with three flat colors. Turn the brush while keeping the colors and random seed fixed. Watch what happens to the edge of the ridge.</p>
+        <figure data-study="brush"><canvas width="800" height="360" role="img" aria-label="A synthetic ridge painted by the site’s own brush routine. The gold line shows the stroke direction."></canvas>
+          <label>Brush angle <input type="range" min="0" max="90" value="12" disabled><output></output></label>
+          <figcaption>A synthetic ridge painted by the site’s own brush routine. The gold line shows the stroke direction.</figcaption></figure>
+        <p>The <a href="https://github.com/ykalani/postcardfolio/blob/main/scenes/brush-painting.js">painter</a> starts by throwing information away. At the default scale it samples every other pixel in a five-by-five cell, averages those nine samples and rounds each color channel to a multiple of 24. Two neighboring greens, 139 and 147, both become 144. Now one stroke can describe a patch of forest.</p>
+        <p>Three passes lay down progressively smaller marks. The last one skips quiet areas and randomly drops about half the remaining candidates. Otherwise the little marks eventually cover the broad ones and I’ve worked my way back to a photograph.</p>
+        <pre><code>ahead = sample(x + cos(angle) * length * .4,
+               y + sin(angle) * length * .4)
+if (rgbDistance(here, ahead) &gt; 105)
+  length *= .48</code></pre>
+        <p>That’s the edge rule in shorthand. Add up the absolute differences in red, green and blue. A big jump means the brush is about to cross into another material. Shorten it, but leave enough room for a few bristles to escape.</p>
+        <aside>
+          <strong>From the working files</strong>
+          <p>When I want to change a scene I start with its brief, run the local painter with <code>?repaint=1</code> and inspect the result at phone and desktop sizes. Then I bake the still, fallback and motion layers together. A quieter check comes last. I freeze the animation and look for the outline of a cutout. If I can see the rectangle, the movement will only make it worse.</p>
+          <p>Plain Markdown &nbsp; <a href="https://raw.githubusercontent.com/ykalani/postcardfolio/main/ART_DIRECTION.md">Art direction</a> &middot; <a href="https://raw.githubusercontent.com/ykalani/postcardfolio/main/LANDSCAPE_PLAYBOOK.md">Playbook</a> &middot; <a href="https://raw.githubusercontent.com/ykalani/postcardfolio/main/AGENTS.md">Agent instructions</a></p>
+        </aside>
+        <h4 id="part2">Yosemite · the trouble with a straight line</h4>
+        <p>The first valley had polygon mountains, repeated pines and a river. I added cracks to the granite and more layers of trees. You could still draw a ruler along the mountains. All that extra detail had gone inside the shapes. The giveaway was their outline.</p>
+        <figure class="plate"><img loading="lazy" src="assets/yosemite-display-brush3.webp" width="1600" height="1000" alt="Tunnel View in Yosemite Valley"><figcaption>Look from the valley floor up to the distant Half Dome. Each successive ridge loses contrast.</figcaption></figure>
+        <p>I used <a href="https://github.com/ykalani/postcardfolio/blob/main/assets/CREDITS.md">EF5’s public-domain Tunnel View photograph</a> to place the cliffs and sample the colors. It solved an awkward problem with scale. I could simplify thousands of trees into a dark mass and still keep the exact little gap between two distant rock faces.</p>
+        <p>The pine at the top right took a detour. An early procedural tree looked pasted on. I lifted foreground clusters out of the painted vegetation and used the landscape as a style reference for an OpenAI ImageGen bough. The upper branch was repainted, traced into editable SVG paths and baked back into a transparent sheet of cutouts. Editing those needles also changes where a bird can disappear behind them, so the bake updates the bird mask too.</p>
+        <p>Two flocks cross from left to right, half a cycle apart. Each flight lasts 32 seconds. If I ran one loop forward and backward, you’d eventually see a bird fly tail first. Instead, the flock wraps once the last bird is out of view.</p>
+        <p>Bridalveil was harder. A white line with particles looked stringy. More lines made it look like hair. A blurred plume lost the falling water. I kept a bright fixed lip, laid transparent washes behind it, then sent short broken ribbons down into mist. Scrub one ribbon through its lifetime below.</p>
+        <figure data-study="fall"><canvas width="800" height="360" role="img" aria-label="Gold travels at constant speed. Blue follows the waterfall’s acceleration curve. Both finish together."></canvas>
+          <label>Elapsed <input type="range" min="0" max="100" value="50" disabled><output></output></label>
+          <figcaption>Gold travels at constant speed. Blue follows the waterfall’s acceleration curve. Both finish together.</figcaption></figure>
+        <p>The calculation is <code>distance = 62 × age<sup>1.65</sup></code>. Halfway through its life the blue mark has fallen about 20 pixels. The gold one has fallen 31. That leaves the blue mark 42 pixels to cover in the second half. On the page 115 ribbons share that rule, each starting at a different age.</p>
+        <h4 id="part3">Hawaiʻi Volcanoes · finding the hot rock</h4>
+        <p>For <a href="experiences">Experience</a> I started with B. Carr’s USGS photograph of the Halemaʻumaʻu lava lake at dusk. Lifting the dark terraces enough to see the steps in them also risks turning the whole crater gray. I treated the hot reds separately and kept cooler shadows toward the far wall.</p>
+        <p>Try peeling away the crust. The bright flecks that survive at the right end of this slider are the actual mask used by the animation.</p>
+        <figure data-study="heat"><canvas width="800" height="500" role="img" aria-label="The cached crater painting and its heat mask. The dark spaces between fractures stay still."></canvas>
+          <label>Isolate heat <input type="range" min="0" max="100" value="35" disabled><output></output></label>
+          <figcaption>The cached crater painting and its heat mask. The dark spaces between fractures stay still.</figcaption></figure>
+        <p>Inside the lava lake’s bounding box, a pixel needs at least 115 red, 1.55 times as much red as green, and 1.8 times as much red as blue. The bounding box matters. A similarly warm patch of evening sky shouldn’t start boiling.</p>
+        <p>To find the direction of a crack, I compare warmth two pixels to either side, then above and below. That vector points across the change in heat. Turn it 90 degrees and the brush travels along the crack. I slide eight-pixel strips of the painting underneath those strokes and use Canvas <code>destination-in</code> to keep only the parts admitted by the mask.</p>
+        <p>The plume had the opposite problem. It needed to spread out and still look attached to one vent. Thirty wisps billow sideways above a warm stem at (1001, 842). The broken edges come from clusters of short paint dabs. A smooth glowing line was especially conspicuous against all that rough rock.</p>
+        <h4 id="part4">Great Sand Dunes · the mountain that moved</h4>
+        <p>Snow and cloud are both pale against a blue sky. That’s a fairly serious problem if your plan is to find clouds by color and move them. One of the fixes in the history is simply <a href="https://github.com/ykalani/postcardfolio/commit/9237297">“Exclude snowy mountain faces from moving cloud cutouts.”</a></p>
+        <figure class="plate"><img loading="lazy" src="assets/great-sand-dunes/painting-v12.webp" width="1600" height="1000" alt="Snowy mountain ridges above orange dunes and dry grassland"><figcaption>The same pale paint means two different things on opposite sides of the skyline.</figcaption></figure>
+        <p>The current <a href="projects">Projects</a> scene comes from a 990 × 742 reference credited to NPS photographer Patrick Myers. I scaled it to 1600 pixels across, cropped about 100 pixels off each vertical end and applied that same transform to a series of points along the ridge. Between points, straight interpolation gives me the height of the skyline at every column.</p>
+        <p>Now the clouds can come from Yosemite’s painted cloud banks. They fade out over 20 pixels and are fully gone 24 pixels above the ridge. I also backed out the leafy bushes I’d added in front. Low dry scrub sampled from the ground, with a few stray stalks bending around fixed roots, leaves the dunes looking as large as they are.</p>
+        <h4 id="part5">Pictured Rocks · four very small boats</h4>
+        <p>The folder for <a href="writing">Writing</a> is still called <code>sleeping-bear</code>. The sandstone arch in the picture is at Pictured Rocks. A replacement photograph changed the location and gave me four kayaks, including a distant one tucked behind a nearer boat.</p>
+        <p>I tried a generated gouache landscape and separate AI kayak studies. First I restored the original photo-guided terrain. Then I changed the orange boats to match the yellow-green hulls and red vests in the reference. The colors got closer. The paddlers were still sitting wrong.</p>
+        <figure data-study="boats"><canvas width="800" height="300" role="img" aria-label="Scrub ten seconds of horizontal motion. Watch the pair on the right separate. The live page adds bobbing, roll and small wakes."></canvas>
+          <label>Drift <input type="range" min="0" max="100" value="0" disabled><output></output></label>
+          <figcaption>Scrub ten seconds of horizontal motion. Watch the pair on the right separate. The live page adds bobbing, roll and small wakes.</figcaption></figure>
+        <p>In version 11 I traced the hulls, people and paddle shafts in the reference, then clipped the paint to the tracings. That got the poses right and gave every boat a suspiciously perfect edge. In version 12 I used the traces to decide where a brush could <em>start</em>. Sixteen pixels of transparent padding let the ends stick out. Neither the generated background nor the generated kayakers survived into this version.</p>
+        <p>To start each boat exactly where it was photographed, I use <code>sin(0.6t + φ) − sin(φ)</code>. At time zero those terms cancel for every phase. A second later each boat has gone its own way. Each hull also needs a little repair to the water underneath, or the first wave reveals a stationary copy.</p>
+        <h4 id="part6">Beaumont Tower · where does the wind stop?</h4>
+        <p>For this page I used the magnolia-framed view from Michigan State University’s virtual tour. Across the tower the brush turns almost vertical, about 1.56 radians. Outside that strip it follows the foliage. The straight masonry makes a useful reference when you’re trying to see a tiny branch move.</p>
         <p>In the painting, watch the pink blossoms to the right of Beaumont Tower. Pick one petal and follow it back toward the trunk. Somewhere along that path the motion has to stop.</p>
         <p>That point is where I started with the geometry. But first I needed a branch. The painting behind this page is a single 1600 &times; 1000 image. If I cut out a rectangle and turn it a few degrees, a little piece of Michigan sky goes along for the ride.</p>
         <h4>Cutting between the brushstrokes</h4>
         <p>Here&rsquo;s the rectangle at (1079, 270) in the painting. Slide the dividing line to the left to see which marks survive.</p>
         <figure><canvas width="366" height="348" aria-label="Painted crop on the left and isolated blossoms on the right"></canvas>
-        <label>Original / cutout <input type="range" value="50" aria-label="Original painting coverage"></label></figure>
+        <label>Original / cutout <input type="range" value="50" aria-label="Original painting coverage"><output>50%</output></label></figure>
         <p>I score each pixel using four color comparisons. One of them is <code>clamp((red - green - 3) / 19)</code>. A difference of three or less scores zero. At twenty-two it reaches one. Multiplying the scores means any single zero rules out a petal.</p>
         <p>That also cuts away the twig holding everything together. So I draw an imaginary segment from the attachment point into the cluster and keep dark, fairly neutral pixels within 14 pixels of it. A three-pixel blur on the mask lets me recover the ragged edges from the original paint. Blurring the color itself would soften every brushstroke.</p>
         <h4>One nail and a little trigonometry</h4>
@@ -86,10 +170,38 @@ ctx.drawImage(layer, x - anchorX, y - anchorY)</code></pre>
         <h4>What goes in the hole?</h4>
         <p>Leave the original blossoms underneath and every gust gives the branch a second set of petals. I fill the resting silhouette by copying nearby background colors inward. The renderer does this once and reuses that layer on every frame. That&rsquo;s the part of animating a still image I find most interesting. I have to decide what the painter would have put behind a flower that was never supposed to move.</p>
         <p>On the live page, two sine waves drive the bend. The slower one depends on the branch&rsquo;s horizontal position, so neighboring clusters lean at slightly different times. Return to the painting and watch two clusters at once. The delay is easiest to spot when one has already turned back.</p>
+        <h4 id="part7">Lake Louise · which part of a reflection moves?</h4>
+        <p>The first Banff reference was a portrait. To keep the lake and the boats in a wide frame I had to lose much of the summit. Switching to a 3000 × 2021 view made the arithmetic kinder. Fit it to 1600 wide and it’s about 1078 tall. Trim 39 pixels from each end and the warm light on the peaks stays in the picture.</p>
+        <figure class="plate"><img loading="lazy" src="assets/banff/painting-v7.webp" width="1600" height="1000" alt="Orange summits and a turquoise lake with a wooded shore"><figcaption>Follow a dark reflection down from the mountains. It belongs to the water just as much as the turquoise does.</figcaption></figure>
+        <p>I pulled the brush almost horizontally through the lake and nearly vertically through the rock. A second pass checks a neighbor four pixels away in both directions. Only a strong color change earns a smaller mark, and the open water is spared that pass.</p>
+        <p>The first ripples traveled across the surface as little lines. The underlying reflection was perfectly still. I tried isolating the turquoise, which left dark reflections stranded. The current boundary follows the shoreline, so every color inside it gets to move.</p>
+        <pre><code>phase = 1.25 * time − .028 * row
+stretch = 1 + sin(phase) * depth * .012</code></pre>
+        <p>Each one-pixel row stretches around its middle. At full depth that’s up to 1.2 percent of 1600, about 19 pixels shared between the two edges. The neighboring row is only .028 radians behind. Together they read as a wave. The conifers have their own cutouts and the mountains stay put.</p>
+        <p>The <a href="bookshelf">Bookshelf</a> pika went through a similar exercise in restraint. The post and animal started with reference photos, went through ImageGen edits and a pass with the shared brush, then became editable SVG paths. Two copies of the same pika line up exactly. A clip exposes the moving head on one and the planted paws on the other.</p>
+        <p>My favorite bug on this page involved a book. Open a cover, immediately press the right arrow and the shelf would obediently scroll right, then pull you back. Expanding the cover changes the available scroll range, so I’d asked the shelf to center the book again when its width transition finished. By then you’d already told it to go somewhere else. <a href="https://github.com/ykalani/postcardfolio/commit/1960069">The fix</a> remembers whether you used an arrow since selecting the book.</p>
+        <h4 id="part8">How a cloud crosses a page load</h4>
+        <p>Click from one landscape to another and you’ll see clouds come in from the edges. There are two different web pages underneath that sweep. The first one is about to lose its canvas, its JavaScript and every cloud it just drew.</p>
+        <p>The <a href="https://github.com/ykalani/postcardfolio/blob/main/ui/cloud-transition.js">curtain</a> uses four painted squares cut from one texture. The outgoing page takes 850 milliseconds for the first sweep and 450 for the second. Once the corners are covered it holds for another 60 milliseconds, saves the destination path in <code>sessionStorage</code> and follows the link.</p>
+        <p>A tiny script in the next page’s head checks that path before the painting appears. A match means start covered. The new page consumes the flag and opens the clouds. If I paste the same URL into a fresh tab, there’s no flag. You get the view immediately.</p>
+        <p>A screenshot taken a fraction of a second late can catch the reveal and make a perfectly good curtain look leaky. The useful instant to inspect is when the page declares itself covered. That’s when to read the transparency of the four corners.</p>
+        <h4 id="part9">The leaves that cost me a frame</h4>
+        <p>An early build made visitors wait five to ten seconds while it fetched a guide and painted the scene. Then it redrew thousands of bristled leaves every frame. The <a href="https://github.com/ykalani/postcardfolio/blob/main/LANDSCAPE_PLAYBOOK.md#10-performance-rules-that-came-from-real-failures">measurements from that build</a> put it around 14 frames per second. Worse, the foliage flickered. I was giving the tree a new set of leaves every time the wind blew.</p>
+        <p>Today I run the brush locally and save a finished WebP. The moving pieces go into another image called an atlas. Its companion JSON file tells the browser where each piece lives. Here’s the entry for the leftmost kayak above, shortened a little.</p>
+        <pre><code>atlas rectangle    (1460, 1006)   212 × 94
+place in painting  (  84,  647)   212 × 94</code></pre>
+        <p>Those two pairs of coordinates explain how a boat can begin below the bottom of a 1000-pixel painting. The first pair points into a completely different image. The slider in this essay uses that same file.</p>
+        <p>The page puts the still painting on screen first. Then it fetches the atlas and the coordinates together. If that second request fails, the reader still gets a finished view. After caching, the browser measurements in my notes were around 16.7 milliseconds between callbacks. The painting has its own redraw limit, so that number describes how responsive the browser was.</p>
+        <p>When I look at the old postcard now, the bit I’m happiest I kept is the option to put it away. There’s a small family photo in Yosemite, a pair of overlapping kayaks in Michigan and a pika that can move its head without lifting its feet. Those are the things I wanted someone to have time to find.</p>
+        <footer><a href="#branch">Back to the beginning ↑</a> · <a href="credits.html">Photo credits</a> · <a href="https://github.com/ykalani/postcardfolio">Browse the source</a></footer>
       </article>
       <script type="module">
         import { paintedFoliage } from './scenes/beaumont.js'
-        if(location.hash==='#branch' && !matchMedia('(max-width:650px)').matches) document.querySelector('.content-slip').click()
+        const anchor=document.getElementById(location.hash.slice(1))
+        if(anchor?.closest('#branch') && !matchMedia('(max-width:650px)').matches) {
+          document.querySelector('.content-slip').click()
+          if(anchor.id!=='branch') anchor.scrollIntoView()
+        }
         const image=new Image()
         image.src='assets/beaumont/painting-v9.webp'
         await image.decode()
@@ -100,7 +212,7 @@ ctx.drawImage(layer, x - anchorX, y - anchorY)</code></pre>
         paint.drawImage(image,0,0,1600,1000)
         const {layer}=paintedFoliage(source,paint.getImageData(0,0,1600,1000).data,1600,
           {kind:'blossom',x:1079,y:270,w:366,h:348,anchorX:1402,anchorY:360})
-        const [crop,swing]=document.querySelectorAll('#branch figure')
+        const [crop,swing]=document.querySelectorAll('#branch figure:not([data-study],.plate)')
         function study(fig,draw){
           const canvas=fig.querySelector('canvas'), ctx=canvas.getContext('2d')
           const slider=fig.querySelector('input')
@@ -116,6 +228,7 @@ ctx.drawImage(layer, x - anchorX, y - anchorY)</code></pre>
         study(crop,(c,v)=>{
           c.drawImage(layer,0,0)
           const cut=366*v
+          crop.querySelector('output').value=Math.round(v*100)+'%'
           if(cut)c.drawImage(source,1079,270,cut,348,0,0,cut,348)
           c.fillStyle='#ffda83'
           c.fillRect(cut,0,2,348)
