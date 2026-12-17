@@ -26,8 +26,12 @@
 .course-notes h3 {
   font-size: 25px;
 }
+.course-notes .course-tools {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
 .course-notes p:last-child {
-  margin-bottom: 0;
+  margin: 0;
 }
 @media (max-width: 650px) {
   #coursework-title::after { height: 56px; }

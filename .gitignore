@@ -6,3 +6,4 @@ archive/postcard/assets/*.pdf
 .DS_Store
 Thumbs.db
 *.lnk
+.env*

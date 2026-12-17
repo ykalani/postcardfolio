@@ -5,6 +5,7 @@
     {"source":"/ui/now-playing","destination":"/api/now-playing"}
   ],
   "redirects": [
+    {"source":"/postcardfolio/:path*","destination":"/:path*","permanent":true},
     {"source":"/about","destination":"/?about=1","permanent":false},
     {"source":"/experience","destination":"/experiences","permanent":true},
     {"source":"/experience.html","destination":"/experiences","permanent":true}

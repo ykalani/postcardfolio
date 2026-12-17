@@ -12,6 +12,8 @@ Run commands from the repository root. See [local checks](README.md#local-checks
 
 ## Editing and release
 
+Deploy the integrated commit first to the Vercel project `portfolio` and verify https://yash.kalani.name with Playwright. Use that primary domain for all public links. Update the secondary `postcardfolio` deployment only after verifying the primary site.
+
 Read [ART_DIRECTION.md](ART_DIRECTION.md) before making visual changes. All additions must match the project's established brush-painted style, including animated effects.
 
 After changing any files in this repository, run the relevant checks, commit the changes, and deploy to Vercel production by default. Do not ask for confirmation unless the user explicitly requests a different workflow.

@@ -27,7 +27,7 @@
     #branch input{flex:1;min-width:0;accent-color:#985337}
     @media(max-width:650px){.paper-entry{scroll-margin-top:52px}}
     .paper-entry h3 {font-size:clamp(32px,5vw,52px);letter-spacing:-.035em;line-height:1.06}
-    #branch h4 {font:normal clamp(23px,3vw,30px)/1.2 Georgia,serif;margin-top:2em;scroll-margin-top:24px}
+    .paper-entry h4 {font:normal clamp(23px,3vw,30px)/1.2 Georgia,serif;margin-top:2em;scroll-margin-top:24px}
     #branch .chapters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:28px 0;padding:18px 0;border-block:1px solid #86745466;font:14px/1.45 monospace}
     #branch .chapters a {white-space:pre-wrap;text-decoration:none}
     #branch .chapters a:hover {text-decoration:underline}
@@ -35,7 +35,7 @@
     #branch img {display:block;width:100%;height:auto}
     #branch figcaption {font:italic 15px/1.5 Georgia,serif;color:#615540;margin-top:8px}
     #branch aside {margin:30px 0;padding:18px 0 4px;border-block:1px dashed #86745488;font-size:.93em}
-    #branch footer {margin-top:36px;border-top:1px solid #86745466;padding-top:18px;font-size:15px}
+    .paper-entry footer {margin-top:36px;border-top:1px solid #86745466;padding-top:18px;font-size:15px}
     #branch label {flex-wrap:wrap}
   </style>
   <script type="module" src="ui/painting-studies.js"></script>
@@ -79,12 +79,26 @@
       <h2 id="paper-title">Tech blog</h2>
       <article class="paper-entry" id="shulker">
         <p class="entry-meta">December 17, 2026 &middot; Building Shulker</p>
-        <h3>Where did my 4 GB go?</h3>
-        <p>Say you move a 4 GB folder to the Recycle Bin. The folder disappears from your project, the cleanup list gets shorter, and the disk meter barely moves. Which number should a cleanup tool show you?</p>
-        <p>I built <a href="https://github.com/ykalani/shulker">Shulker</a> to explore disk usage from the terminal. I adapted the dashboard and animated meter from <a href="https://github.com/govijr/fix-storage">fix-storage</a> to fit a grid of terminal cells and added a Windows backend. The tricky part was deciding what each number meant.</p>
-        <p>Take a 4 GB build directory with a 1 GB cache inside it. If both turn up in the scan, adding the rows gives you 5 GB. Shulker counts overlapping paths once. Even that 4 GB is an estimate. On Windows the scan adds up file lengths, and the space those files occupy on disk can differ.</p>
-        <p>There&rsquo;s another gap between the scan and the moment you press a key. A folder can change while you&rsquo;re reading the list. Shulker checks the selection again at confirmation. On Windows, for example, it refuses to recycle a junction, a directory that points somewhere else.</p>
-        <p>Try <code>shulker --cleanup --dry-run</code>. Pick a candidate, press <kbd>D</kbd> to review it and <kbd>Y</kbd> to preview the action. The row stays put. Run the same flow without the dry run and a verified folder goes to the bin. You can still restore it, which is exactly why those 4 GB are still on your drive.</p>
+        <h3>How Shulker decides what to clean</h3>
+        <p>What would convince you to delete a folder called <code>build</code>?</p>
+        <p>I&rsquo;d want to see what&rsquo;s next to it. A <code>CMakeLists.txt</code> tells me I&rsquo;m in a CMake project. Then I&rsquo;d look inside the folder for <code>CMakeCache.txt</code>. Now I can explain who put those files there and what you&rsquo;ll have to run to get them back.</p>
+        <p>That little investigation is one of the <a href="https://github.com/ykalani/shulker/blob/a02ac64f68a04c1b132e40915aacc8e7ad01c473/src/core/project-rules.ts">rules in Shulker</a>. It also explains why I ended up borrowing ideas from half a dozen cleanup tools. Each one answered a different question.</p>
+
+        <h4>Where the dashboard came from</h4>
+        <p>My <a href="https://github.com/ykalani/shulker/tree/23b059be0132b1cdf1a0cc547b5e5d103f0dc0b6">first version</a> was a Python app for Windows. You could drill into a folder, press Tab to switch to cleanup candidates and see what you might have to rebuild. I wanted to keep that short trip from &ldquo;what&rsquo;s taking up space?&rdquo; to &ldquo;what happens if I remove it?&rdquo; when I added macOS and Linux.</p>
+        <p>The cross-platform version grew out of <a href="https://github.com/govijr/fix-storage">fix-storage</a>. Its borderless dashboard puts a strip of colored dots above the list. You can spot the biggest category before you&rsquo;ve read a single file size. I kept the dashboard and the code that animates those dots.</p>
+        <p>The fun part was getting a pixel animation into a terminal. The character <code>&#x28f7;</code> is one Braille cell, with room for two columns of four dots. Shulker <a href="https://github.com/ykalani/shulker/blob/a02ac64f68a04c1b132e40915aacc8e7ad01c473/src/ui/terminal-meter.ts">samples eight points</a> in the original frame, turns on the dots that stand out from the background and averages their colors. Repeat that across the bar and the animation survives the trip, one character at a time.</p>
+
+        <h4>What earns a place on the list</h4>
+        <p>Kondo and Disco gave me the idea of recognizing a project by the files around it. For <code>node_modules</code>, Shulker looks for a neighboring <code>package.json</code>. A name as ordinary as <code>build</code> needs that second clue inside the folder. The tradeoff is deliberate. A perfectly disposable build directory with a missing cache file can slip through the scan.</p>
+        <p>Windows app caches called for a different rule. I drew on <a href="https://github.com/legostin/cull">cull</a> and <a href="https://github.com/vyrti/cleaner">cleaner</a> to keep a short list of known locations and protect sensitive paths. For VS Code, for example, I can point to <code>Code/Cache</code> and <code>Code/CachedData</code>. Going up one level would put the user&rsquo;s settings in scope.</p>
+        <p>Then there&rsquo;s the evidence only you can interpret. I borrowed the idea of exclusions and Git context from <a href="https://github.com/dundee/gdu">gdu</a>. A local environment file and a generated cache can both be ignored by Git. One might be the only copy you have. Shulker shows that information during review and lets you exclude paths you want to keep.</p>
+
+        <h4>Who actually does the cleanup?</h4>
+        <p>For ordinary folders, the operating system already knows how to undo a deletion. On Windows, Shulker asks the shell to recycle the selected folder and checks that Windows will honor the request. If the shell tries to switch to permanent deletion during that operation, Shulker cancels it.</p>
+        <p>Docker is the case that made the boundary especially clear. Two images can share a layer. Looking at the size of a directory on disk tells me very little about whether another image still needs it. Taking a cue from <a href="https://github.com/salamaashoush/sweeprs">sweeprs</a>, I left that decision to the tool that owns the data. Shulker checks that the Docker connection is local, then hands off to <code>docker image prune</code>. Docker asks for confirmation and reports how much space it reclaimed.</p>
+        <p>That&rsquo;s the distinction I wanted the dashboard to make. The biggest patch of color tells you where to look first. The little file called <code>CMakeCache.txt</code> tells you why a folder is on the list at all.</p>
+        <footer><a href="https://github.com/ykalani/shulker">Explore Shulker on GitHub</a> &middot; <a href="https://github.com/ykalani/shulker/releases/latest">Download for Windows</a></footer>
       </article>
       <article class="paper-entry" id="branch">
         <p class="entry-meta">December 16, 2026 &middot; Building Postcardfolio</p>
