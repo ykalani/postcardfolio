@@ -70,10 +70,9 @@ function branchBackground(painting, foliage, W, H) {
 const focusX = .445, focusY = .47;
 const towerOutline=[[647,69],[663,91],[672,151],[708,166],[716,186],[755,185],[770,225],[784,350],[804,470],[819,570],[840,755],[826,900],[568,900],[549,800],[550,477],[558,394],[580,349],[586,241],[607,196],[624,183],[629,116]];
 
-// Match the painting's cover crop so only the masonry and camera accept taps.
+// Match the painting's cover crop so only the masonry and Instagram label accept taps.
 const towerMap = document.querySelector('#tower-map');
 if (towerMap) {
-  const note = document.querySelector('#tower-note');
   const xs = towerOutline.map(([x])=>x), ys = towerOutline.map(([,y])=>y);
   const left = Math.min(...xs), top = Math.min(...ys);
   const span = Math.max(...xs)-left, rise = Math.max(...ys)-top;
@@ -88,29 +87,9 @@ if (towerMap) {
       left: (left-x)*scale+'px', top: (top-y)*scale+'px',
       width: span*scale+'px', height: rise*scale+'px'
     });
-    note.style.setProperty('--tower-right', (left+span-x)*scale+'px');
-    note.style.setProperty('--tower-pin', (top+rise*.44-y)*scale+'px');
+    towerMap.style.setProperty('--space', (width-(left+span-x)*scale-8)+'px');
     towerMap.hidden = false;
   }).observe(towerMap.closest('main'));
-
-  function toggleNote(open) {
-    note.hidden = !open;
-    towerMap.setAttribute('aria-expanded', String(open));
-  }
-  towerMap.addEventListener('click', ()=>toggleNote(note.hidden));
-  function dismiss() {
-    toggleNote(false);
-    towerMap.focus({preventScroll:true});
-  }
-  note.querySelector('button').addEventListener('click', dismiss);
-  document.addEventListener('keydown', event=>{
-    if (!note.hidden && event.key==='Escape') dismiss();
-  });
-  function outside(event) {
-    if (!note.hidden && !towerMap.contains(event.target) && !note.contains(event.target)) toggleNote(false);
-  }
-  document.addEventListener('click', outside);
-  document.addEventListener('focusin', outside);
 }
 
 async function refineTower({ctx,pixels,sourcePixels,random,W,H}){

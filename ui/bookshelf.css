@@ -32,3 +32,5 @@
   .cover,.spine{transition:transform .5s ease,visibility .5s}
   .books button:hover{transform:translateY(-5px)}
 }
+
+@media(max-width:650px){body .scene-credit{display:none}}

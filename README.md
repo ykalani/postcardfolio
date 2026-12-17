@@ -22,6 +22,10 @@ Photo attribution lives in [credits.html](credits.html). Olympic has no active r
 - [landscapes/](landscapes/) contains design notes by renderer name. [assets/](assets/) uses the same names, with Yosemite files prefixed `yosemite-` directly under `assets/`. See [LANDSCAPE_PLAYBOOK.md](LANDSCAPE_PLAYBOOK.md) for the painting workflow.
 - [scripts/](scripts/) contains local tools. [archive/](archive/) holds historical work. Vercel excludes both via [.vercelignore](.vercelignore).
 
+## Replacing the résumé
+
+Replace [the résumé PDF](assets/Yash_Kalani_Resume-AI.pdf) in place and redeploy. Keep the filename and capitalization unchanged to preserve the public URL. The homepage postcard and both links on Experience (beside the heading and below the entries) all use this one file.
+
 ## Editing bookshelf reading notes
 
 Edit the `books` array in [ui/bookshelf.js](ui/bookshelf.js). Each entry needs a `title` and an `author`. Array order sets the shelf order, and the title determines the book’s URL fragment.
