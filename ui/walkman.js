@@ -1,7 +1,8 @@
 (() => {
   const link = document.createElement('a');
   link.className = 'walkman';
-  link.href = 'https://open.spotify.com/user/wryc9ygbfzza83otspz3wrdd2';
+  const id = '6V0LX0hP1S0qH513CChAKt';
+  link.href = 'https://open.spotify.com/track/' + id;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.innerHTML = `<svg viewBox="0 0 106 76" aria-hidden="true">
@@ -19,7 +20,7 @@
     <path fill="#f9d58e" d="M81 19h10v4H81zm0 7h10v3H81zm0 6h10v3H81zm0 6h10v3H81z"/>
     <path fill="#263b3c" d="M78 57l7 3-7 4zm10 0h2v6h-2zm4 0h2v6h-2z"/>
     <path stroke="#ffefbd" stroke-width="2" d="M13 62l24-1m4 0h6"/>
-  </svg><span>Yash on Spotify ↗</span>`;
+  </svg><span>Two Weeks - FKA twigs ↗</span>`;
 
   // A modal makes links outside it inert. Move the same control with the sheet.
   const sheet = document.querySelector('.paper-sheet');
@@ -30,22 +31,78 @@
   if (sheet) new MutationObserver(place).observe(sheet, {attributes:true, attributeFilter:['open']});
   place();
 
-  const profile = link.href;
   const caption = link.querySelector('span');
-  const fallback = caption.textContent;
-  async function refresh() {
-    if (document.hidden) return;
-    let track;
-    try {
-      const response = await fetch('/ui/now-playing');
-      if (response.ok) track = await response.json();
-    } catch { /* Keep the profile available offline. */ }
-    link.classList.toggle('playing', Boolean(track?.id));
-    link.href = track?.id ? 'https://open.spotify.com/track/' + track.id : profile;
-    caption.textContent = track?.id ? track.title + ' — ' + track.artist : fallback;
-    if (track?.configured === false) clearInterval(timer);
+  const player = document.createElement('div');
+  player.className = 'spotify-player';
+  player.append(document.createElement('div'));
+  document.body.append(player);
+
+  // Keep the iframe mounted when the cassette moves into the paper dialog.
+  const key = 'two-weeks-playback';
+  let paused = false, playing = false, position = 0;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key));
+    paused = saved?.paused === true;
+    position = saved?.position || 0;
+  } catch {}
+  function save() {
+    try { sessionStorage.setItem(key, JSON.stringify({paused, position})); } catch {}
   }
-  const timer = setInterval(refresh, 45000);
-  document.addEventListener('visibilitychange', refresh);
-  refresh();
+  function display(active) {
+    playing = active;
+    link.classList.toggle('playing', active);
+    caption.textContent = (active ? 'Pause' : 'Play') + ' Two Weeks - FKA twigs';
+  }
+  window.onSpotifyIframeApiReady = api => {
+    api.createController(player.firstChild, {
+      uri:'spotify:track:' + id, width:'100%', height:80
+    }, controller => {
+      function removeRetry() {
+        document.removeEventListener('click', retry);
+        document.removeEventListener('keydown', retry);
+      }
+      function retry(event) {
+        if (!event.isTrusted || event.repeat || event.key === 'Tab') return;
+        removeRetry();
+        if (!paused && !playing && !link.contains(event.target)) controller.play();
+      }
+      controller.addListener('playback_update', ({data}) => {
+        if (data.isBuffering) return;
+        if (!data.isPaused) removeRetry();
+        if (data.position > 0) position = data.position;
+        if (data.duration && data.position >= data.duration - 250 && data.isPaused) {
+          paused = true;
+          position = 0;
+        }
+        display(!data.isPaused);
+        save();
+      });
+      controller.addListener('ready', () => {
+        display(false);
+        link.setAttribute('role', 'button');
+        link.addEventListener('keydown', event => {
+          if (event.key === ' ') { event.preventDefault(); link.click(); }
+        });
+        link.addEventListener('click', event => {
+          removeRetry();
+          if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+          event.preventDefault();
+          paused = playing;
+          save();
+          if (paused) controller.pause();
+          else controller.play();
+        });
+        if (position) controller.seek(Math.floor(position / 1000));
+        if (!paused) {
+          document.addEventListener('click', retry);
+          document.addEventListener('keydown', retry);
+          controller.play();
+        }
+      });
+    });
+  };
+  const script = document.createElement('script');
+  script.src = 'https://open.spotify.com/embed/iframe-api/v1';
+  script.async = true;
+  document.head.append(script);
 })();

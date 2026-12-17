@@ -17,6 +17,12 @@
   @keyframes reel {to {transform:rotate(360deg)}}
 }
 .walkman:focus-visible {outline:2px solid #b36543}
+.spotify-player {
+  position:fixed;z-index:8;bottom:74px;left:16px;
+  width:min(320px,calc(100vw - 32px));height:80px;
+  visibility:hidden;
+}
+.spotify-player iframe {border:0;display:block}
 .paper-sheet-header .walkman {position:relative;inset:auto;order:-1;margin-right:auto}
 .paper-sheet-header .walkman span {left:100%;bottom:6px;box-shadow:none}
 main:has(.trail-companion) .walkman {bottom:204px}
