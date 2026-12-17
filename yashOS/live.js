@@ -1,70 +1,61 @@
-﻿import { buildGeneratedApp } from "./generator.js";
+﻿export const modelName = 'gemini-3.5-flash-lite';
+const instruction = `Create the exact interactive browser app requested. Output only one complete HTML document from <!doctype html> to </html>, without markdown. Give it a short title. Use inline CSS and plain JS, responsive from 300px, system fonts and accessible controls. Implement functional interactions and realistic initial state. Use canvas or inline SVG for graphics. Use a polished design appropriate to the request. No imports, network, external assets, navigation, storage, secrets or privileged APIs. Use in-memory data. Label simulated data clearly. If a server is required build a working local prototype. Finish within 12000 tokens.`;
 
-const instant = /^(?:a |open |make )?(calculator|calc|notes?|notepad|todo|tasks?|timer|pomodoro|dashboard|chat|browser|paint|snake|retro snake arcade|music|weather|producer.consumer)( app| game| player| simulator)?$/i;
-const cache = new Map();
-
-function escape(text) {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+export function requestApp(key, query, previous, signal, model = modelName) {
+  const contents = [];
+  if (previous) contents.push(
+    {role:'user', parts:[{text:'Here is the previous app.'}]},
+    {role:'model', parts:[{text:previous}]}
+  );
+  contents.push({role:'user', parts:[{text:query}]});
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(model) + ':streamGenerateContent?alt=sse', {
+    method:'POST', signal,
+    headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
+    body:JSON.stringify({systemInstruction:{parts:[{text:instruction}]},contents,
+      generationConfig:{maxOutputTokens:16384}})
+  });
 }
 
-function fromResponse(raw, local) {
-  const result = JSON.parse(raw);
-  if (typeof result.title !== "string" || !result.title.trim()) throw Error();
-  const title = result.title.slice(0, 60);
-  const base = {...local, kind:"custom", title, icon:"box", window:{width:600,height:520}};
-  if (Array.isArray(result.items) && result.items.length) {
-    const rows = result.items.slice(0, 12).map(({text, answer}) => answer
-      ? '<details><summary>' + escape(text) + '</summary><p>' + escape(answer) + '</p></details>'
-      : '<label><input type="checkbox"> ' + escape(text) + '</label>');
-    return {...base, html:'<h2>' + escape(title) + '</h2>' + rows.join(""), js:"",
-      css:"label,details{display:block;margin:10px;padding:14px;background:#314253;border-radius:12px}summary,label{cursor:pointer}label:has(:checked){text-decoration:line-through;opacity:.6}"};
+export async function readApp(response, progress) {
+  if (!response.ok) {
+    throw Error(({
+      400:'Check your Gemini key and request.',
+      401:'Gemini rejected this key.',
+      403:'Gemini denied access. Check your key and model permissions.',
+      429:'Generation limit reached. Try later or connect another Gemini project.',
+      503:'Connect Gemini to generate your app.'
+    })[response.status] || 'Gemini could not complete the request. Please retry.');
   }
-  if (!result.html || ![result.html,result.css,result.js].every(v => typeof v === "string")) throw Error();
-  return {...base, html:result.html, css:result.css, js:result.js};
-}
-
-export async function generate(query, count, status) {
-  const local = buildGeneratedApp(query, count);
-  if (instant.test(query)) return local;
-  if (cache.has(query)) return fromResponse(cache.get(query), local);
-  const quotaKey = "forge-uses-" + new Date().toISOString().slice(0, 10);
-  let uses = 0;
-  try { uses = Number(localStorage.getItem(quotaKey)) || 0; } catch {}
-  status("Connecting to Gemini…");
-  try {
-    if (uses >= 3) throw Error("429");
-    const response = await fetch("/api/forge", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({query}), signal:AbortSignal.timeout(50000)
-    });
-    if (!response.ok) throw Error(String(response.status));
-    let raw = "";
-    for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
-      raw += chunk;
-      status("Building your app · " + raw.length.toLocaleString() + " characters received");
+  let raw = '', pending = '';
+  function consume(line) {
+    if (!line.startsWith('data:')) return;
+    const event = JSON.parse(line.slice(5));
+    const candidate = event.candidates?.[0];
+    if (event.error || event.promptFeedback?.blockReason ||
+        (candidate?.finishReason && candidate.finishReason !== 'STOP')) {
+      throw Error('Generation stopped early. Try a simpler prompt.');
     }
-    const result = fromResponse(raw, local);
-    if (cache.size >= 20) cache.delete(cache.keys().next().value);
-    cache.set(query, raw);
-    try { localStorage.setItem(quotaKey, String(uses + 1)); } catch {}
-    return result;
-  } catch (error) {
-    const reason = error.message === "429" ? "AI limit reached" : "AI unavailable";
-    if (local.title === "Forge Console") {
-      status(reason + ". Try Calculator, Notes, Paint or Snake.");
-      return null;
+    for (const part of candidate?.content?.parts || []) {
+      if (!part.thought && part.text) raw += part.text;
     }
-    local.title += " · " + reason + " · local template";
-    return local;
+    if (raw.length > 160000) throw Error('App too large. Try a smaller request.');
+    progress(raw.length);
   }
+  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    const lines = (pending + chunk).split('\n');
+    pending = lines.pop();
+    lines.forEach(consume);
+  }
+  consume(pending);
+  const html = raw.trim().replace(/^```(?:html)?\s*/i,'').replace(/\s*```$/,'').trim();
+  if (!/^(?:<!doctype html>\s*)?<html\b[\s\S]*<\/html>$/i.test(html)) {
+    throw Error('Incomplete app received. Please retry.');
+  }
+  return html;
 }
 
-export function frameSource(def) {
-  const css = def.css.replaceAll("{{ID}}", "preview");
-  return `<!doctype html><meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-    <style>html,body{height:100%;margin:0;color-scheme:dark;font:15px system-ui;color:#fff6de;background:#192635}*{box-sizing:border-box}button{cursor:pointer}${css}</style>
-    <body data-window-id="preview">${def.html}<script>(()=>{const container=document.body;
-    ${def.js}
-    })()</script>`;
+export function preview(html) {
+  return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">` +
+    html.replace(/^<!doctype html>/i,'');
 }
