@@ -31,3 +31,7 @@ assets/great-sand-dunes/fallback.webp
 
 # Public source link from credits.html.
 !assets/sleeping-bear/guide.webp
+
+yashOS/test/
+yashOS/**/*.test.js
+yashOS/assets/macOS/wallpaper-dark.webp

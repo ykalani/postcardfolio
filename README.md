@@ -13,6 +13,8 @@ Static HTML, CSS and JavaScript. Read [AGENTS.md](AGENTS.md) before editing.
 | `/tech-blog` | [tech-blog.html](tech-blog.html) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
 | `/bookshelf` | [bookshelf.html](bookshelf.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
 
+The [yashOS desktop](yashOS/index.html) opens from Projects at `/yashOS/`. Run `npm --prefix yashOS test` for its unit tests. Built-ins run locally. For custom generation, set `GEMINI_API_KEY` in the server environment and optionally `GEMINI_MODEL`. Never put credentials in the static directory. The API allows three attempts per IP per UTC day per warm process. Configure provider quotas before enabling paid use.
+
 Photo attribution lives in [credits.html](credits.html). Olympic has no active route.
 
 ## Shared files
