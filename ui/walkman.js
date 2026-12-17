@@ -40,6 +40,42 @@
   // Keep the iframe mounted when the cassette moves into the paper dialog.
   const key = 'two-weeks-playback';
   let paused = false, playing = false, position = 0;
+  let ready = false, requested = false, failed = false, fallbackTimer;
+  const mobile = matchMedia('(max-width:650px), (pointer:coarse)');
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.textContent = '×';
+  dismiss.setAttribute('aria-label', 'Close Spotify player');
+  player.append(dismiss);
+  function hidePlayer() {
+    clearTimeout(fallbackTimer);
+    player.classList.remove('open');
+  }
+  dismiss.onclick = () => { hidePlayer(); link.focus({preventScroll:true}); };
+  function offerPlayer() {
+    hidePlayer();
+    fallbackTimer = setTimeout(() => {
+      if (!playing && !sheet?.open && player.querySelector('iframe')) {
+        player.classList.add('open');
+      }
+    }, 1200);
+  }
+  // A slow embed can miss the first tap. Keep the track link as a network fallback.
+  link.addEventListener('click', event => {
+    if (ready || failed || !mobile.matches || event.metaKey || event.ctrlKey) return;
+    event.preventDefault();
+    requested = true;
+    paused = false;
+    caption.textContent = 'Loading Two Weeks…';
+    offerPlayer();
+  });
+  function unavailable() {
+    if (ready) return;
+    failed = true;
+    hidePlayer();
+    caption.textContent = 'Open Two Weeks on Spotify ↗';
+  }
+  setTimeout(unavailable, 12000);
   try {
     const saved = JSON.parse(sessionStorage.getItem(key));
     paused = saved?.paused === true;
@@ -58,17 +94,26 @@
       uri:'spotify:track:' + id, width:'100%', height:80
     }, controller => {
       function removeRetry() {
+        document.removeEventListener('touchend', retry, true);
         document.removeEventListener('click', retry);
         document.removeEventListener('keydown', retry);
       }
       function retry(event) {
         if (!event.isTrusted || event.repeat || event.key === 'Tab') return;
-        removeRetry();
-        if (!paused && !playing && !link.contains(event.target)) controller.play();
+        if (paused || playing || link.contains(event.target) || player.contains(event.target)) return;
+        // Ignore the compatibility click immediately following a touch.
+        if (event.timeStamp - lastAttempt < 400) return;
+        lastAttempt = event.timeStamp;
+        controller.play();
       }
+      let lastAttempt = -Infinity;
       controller.addListener('playback_update', ({data}) => {
         if (data.isBuffering) return;
-        if (!data.isPaused) removeRetry();
+        if (!data.isPaused) {
+          removeRetry();
+          hidePlayer();
+          paused = false;
+        }
         if (data.position > 0) position = data.position;
         if (data.duration && data.position >= data.duration - 250 && data.isPaused) {
           paused = true;
@@ -78,25 +123,32 @@
         save();
       });
       controller.addListener('ready', () => {
+        ready = true;
         display(false);
         link.setAttribute('role', 'button');
         link.addEventListener('keydown', event => {
           if (event.key === ' ') { event.preventDefault(); link.click(); }
         });
         link.addEventListener('click', event => {
-          removeRetry();
           if (event.metaKey || event.ctrlKey || event.shiftKey) return;
           event.preventDefault();
           paused = playing;
           save();
-          if (paused) controller.pause();
-          else controller.play();
+          if (paused) {
+            removeRetry();
+            controller.pause();
+          } else {
+            controller.play();
+            if (mobile.matches) offerPlayer();
+          }
         });
         if (position) controller.seek(Math.floor(position / 1000));
         if (!paused) {
+          document.addEventListener('touchend', retry, {capture:true, passive:true});
           document.addEventListener('click', retry);
           document.addEventListener('keydown', retry);
           controller.play();
+          if (requested) offerPlayer();
         }
       });
     });
@@ -104,5 +156,6 @@
   const script = document.createElement('script');
   script.src = 'https://open.spotify.com/embed/iframe-api/v1';
   script.async = true;
+  script.onerror = unavailable;
   document.head.append(script);
 })();

@@ -23,6 +23,12 @@
   visibility:hidden;
 }
 .spotify-player iframe {border:0;display:block}
+.spotify-player.open {visibility:visible;bottom:max(18px,env(safe-area-inset-bottom));z-index:20}
+.spotify-player button {
+  position:absolute;right:0;bottom:100%;width:44px;height:44px;
+  color:#304c44;background:#faf5e8 var(--paper-texture);border:0;
+  font:26px Georgia,serif;cursor:pointer;
+}
 .paper-sheet-header .walkman {position:relative;inset:auto;order:-1;margin-right:auto}
 .paper-sheet-header .walkman span {left:100%;bottom:6px;box-shadow:none}
 main:has(.trail-companion) .walkman {bottom:204px}
