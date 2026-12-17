@@ -30,3 +30,4 @@ body:has(.paper-sheet[open]) .scene-nav::after{animation:paper-curl-away .5s cub
 .project-tools{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;padding:0;font:italic 14px/1.5 Georgia,serif;color:#746f56}
 .paper-content pre{max-width:100%;overflow-x:auto;padding:16px;background:#3c51480a;font-size:13px;line-height:1.6}
 @media(max-width:650px){.paper-content{font-size:16px}.paper-intro{font-size:18px}.paper-entry{padding:24px 0}}
+.project-photo{display:block;max-width:100%;max-height:25rem;width:auto;height:auto;margin:1rem 0 0;border-radius:2px}
