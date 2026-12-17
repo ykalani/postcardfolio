@@ -6,42 +6,6 @@ document.querySelector('.papers ul').append(...papers);
 const [dismiss, back, forward] = viewer.querySelectorAll('button');
 let paperIndex = 0;
 
-async function loadThoughts() {
-  const response = await fetch('assets/papers/thoughts.json', {cache:'no-cache'});
-  const notes = await response.json();
-  for (const row of papers) {
-    const id = row.dataset.cover;
-    const note = row.querySelector('details p');
-    note.textContent = notes[id] || '';
-    if (!['localhost', '127.0.0.1'].includes(location.hostname)) continue;
-    const form = document.createElement('form');
-    form.innerHTML = '<textarea rows="4" aria-label="My thoughts"></textarea><button>Save locally</button> <output></output>';
-    const input = form.querySelector('textarea');
-    const status = form.querySelector('output');
-    input.value = note.textContent;
-    input.oninput = () => status.textContent = '';
-    form.onsubmit = async event => {
-      event.preventDefault();
-      const text = input.value.trim();
-      try {
-        const result = await fetch('/api/paper-thoughts', {
-          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, text})
-        });
-        if (!result.ok) throw new Error();
-        note.textContent = text;
-        status.textContent = 'Saved locally';
-      } catch {
-        status.textContent = 'Save failed. Check the dev server.';
-      }
-    };
-    note.after(form);
-  }
-  if (viewer.open) viewer.querySelector('details p').textContent = papers[paperIndex].querySelector('details p').textContent;
-}
-loadThoughts().catch(() => {
-  for (const note of document.querySelectorAll('.papers details p, .paper-preview details p')) note.textContent = 'Could not load thoughts.';
-});
-
 function previewPaper(index) {
   paperIndex = (index + papers.length) % papers.length;
   const row = papers[paperIndex];
@@ -57,9 +21,12 @@ function previewPaper(index) {
   viewer.querySelector('h2').textContent = link.textContent;
   viewer.querySelector('em').textContent = author;
   viewer.querySelector('p').textContent = summary;
-  const thoughts = viewer.querySelector('details');
-  thoughts.open = false;
-  thoughts.querySelector('p').textContent = row.querySelector('details p').textContent;
+  viewer.querySelector('.thoughts')?.remove();
+  const thoughts = row.querySelector('.thoughts')?.cloneNode(true);
+  if (thoughts) {
+    thoughts.open = false;
+    read.before(thoughts);
+  }
   viewer.querySelector('footer span').textContent = (paperIndex + 1) + ' / ' + papers.length;
   viewer.scrollTop = 0;
 }
