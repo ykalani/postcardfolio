@@ -15,11 +15,22 @@
     });
   }
 
-  slip.addEventListener('click', () => {
+  function openPaper() {
+    if (sheet.open) return;
     sheet.showModal();
     slip.setAttribute('aria-expanded', 'true');
-    unfold(true);
-  });
+    if (!location.hash) unfold(true);
+  }
+  slip.addEventListener('click', openPaper);
+  const root = document.documentElement;
+  const arrival = new MutationObserver(showOnArrival);
+  function showOnArrival() {
+    if (root.classList.contains('cloud-arrival') || root.dataset.cloudPhase === 'revealing') return;
+    arrival.disconnect();
+    if (!matchMedia('(max-width:650px)').matches) openPaper();
+  }
+  arrival.observe(root, {attributes:true, attributeFilter:['class','data-cloud-phase']});
+  showOnArrival();
 
   async function close() {
     if (closing) return;

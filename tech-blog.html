@@ -44,6 +44,8 @@
   <script src="ui/cloud-transition.js" defer></script>
   <link rel="stylesheet" href="ui/mobile.css">
   <script src="ui/mobile.js" defer></script>
+  <link rel="stylesheet" href="ui/walkman.css">
+  <script defer src="ui/walkman.js"></script>
 </head>
 <body>
   <main aria-label="Beaumont Tower, painted and alive">
@@ -199,7 +201,6 @@ place in painting  (  84,  647)   212 × 94</code></pre>
         import { paintedFoliage } from './scenes/beaumont.js'
         const anchor=document.getElementById(location.hash.slice(1))
         if(anchor?.closest('#branch') && !matchMedia('(max-width:650px)').matches) {
-          document.querySelector('.content-slip').click()
           if(anchor.id!=='branch') anchor.scrollIntoView()
         }
         const image=new Image()

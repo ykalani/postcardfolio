@@ -1,0 +1,27 @@
+.walkman {
+  position:absolute;bottom:20px;left:20px;z-index:6;
+  display:grid;place-items:center;width:54px;height:46px;
+  color:#304c44;text-decoration:none;
+}
+.walkman svg {width:50px;transform:rotate(-6deg);filter:drop-shadow(1px 3px 2px #122a3366)}
+.walkman span {
+  position:absolute;bottom:100%;left:0;white-space:nowrap;
+  font:italic 15px/1.3 Georgia,serif;background:#faf5e8 var(--paper-texture);
+  padding:6px 10px;box-shadow:1px 2px 5px #28211540;
+  opacity:0;pointer-events:none;
+}
+.walkman:is(:hover,:focus-visible) span {opacity:1}
+.walkman span {white-space:normal;width:max-content;max-width:min(240px,55vw);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference) {
+  .walkman.playing circle {transform-box:fill-box;transform-origin:center;animation:reel 3s linear infinite}
+  @keyframes reel {to {transform:rotate(360deg)}}
+}
+.walkman:focus-visible {outline:2px solid #b36543}
+.paper-sheet-header .walkman {position:relative;inset:auto;order:-1;margin-right:auto}
+.paper-sheet-header .walkman span {left:100%;bottom:6px;box-shadow:none}
+main:has(.trail-companion) .walkman {bottom:204px}
+@media(max-width:650px) {
+  main .walkman {top:8px;left:10px;bottom:auto}
+  .walkman svg {width:43px}
+  .walkman span {left:100%;bottom:6px}
+}

@@ -37,7 +37,7 @@ async function pixels(page) {
       if(route==='bookshelf')await page.locator('.postcard').evaluate(async card=>{await Promise.all(card.getAnimations().map(a=>a.finished));});
       assert.deepEqual(await page.locator('.scene-nav a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['./','experiences','projects','writing','tech-blog','bookshelf'],`${route}: navigation order`);
       assert.equal(await page.locator('[aria-current="page"]').getAttribute('href'),route||'./',`${route}: active destination`);
-      if(route)assert.equal(await page.locator('script[type="module"]').getAttribute('src'),`scenes/${sceneNames[route]}.js`,`${route}: assigned landscape`);
+      if(route)assert.equal(await page.locator('script[type="module"][src^="scenes/"]').getAttribute('src'),`scenes/${sceneNames[route]}.js`,`${route}: assigned landscape`);
       const layout=await page.evaluate(()=>({
         overflow:document.documentElement.scrollWidth>innerWidth,
         scroll:scrollY,stage:document.querySelector('main').clientHeight,

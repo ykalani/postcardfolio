@@ -59,7 +59,10 @@
       }
     }
   }
-  mobile.addEventListener('change', layout);
+  mobile.addEventListener('change', () => {
+    layout();
+    if (sheet && !mobile.matches) document.querySelector('.content-slip').click();
+  });
   addEventListener('pagehide', () => { menu.open = false; });
   addEventListener('pageshow', event => {
     if (event.persisted) menu.open = false;
