@@ -20,6 +20,11 @@
     }
     #tower-map:is(:hover,:focus-visible) svg { outline:2px solid #304c44; outline-offset:2px }
     #tower-map:focus-visible { outline:none }
+  
+    #branch figure{margin:24px auto;max-width:420px}
+    #branch canvas{display:block;position:static;width:100%;height:auto;background:#172e33}
+    #branch label{display:flex;align-items:center;gap:10px;padding:12px 0;font:13px monospace}
+    #branch input{flex:1;min-width:0;accent-color:#985337}
   </style>
   <script src="ui/paper.js" defer></script>
   <link rel="stylesheet" href="ui/cloud-transition.css">
@@ -57,10 +62,80 @@
     </header>
     <div class="paper-content" tabindex="0">
       <h2 id="paper-title">Tech blog</h2>
-      <p class="paper-intro">Projects, ideas, and things I’m learning.</p>
-      <article class="paper-entry" id="hello-world"><p class="entry-meta"><time datetime="2026-07-20">July 20, 2026</time> · Test post</p><h3>Hello World</h3><p>First post on the new blog. Testing the markdown rendering pipeline.</p><p>This is a <strong>test post</strong> to verify the blog rendering pipeline works end-to-end.</p><h4>What works</h4><ul><li>Markdown headings, lists, and code blocks</li><li>YAML frontmatter parsing</li><li>Auto-generated post listing sorted by date</li></ul><h4>Code example</h4><pre><code>function greet(name) {
-  return &#96;Hello, &#36;{name}!&#96;;
-}</code></pre><h4>Next steps</h4><p>Write more posts about projects, ideas, and things I’m learning.</p></article>
+      <article class="paper-entry" id="branch">
+        <p class="entry-meta">December 16, 2026 &middot; Building Postcardfolio</p>
+        <h3>How do you put wind in a painting?</h3>
+        <p>In the painting, watch the pink blossoms to the right of Beaumont Tower. Pick one petal and follow it back toward the trunk. Somewhere along that path the motion has to stop.</p>
+        <p>That point is where I started with the geometry. But first I needed a branch. The painting behind this page is a single 1600 &times; 1000 image. If I cut out a rectangle and turn it a few degrees, a little piece of Michigan sky goes along for the ride.</p>
+        <h4>Cutting between the brushstrokes</h4>
+        <p>Here&rsquo;s the rectangle at (1079, 270) in the painting. Slide the dividing line to the left to see which marks survive.</p>
+        <figure><canvas width="366" height="348" aria-label="Painted crop on the left and isolated blossoms on the right"></canvas>
+        <label>Original / cutout <input type="range" value="50" aria-label="Original painting coverage"></label></figure>
+        <p>I score each pixel using four color comparisons. One of them is <code>clamp((red - green - 3) / 19)</code>. A difference of three or less scores zero. At twenty-two it reaches one. Multiplying the scores means any single zero rules out a petal.</p>
+        <p>That also cuts away the twig holding everything together. So I draw an imaginary segment from the attachment point into the cluster and keep dark, fairly neutral pixels within 14 pixels of it. A three-pixel blur on the mask lets me recover the ragged edges from the original paint. Blurring the color itself would soften every brushstroke.</p>
+        <h4>One nail and a little trigonometry</h4>
+        <p>The gold cross below sits at (1402, 360) in the full image. I move the canvas origin there and draw the cutout at (-323, -90). Now the origin stays put through both a rotation and a horizontal shear. Try swinging the branch past the pale outline of its resting position.</p>
+        <figure><canvas width="500" height="440" aria-label="Moving blossom layer with a fixed gold pivot and a blue radius"></canvas>
+        <label>Bend <input type="range" min="-300" max="300" value="100" aria-label="Branch bend"><output></output></label></figure>
+        <p>At a bend of one, the rotation is 0.065 radians. A mark 200 pixels from the pivot travels an arc of 200 &times; 0.065 = 13 pixels. A mark ten pixels away travels just 0.65. That difference gives me most of the feeling of flexibility for free.</p>
+        <pre><code>ctx.translate(anchorX, anchorY)
+ctx.transform(1, 0, bend * .01, 1, 0, 0)
+ctx.rotate(bend * .065)
+ctx.drawImage(layer, x - anchorX, y - anchorY)</code></pre>
+        <p>Canvas applies these operations to a point from the bottom up. After rotation, the shear shifts it sideways by one percent of its new vertical offset at a bend of one. The slider exaggerates the range so you can see the effect.</p>
+        <h4>What goes in the hole?</h4>
+        <p>Leave the original blossoms underneath and every gust gives the branch a second set of petals. I fill the resting silhouette by copying nearby background colors inward. The renderer does this once and reuses that layer on every frame. That&rsquo;s the part of animating a still image I find most interesting. I have to decide what the painter would have put behind a flower that was never supposed to move.</p>
+        <p>On the live page, two sine waves drive the bend. The slower one depends on the branch&rsquo;s horizontal position, so neighboring clusters lean at slightly different times. Return to the painting and watch two clusters at once. The delay is easiest to spot when one has already turned back.</p>
+      </article>
+      <script type="module">
+        import { paintedFoliage } from './scenes/beaumont.js'
+        if(location.hash==='#branch' && !matchMedia('(max-width:650px)').matches) document.querySelector('.content-slip').click()
+        const image=new Image()
+        image.src='assets/beaumont/painting-v9.webp'
+        await image.decode()
+        const source=document.createElement('canvas')
+        source.width=1600
+        source.height=1000
+        const paint=source.getContext('2d')
+        paint.drawImage(image,0,0,1600,1000)
+        const {layer}=paintedFoliage(source,paint.getImageData(0,0,1600,1000).data,1600,
+          {kind:'blossom',x:1079,y:270,w:366,h:348,anchorX:1402,anchorY:360})
+        const [crop,swing]=document.querySelectorAll('#branch figure')
+        function study(fig,draw){
+          const canvas=fig.querySelector('canvas'), ctx=canvas.getContext('2d')
+          const slider=fig.querySelector('input')
+          function render(){
+            ctx.clearRect(0,0,canvas.width,canvas.height)
+            ctx.save()
+            draw(ctx,slider.valueAsNumber/100)
+            ctx.restore()
+          }
+          slider.oninput=render
+          render()
+        }
+        study(crop,(c,v)=>{
+          c.drawImage(layer,0,0)
+          const cut=366*v
+          if(cut)c.drawImage(source,1079,270,cut,348,0,0,cut,348)
+          c.fillStyle='#ffda83'
+          c.fillRect(cut,0,2,348)
+        })
+        study(swing,(c,b)=>{
+          c.translate(390,120)
+          c.globalAlpha=.28
+          c.drawImage(layer,-323,-90)
+          c.globalAlpha=1
+          c.transform(1,0,b*.01,1,0,0)
+          c.rotate(b*.065)
+          c.drawImage(layer,-323,-90)
+          c.lineWidth=2
+          c.strokeStyle='#8fdbe4'
+          c.beginPath();c.moveTo(0,0);c.lineTo(-160,120);c.stroke()
+          c.fillStyle='#ffda83'
+          c.fillRect(-12,-2,24,4);c.fillRect(-2,-12,4,24)
+          swing.querySelector('output').value=(b*.065*180/Math.PI).toFixed(1)+'\u00b0'
+        })
+      </script>
     </div>
   </dialog>
   <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link>home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link>writing</a><a href="tech-blog" data-cloud-link aria-current="page">tech blog</a><a href="bookshelf" data-cloud-link>bookshelf</a></nav>

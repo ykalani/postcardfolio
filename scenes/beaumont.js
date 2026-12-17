@@ -3,7 +3,7 @@ const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value))
 const blossom = (r, g, b) => clamp((r - g - 3) / 19) * clamp((b - g + 7) / 17) * clamp((r - 90) / 70) * clamp((b - r * .65) / 28);
 const needle = (r, g, b) => clamp((g - r * .99 - 1) / 18) * clamp((g - b * 1.03) / 16) * clamp((205 - g) / 55);
 
-function paintedFoliage(painting, pixels, W, region) {
+export function paintedFoliage(painting, pixels, W, region) {
   const layer = document.createElement('canvas'); layer.width = region.w; layer.height = region.h;
   const c = layer.getContext('2d');
   c.drawImage(painting, region.x, region.y, region.w, region.h, 0, 0, region.w, region.h);
