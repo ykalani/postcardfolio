@@ -41,3 +41,29 @@
 }
 
 @media(max-width:650px){body .scene-credit{display:none}}
+
+.papers a{flex:1}
+.papers li::before{content:"";width:11px;height:15px;margin-top:3px;border:1px solid #956443;background:repeating-linear-gradient(#956443 0 1px,transparent 1px 4px) center/7px 9px no-repeat;transform:rotate(-5deg)}
+body:has(#paper-viewer[open]){overflow:hidden}
+#paper-viewer{width:min(800px,94vw);max-width:none;max-height:92dvh;margin:auto;padding:0;border:0;color:#304c44;background:#faf5e8 var(--paper-texture);background-size:240px;box-shadow:0 16px 60px #14272266;overscroll-behavior:contain}
+#paper-viewer::backdrop{background:#102e30a6}
+#paper-viewer :is(header,footer){display:flex;align-items:center;justify-content:space-between;padding:6px 24px;font:italic 16px Georgia,serif;border-bottom:1px solid #95644355}
+#paper-viewer footer{border:0;border-top:1px solid #95644355;color:#795136}
+#paper-viewer button{background:none;border:0;font:16px Georgia,serif;color:#325962;min-height:44px;min-width:44px;padding:0;cursor:pointer}
+#paper-viewer header button{font-size:28px;margin-right:-12px}
+#paper-viewer button:hover{color:#994a34;text-decoration:underline}
+.paper-preview{display:grid;grid-template-columns:36% 1fr;align-items:center;gap:6%;padding:40px}
+.paper-cover{display:block;transform:rotate(-3deg);box-shadow:2px 3px #eee8d9,4px 6px #fffdf6,5px 10px 22px #472d163d}
+.paper-cover img{display:block;width:100%;aspect-ratio:8.5/11;object-fit:cover;object-position:top;background:white}
+.paper-preview small{color:#8b482e;font:15px Georgia,serif;white-space:pre-wrap}
+.paper-preview h2{font:normal clamp(24px,3vw,34px)/1.1 Georgia,serif;letter-spacing:-.6px;margin:12px 0 8px}
+.paper-preview p{font:17px/1.5 Georgia,serif;margin:20px 0}
+.paper-read{display:inline-block;padding:13px 21px;background:#325962 var(--paper-texture);background-blend-mode:multiply;color:#fff9e9;text-decoration:none}
+.paper-read:hover{background-color:#244340}
+@media(max-width:650px){
+  .papers li{gap:10px}
+  .paper-preview{display:block;padding:20px 22px}
+  .paper-cover{width:94px;margin:0 auto 22px}
+  .paper-preview p{font-size:16px;margin:14px 0}
+  #paper-viewer :is(header,footer){padding:2px 20px}
+}

@@ -70,11 +70,21 @@
         <section class="papers" aria-labelledby="papers-title">
           <h2 id="papers-title">Research papers</h2>
           <ul>
-            <li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a><span>2017</span></li>
-            <li><a href="https://arxiv.org/abs/2405.07987">The Platonic Representation Hypothesis</a><span>2024</span></li>
-            <li><a href="https://arxiv.org/abs/2602.02385">Transformers learn factored representations</a><span>2026</span></li>
-            <li><a href="https://arxiv.org/abs/2611.08438">Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</a><span>2026</span></li>
-            <li><a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato’s Key</a><span>2026</span></li>
+            <li data-cover="attention" data-author="Ashish Vaswani et al." data-length="15 pages"
+                data-summary="The Transformer uses attention to connect words across a sentence. The authors show how this lets a translation model process many words in parallel.">
+              <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a><span>2017</span></li>
+            <li data-cover="platonic" data-author="Minyoung Huh et al." data-length="27 pages"
+                data-summary="How similarly do vision and language models organize what they learn? The authors compare distances between examples and find that larger models increasingly agree.">
+              <a href="https://arxiv.org/abs/2405.07987">The Platonic Representation Hypothesis</a><span>2024</span></li>
+            <li data-cover="factored" data-author="Adam Shai et al." data-length="30 pages"
+                data-summary="A transformer can represent separate parts of its world in different directions. The authors explore when this saves space and when it costs predictive accuracy.">
+              <a href="https://arxiv.org/abs/2602.02385">Transformers learn factored representations</a><span>2026</span></li>
+            <li data-cover="safety" data-author="Fazl Barez et al." data-length="182 pages"
+                data-summary="This survey examines how researchers trace computations inside neural networks and where those methods can help evaluate AI safety.">
+              <a href="https://arxiv.org/abs/2611.08438">Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</a><span>2026</span></li>
+            <li data-cover="key" data-author="Vivien Cheng et al." data-length="8 min read"
+                data-summary="Can one language model use another’s hidden states? The authors test a simple rotation and rescaling across twelve models on factual recall tasks.">
+              <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato’s Key</a><span>2026</span></li>
           </ul>
         </section>
       </div>
@@ -86,6 +96,27 @@
     </button>
   </div>
   <a class="scene-credit" href="credits.html#banff">image credits</a>
+  <dialog id="paper-viewer" aria-labelledby="paper-title">
+    <header>
+      <span>Research papers</span>
+      <button type="button" aria-label="Close paper preview" autofocus>×</button>
+    </header>
+    <div class="paper-preview" aria-live="polite">
+      <a class="paper-cover" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img alt=""></a>
+      <div>
+        <small></small>
+        <h2 id="paper-title"></h2>
+        <em></em>
+        <p></p>
+        <a class="paper-read" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+    <footer>
+      <button type="button">← Previous</button>
+      <span></span>
+      <button type="button">Next →</button>
+    </footer>
+  </dialog>
   <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link>home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link>writing</a><a href="tech-blog" data-cloud-link>tech blog</a><a href="bookshelf" data-cloud-link aria-current="page">bookshelf</a></nav>
 </body>
 </html>

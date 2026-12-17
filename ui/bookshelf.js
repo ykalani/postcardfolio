@@ -1,4 +1,49 @@
 const shelf = document.querySelector('.books');
+const viewer = document.querySelector('#paper-viewer');
+const papers = [...document.querySelectorAll('.papers li')];
+const [dismiss, back, forward] = viewer.querySelectorAll('button');
+let paperIndex = 0;
+
+function previewPaper(index) {
+  paperIndex = (index + papers.length) % papers.length;
+  const row = papers[paperIndex];
+  const {cover, author, length, summary} = row.dataset;
+  const link = row.querySelector('a');
+  const article = cover === 'key';
+  const read = viewer.querySelector('.paper-read');
+  read.href = article ? link.href : link.href.replace('/abs/', '/pdf/');
+  read.textContent = article ? 'Read article ↗' : 'Read PDF ↗';
+  viewer.querySelector('.paper-cover').href = read.href;
+  viewer.querySelector('img').src = article ? 'assets/banff/painting-v7.webp' : 'assets/papers/' + cover + '.jpg';
+  viewer.querySelector('small').textContent = [article ? 'Hazy Research' : 'arXiv', row.querySelector('span').textContent, length].join('  ·  ');
+  viewer.querySelector('h2').textContent = link.textContent;
+  viewer.querySelector('em').textContent = author;
+  viewer.querySelector('p').textContent = summary;
+  viewer.querySelector('footer span').textContent = (paperIndex + 1) + ' / ' + papers.length;
+  viewer.scrollTop = 0;
+}
+
+papers.forEach((row, index) => {
+  const link = row.querySelector('a');
+  link.setAttribute('aria-haspopup', 'dialog');
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    previewPaper(index);
+    viewer.showModal();
+  });
+});
+dismiss.onclick = () => viewer.close();
+back.onclick = () => previewPaper(paperIndex - 1);
+forward.onclick = () => previewPaper(paperIndex + 1);
+viewer.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') back.click();
+  if (event.key === 'ArrowRight') forward.click();
+});
+viewer.addEventListener('click', event => {
+  if (event.target === viewer) viewer.close();
+});
+
 const books = [
   // Optional fields: read, rating and notes are display strings. Remove sample for your own review.
   {
