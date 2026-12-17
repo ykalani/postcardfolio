@@ -70,7 +70,7 @@ function branchBackground(painting, foliage, W, H) {
 const focusX = .445, focusY = .47;
 const towerOutline=[[647,69],[663,91],[672,151],[708,166],[716,186],[755,185],[770,225],[784,350],[804,470],[819,570],[840,755],[826,900],[568,900],[549,800],[550,477],[558,394],[580,349],[586,241],[607,196],[624,183],[629,116]];
 
-// Match the painting's cover crop so only the masonry and Instagram label accept taps.
+// Match the painting's cover crop so only the masonry and Instagram icon accept taps.
 const towerMap = document.querySelector('#tower-map');
 if (towerMap) {
   const xs = towerOutline.map(([x])=>x), ys = towerOutline.map(([,y])=>y);
@@ -87,7 +87,6 @@ if (towerMap) {
       left: (left-x)*scale+'px', top: (top-y)*scale+'px',
       width: span*scale+'px', height: rise*scale+'px'
     });
-    towerMap.style.setProperty('--space', (width-(left+span-x)*scale-8)+'px');
     towerMap.hidden = false;
   }).observe(towerMap.closest('main'));
 }
