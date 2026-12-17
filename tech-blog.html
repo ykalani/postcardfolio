@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#8c9d85">
-  <meta name="description" content="Building Postcardfolio with a Canvas brush, six photo-guided landscapes and moving layers you can take apart.">
-  <title>How I built six living postcards · Yash Kalani</title>
+  <meta name="description" content="Technical articles by Yash Kalani on building Shulker and Postcardfolio.">
+  <title>Tech blog · Yash Kalani</title>
   <script>try{if(sessionStorage.getItem('postcard-cloud-arrival')===location.pathname){document.documentElement.classList.add('cloud-arrival');window.cloudFallback=setTimeout(()=>document.documentElement.classList.remove('cloud-arrival'),3000)}}catch{}</script>
   <link rel="preload" as="image" href="assets/beaumont/painting-v9.webp" fetchpriority="high">
   <link rel="stylesheet" href="ui/base.css">
@@ -21,13 +21,20 @@
     #tower-map:is(:hover,:focus-visible) svg { outline:2px solid #304c44; outline-offset:2px }
     #tower-map:focus-visible { outline:none }
   
+    #articles {list-style:none;margin:0;padding:0}
+    #articles a {display:block;padding:24px 0;border-top:1px solid #3c51482b;text-decoration:none;color:inherit}
+    #articles span {display:block;color:#865035;font:italic 15px/1.5 Georgia,serif;margin-bottom:6px}
+    #articles strong {font:normal clamp(25px,4vw,36px)/1.2 Georgia,serif;letter-spacing:-.025em}
+    #articles a:is(:hover,:focus-visible) strong {text-decoration:underline;text-underline-offset:5px}
+    .article-return {display:inline-block;margin-bottom:22px;font:italic 16px Georgia,serif}
+    #paper-title {scroll-margin-top:72px}
     #branch figure{margin:24px auto;max-width:420px}
     #branch canvas{display:block;position:static;width:100%;height:auto;background:#172e33}
     #branch label{display:flex;align-items:center;gap:10px;padding:12px 0;font:13px monospace}
     #branch input{flex:1;min-width:0;accent-color:#985337}
     @media(max-width:650px){.paper-entry{scroll-margin-top:52px}}
     .paper-entry h3 {font-size:clamp(32px,5vw,52px);letter-spacing:-.035em;line-height:1.06}
-    .paper-entry h4 {font:normal clamp(23px,3vw,30px)/1.2 Georgia,serif;margin-top:2em;scroll-margin-top:24px}
+    .paper-entry h4 {font:normal clamp(23px,3vw,30px)/1.2 Georgia,serif;margin-top:2em;scroll-margin-top:64px}
     #branch .chapters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:28px 0;padding:18px 0;border-block:1px solid #86745466;font:14px/1.45 monospace}
     #branch .chapters a {white-space:pre-wrap;text-decoration:none}
     #branch .chapters a:hover {text-decoration:underline}
@@ -45,6 +52,7 @@
   <script src="ui/cloud-transition.js" defer></script>
   <link rel="stylesheet" href="ui/mobile.css">
   <script src="ui/mobile.js" defer></script>
+  <script src="ui/tech-blog.js" defer></script>
   <link rel="stylesheet" href="ui/walkman.css">
   <script defer src="ui/walkman.js"></script>
 </head>
@@ -77,6 +85,7 @@
     </header>
     <div class="paper-content" tabindex="0">
       <h2 id="paper-title">Tech blog</h2>
+      <ul id="articles"></ul>
       <article class="paper-entry" id="shulker">
         <p class="entry-meta">December 17, 2026 &middot; Building Shulker</p>
         <h3>How Shulker decides what to clean</h3>
@@ -223,10 +232,6 @@ place in painting  (  84,  647)   212 × 94</code></pre>
       </article>
       <script type="module">
         import { paintedFoliage } from './scenes/beaumont.js'
-        const anchor=document.getElementById(location.hash.slice(1))
-        if(anchor?.closest('#branch') && !matchMedia('(max-width:650px)').matches) {
-          anchor.scrollIntoView()
-        }
         const image=new Image()
         image.src='assets/beaumont/painting-v9.webp'
         await image.decode()
