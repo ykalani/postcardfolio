@@ -101,9 +101,9 @@ header>a{white-space:nowrap}
 @media(max-width:380px){header time{display:none}header>a[aria-label="yashOS on GitHub"]{margin-left:auto}}
 .story{display:inline-block;font-size:13px;color:#0963bc;line-height:1.45;margin-top:5px}
 .story:hover{text-decoration:underline}
-#empty[hidden]~.story,.searching #searchHome .story,.workspace>.story{display:none}
-.searching:not(.preview) .workspace>.story{display:block;text-align:center;margin:0 10px 14px}
-@media(max-height:490px){.searching:not(.preview) .workspace>.story{display:none}}
+#empty[hidden]~.story,.searching #searchHome .story,main:not(.searching):has(#empty:not([hidden])) #info .story{display:none}
+#info{gap:8px}
+#info .story{flex:none;margin:0;font-size:12px}
 iframe{display:block;width:100%;height:100%;border:0;background:white}
 @media(max-width:760px){
  #bar{padding-left:90px;gap:5px;background:#fafafa}
