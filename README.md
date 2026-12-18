@@ -25,9 +25,9 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 
 ### yashOS
 
-[Finder](yashOS/index.html) lives at `/yashOS/`. Autocomplete offers the typed query first, even without a match. Selecting a suggestion or submitting Search calls [/api/forge](api/forge.js); typing, opening, and using an app do not. The API streams one standalone HTML document and the browser runs it in a sandboxed frame. Manual Fix sends the current source, not live input values. Undo restores the prior frame. A startup error can trigger one repair attempt per submission. There is no idle auto-improve loop. The help link remains visible after results are built.
+yashOS lives in its own repository at [ykalani/yashOS](https://github.com/ykalani/yashOS) and deploys independently to Vercel (`yashos-eosin.vercel.app`). [vercel.json](vercel.json) proxies `/yashOS/` to that project so updates go live at `https://yash.kalani.name/yashOS/` without redeploying Postcardfolio.
 
-Set `GROQ_API_KEY` server-side for GPT-OSS 120B; never add it to static files. The [request builder](yashOS/live.js) owns model settings and the completion cap. The [server function](api/forge.js) has a per-IP limit per warm process, not a replacement for [provider quotas](https://console.groq.com/docs/rate-limits). Run `npm --prefix yashOS test` for unit tests.
+During migration, [/api/forge](api/forge.js) and [api/_forge-live.js](api/_forge-live.js) remain temporarily here so live app generation continues using the existing `GROQ_API_KEY` on `portfolio`. Once `GROQ_API_KEY` is added to the `yashos` Vercel project, rewrite `/api/forge` to `https://yashos-eosin.vercel.app/api/forge` and delete both files here.
 
 Photo attribution lives in [credits.html](credits.html). Olympic has no active route.
 

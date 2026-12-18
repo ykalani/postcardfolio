@@ -71,6 +71,7 @@ for (const page of [...Object.keys(pageScenes),'credits.html']) {
   for (const [,reference] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (/^(?:https?:|mailto:|#)/.test(reference)) continue;
     let target = reference.split(/[?#]/)[0];
+    if (target==='yashOS/' || target==='/yashOS/') continue;
     if (target==='./') target='index.html';
     if (/^(projects|experiences|writing|tech-blog|bookshelf)$/.test(target)) target+='.html';
     await access(new URL(target.replace(/^\//,''),root));
