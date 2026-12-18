@@ -6,20 +6,29 @@
   food:'🍳', sound:'🎧', tools:'🛠️', search:'🔎', messages:'💬', design:'✏️'
 };
 
-function instruction(previous) {
+function instruction(query, previous, viewport) {
+  const space = viewport
+    ? `The embedded viewport starts at ${viewport.width} × ${viewport.height} CSS pixels. Fit this space without browser chrome or a second app frame. Recompute layout when it resizes.`
+    : 'Fit the embedded viewport and adapt to resizing.';
+  const slicing = /fruit[\s-]*(?:ninja|slash|slice|slicing)|(?:slice|slash|cut|swipe|slicing).*fruit/i.test(query);
+  const canvas = slicing || /\b(?:canvas|arcade|game|snake|pong|drawing|paint|sketch)\b/i.test(query);
+  const patterns = [space];
+  if (canvas) patterns.push(`For canvas: fill the available area, zero body margins, no scrolling. Size the buffer from the canvas rect on resize. Use CSS pixel coordinates throughout, scale the context once per resize for devicePixelRatio. Use pointer events, touch-action:none, pointer capture and client coordinates minus the canvas rect. One requestAnimationFrame loop, capped delta time, bounded particles. Draw a useful first frame immediately.`);
+  if (slicing) patterns.push(`Build an original fruit-slicing game with its own name and art. Use a contrasting painted backdrop, recognizable colorful fruit with leaves and highlights, a bright short swipe trail and juice flecks on hit. Show score and Restart as compact HTML overlays. Start on first press. Launch fruit immediately from below in gravity arcs reaching the upper third. Test the whole segment between consecutive drag points against each fruit radius. Award one point per cut and remove that target. Clear the trail on release. No extra modes or menus.`);
   const goal = previous
     ? 'Revise the supplied app according to the last message. Preserve its working features, identity and layout unless the user requests changes.'
     : 'Turn a Finder search into an immediately useful interactive app. Infer a concrete activity even from one word. For example, "moon" could be a phase explorer with a date scrubber. Honor explicit details first.';
   return `${goal}
+${patterns.join('\n')}
 Choose one core activity and make it work end to end. Open directly into a usable state with relevant sample data or a playable scene. Make the primary action obvious and give immediate visible feedback. Implement every visible control. Handle empty input and allow reset where appropriate.
-For games, use original art and names. Start play on user input, support touch and keyboard where applicable, and include restart. Convert pointer positions using the canvas bounding rectangle and drawing buffer size. Use one animation loop, pause when out of view and cap elapsed time per frame.
+For games, use original art and names. Start play on user input, support touch and keyboard where applicable, and include restart. Pause when out of view.
 Tailor the layout, typography, color and illustration to the subject. Give the actual workspace most of the screen. Avoid landing pages, generic dashboard cards, fake navigation and placeholder text. Use fluid sizing from 300px wide, readable contrast, labeled controls and touch and keyboard input.
 Use plain inline CSS and JS, canvas or inline SVG. Put scripts at the end of body. Initialize state before calling any functions, use explicit DOM selectors and avoid global variable names. Guard canvas dimensions against zero and handle resizing. No network, external assets, imports, storage, navigation, eval, dialogs or privileged APIs. Keep state in memory. Label simulated data. For services or named products create an original working local prototype.
 Return only one complete HTML document, without markdown. Start with <!doctype html><html data-icon="KEY"><head><title>Short name</title>. Choose KEY from ${Object.keys(symbols).join(', ')} or use initials if none fit. Aim for 1200–1800 tokens. Simplify secondary features to finish the script and close </html>.`;
 }
 
-export function requestGroq(key, query, previous, signal) {
-  const messages = [{role:'system', content:instruction(previous)}];
+export function requestGroq(key, query, previous, signal, viewport) {
+  const messages = [{role:'system', content:instruction(query, previous, viewport)}];
   if (previous) messages.push(
     {role:'user', content:'Here is the previous app.'},
     {role:'assistant', content:previous}

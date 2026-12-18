@@ -36,7 +36,10 @@ module.exports = async function forge(req, res) {
     }
     if (typeof body === 'string') body = JSON.parse(body);
   } catch { return fail(400); }
-  const {query, previous = ''} = body || {};
+  const {query, previous = '', viewport} = body || {};
+  if (viewport !== undefined && ![viewport?.width, viewport?.height].every(
+    n => Number.isInteger(n) && n > 0 && n <= 16384
+  )) return fail(400);
   if (typeof query !== 'string' || !query.trim() || query.length > 4000 ||
       typeof previous !== 'string' || previous.length > 160000) return fail(400);
   if (!reserve(req.headers['x-vercel-forwarded-for'] || req.socket.remoteAddress)) return fail(429);
@@ -46,7 +49,7 @@ module.exports = async function forge(req, res) {
   try {
     const {requestGroq} = await import('../yashOS/live.js');
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(9500)]);
-    const response = await requestGroq(groq, query, previous, signal);
+    const response = await requestGroq(groq, query, previous, signal, viewport);
     if (!response.ok) {
       await response.body?.cancel();
       console.error('Forge upstream', response.status);

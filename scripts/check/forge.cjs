@@ -13,7 +13,8 @@ async function check(browser, width) {
   page.on('pageerror', error => errors.push(error.name));
   page.setDefaultTimeout(8000);
   if (!live) await page.route('**/api/forge', async route => {
-    const {query,previous} = route.request().postDataJSON();
+    const {query,previous,viewport} = route.request().postDataJSON();
+    assert.deepEqual(viewport,width === 1280 ? {width:876,height:595} : {width:372,height:557});
     if (query === 'Timeout') return;
     if (!previous) await new Promise(resolve => setTimeout(resolve, 850));
     const title = previous ? 'Updated' : query;

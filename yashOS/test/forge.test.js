@@ -31,13 +31,14 @@ test('hosted API protects credentials and passes previous app to Groq', async t 
     else delete process.env.GROQ_API_KEY;
   });
   const local = fetch, url = 'http://127.0.0.1:' + server.address().port;
-  const post = (query,origin=url) => local(url,{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({query,previous:html})});
+  const post = (query,origin=url,viewport={width:876,height:625}) => local(url,{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({query,previous:html,viewport})});
   assert.deepEqual(await (await local(url)).json(),{configured:false,provider:null});
   assert.equal((await post('test')).status,503);
   process.env.GROQ_API_KEY = 'fixture\\n';
   assert.deepEqual(await (await local(url)).json(),{configured:true,provider:'GPT-OSS 120B'});
   assert.equal((await post('test','https://example.org')).status,403);
   assert.equal((await post('')).status,400);
+  assert.equal((await post('test',url,{width:'invalid',height:625})).status,400);
   t.mock.method(globalThis,'fetch',(path,init)=>{
     assert.equal(path,'https://api.groq.com/openai/v1/chat/completions');
     assert.equal(init.headers.Authorization,'Bearer fixture');
@@ -45,6 +46,7 @@ test('hosted API protects credentials and passes previous app to Groq', async t 
     assert.equal(body.model,'openai/gpt-oss-120b');
     assert.equal(body.messages[2].content,html);
     assert.match(body.messages[0].content,/Revise/);
+    assert.match(body.messages[0].content,/876 × 625/);
     return new Response(event(html)+'data: [DONE]\n\n');
   });
   for(let i=0;i<6;i++) assert.equal(await readApp(await post('edit'),()=>{}),html);
@@ -58,11 +60,24 @@ test('short searches use one Groq call with the Finder icon set', async t => {
     assert.equal(include_reasoning,false);
     assert.equal(messages.length,2);
     assert.match(messages[0].content,/Finder search/);
+    assert.doesNotMatch(messages[0].content,/swipe trail/);
     assert.ok(messages[0].content.includes(Object.keys(symbols).join(', ')));
     assert.deepEqual(messages[1],{role:'user',content:'moon'});
     return new Response(null,{status:429});
   });
   const result = await requestGroq('fixture','moon','');
   assert.equal(result.status,429);
+  assert.equal(upstream.mock.callCount(),1);
+});
+
+test('fruit swipe searches get viewport and collision guidance in one request', async t => {
+  const upstream = t.mock.method(globalThis,'fetch',(_,init)=>{
+    const {messages} = JSON.parse(init.body);
+    assert.match(messages[0].content,/372 × 557/);
+    assert.match(messages[0].content,/whole segment/);
+    assert.match(messages[0].content,/pointer capture/);
+    return new Response();
+  });
+  await requestGroq('fixture','Fruit Ninja style swipe game','',undefined,{width:372,height:557});
   assert.equal(upstream.mock.callCount(),1);
 });

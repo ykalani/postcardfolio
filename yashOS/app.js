@@ -226,9 +226,11 @@ $('#build').onsubmit = async e => {
   run.setAttribute('aria-label',run.title);
   status.textContent = revision ? 'Updating app…' : 'Searching this Mac…';
   async function generate(prompt, previous) {
+    const area = $('#windows');
+    const viewport = {width:area.clientWidth, height:area.clientHeight};
     const response = await fetch('/api/forge', {
       method:'POST',signal,headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({query:prompt, previous})
+      body:JSON.stringify({query:prompt, previous, viewport})
     });
     let named = false;
     return readApp(response, (_, head) => {
