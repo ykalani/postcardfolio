@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import forge from '../../api/forge.js';
-import {readApp,preview,symbols,requestGroq} from '../live.js';
+import {readApp,preview,symbols,requestGroq,fitPlayfield} from '../live.js';
 
 const html = '<html><body>✓</body></html>';
 const event = text => 'data: ' + JSON.stringify({choices:[{delta:{content:text,reasoning:'ignored'}}]}) + '\r\n\r\n';
@@ -81,4 +81,12 @@ test('fruit swipe searches get viewport and collision guidance in one request', 
   });
   await requestGroq('fixture','Fruit Ninja style swipe game','',undefined,{width:372,height:557});
   assert.equal(upstream.mock.callCount(),1);
+});
+
+test('size fruit canvases before startup without changing other apps or duplicating styles', () => {
+  const page = '<html><head></head><body><canvas></canvas><script></script></body></html>';
+  const fitted = fitPlayfield(page,'fruit slicing');
+  assert.match(fitted, /<head><style data-playfield>.*100vw.*100vh/);
+  assert.equal(fitPlayfield(fitted,'fruit slicing'),fitted);
+  assert.equal(fitPlayfield(page,'chart'),page);
 });

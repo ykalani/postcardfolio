@@ -1,4 +1,4 @@
-﻿import {readApp, preview, symbols} from './live.js';
+﻿import {readApp, preview, symbols, fitPlayfield} from './live.js';
 import './motion.js';
 
 const $ = selector => document.querySelector(selector);
@@ -243,14 +243,15 @@ $('#build').onsubmit = async e => {
     });
   }
   try {
-    let result = await generate(query,html);
+    const subject = revision ? revision.query : query;
+    let result = fitPlayfield(await generate(query,html),subject);
     signal.throwIfAborted();
     let candidate = await checkStartup(result,signal);
     const issue = faults.get(candidate);
     if (issue) {
       candidate.remove();
       status.textContent = 'Repairing a startup error…';
-      result = await generate('Fix the ' + issue + ' at startup. Preserve the requested app and its features. Check script syntax, initialization order, element selectors and dimensions.',result);
+      result = fitPlayfield(await generate('Fix the ' + issue + ' at startup. Preserve the requested app and its features. Check script syntax, initialization order, element selectors and dimensions.',result),subject);
       signal.throwIfAborted();
       candidate = await checkStartup(result,signal);
       if (faults.has(candidate)) {

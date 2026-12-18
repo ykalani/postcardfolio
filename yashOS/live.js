@@ -6,15 +6,25 @@
   food:'🍳', sound:'🎧', tools:'🛠️', search:'🔎', messages:'💬', design:'✏️'
 };
 
+const fruitSwipe = /fruit[\s-]*(?:ninja|slash|slice|slicing)|(?:slice|slash|cut|swipe|slicing).*fruit/i;
+
+// Size the playfield before inline scripts measure a default 300 x 150 canvas.
+export function fitPlayfield(html, query) {
+  if (!fruitSwipe.test(query) || !/<canvas\b/i.test(html) || /<style data-playfield>/i.test(html)) return html;
+  const css = '<style data-playfield>html,body{margin:0;height:100%;overflow:hidden}canvas:first-of-type{display:block;width:100vw;height:100vh;touch-action:none}</style>';
+  const start = /<head\b[^>]*>/i.test(html) ? /<head\b[^>]*>/i : /<html\b[^>]*>/i;
+  return html.replace(start, tag => tag + css);
+}
+
 function instruction(query, previous, viewport) {
   const space = viewport
     ? `The embedded viewport starts at ${viewport.width} × ${viewport.height} CSS pixels. Fit this space without browser chrome or a second app frame. Recompute layout when it resizes.`
     : 'Fit the embedded viewport and adapt to resizing.';
-  const slicing = /fruit[\s-]*(?:ninja|slash|slice|slicing)|(?:slice|slash|cut|swipe|slicing).*fruit/i.test(query);
+  const slicing = fruitSwipe.test(query);
   const canvas = slicing || /\b(?:canvas|arcade|game|snake|pong|drawing|paint|sketch)\b/i.test(query);
   const patterns = [space];
   if (canvas) patterns.push(`For canvas: fill the available area, zero body margins, no scrolling. Size the buffer from the canvas rect on resize. Use CSS pixel coordinates throughout, scale the context once per resize for devicePixelRatio. Use pointer events, touch-action:none, pointer capture and client coordinates minus the canvas rect. One requestAnimationFrame loop, capped delta time, bounded particles. Draw a useful first frame immediately.`);
-  if (slicing) patterns.push(`Build an original fruit-slicing game with its own name and art. Use a contrasting painted backdrop, colorful fruit with leaves and highlights, a short fading swipe trail and juice flecks on hit. Show score and Restart as compact HTML overlays.
+  if (slicing) patterns.push(`Build an original fruit-slicing game with its own name and art. Use one canvas with CSS width:100vw;height:100vh. Read W=innerWidth,H=innerHeight on startup and resize. Use a contrasting painted backdrop, colorful fruit with attached leaves and highlights, a short fading swipe trail and juice flecks on hit. Show score and Restart as compact HTML overlays.
 Use this exact motion pattern to fit any canvas W by H: spawn a fruit on first press then every 500 ms. Position from age t=(performance.now()-birth)/2000, in [0,1]. Set y=H*(1.07-3.45*t*(1-t)), x=W*(start+drift*t), start random in [.2,.8], drift in [-.12,.12]. Radius clamp 24–46 CSS px. Cull ONLY when t>1 or sliced. No separate gravity or velocity. Draw a visible swipe hint before play.
 For each pointermove while pressed, test the segment from the previous point A to current B against every fruit center C: D=B-A, u=clamp(dot(C-A,D)/(dot(D,D)||1),0,1), hit if distance(C,A+u*D)<=radius. Score once and remove the fruit. Then update A. Use touch-action:none and clear on release/cancel. No other modes.`);
   const goal = previous
