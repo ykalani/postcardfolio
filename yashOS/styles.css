@@ -139,6 +139,11 @@ footer .app-icon{--tile:50px;margin:4px}
 #finding{display:none}
 .searching #empty,.searching #library{display:none}
 .searching #finding{display:grid;place-items:center;margin:auto auto 0;height:150px}
+#searchProgress{display:none}
+.searching #searchProgress{display:block;flex:none;width:min(190px,65%);height:5px;margin:6px auto 5px;border-radius:5px;overflow:hidden;background:#182c4b20}
+#searchProgress::before{content:"";display:block;width:40%;height:100%;border-radius:inherit;background:#087aff;animation:searchSweep 1.2s ease-in-out infinite alternate}
+@keyframes searchSweep{to{transform:translateX(150%)}}
+@media(prefers-reduced-motion:reduce){#searchProgress::before{animation:none;margin:auto}}
 .searching output{margin:6px auto auto;font-size:15px;font-weight:500;overflow-wrap:anywhere}
 .searching #info{margin-top:0}
 .files{position:relative;width:128px;height:86px;background:#429de4;border-radius:8px;transform:translateY(12px)}

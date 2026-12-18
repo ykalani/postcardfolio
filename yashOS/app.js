@@ -1,4 +1,4 @@
-﻿import {readApp, preview, symbols, fitPlayfield} from './live.js';
+﻿import {readApp, preview, symbols, fitPlayfield, controlHint} from './live.js';
 import './motion.js';
 import {autocomplete} from './autocomplete.js';
 
@@ -140,7 +140,7 @@ function selectApp(app, folder = 'Applications', result = null) {
   $('#empty').hidden = Boolean(apps.length || active);
   $('#library').hidden = !apps.length || Boolean(active);
   const count = result ? 1 : apps.length;
-  $('#info span').textContent = active ? 'Application' : count + (count === 1 ? ' item' : ' items');
+  $('#info span').textContent = active ? controlHint(active.query) : count + (count === 1 ? ' item' : ' items');
   input.value = result?.query || '';
   status.textContent = '';
   if (active) showFault(active);
@@ -227,14 +227,15 @@ $('#build').onsubmit = async e => {
   const revision = editing && active;
   const html = revision ? active.html : '';
   const controller = job = new AbortController();
-  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(9500)]);
+  // Leave time for a second server request if startup repair is needed.
+  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(22000)]);
   const badge = $('#finding b');
   badge.textContent = '🔍';
   main.classList.add('searching');
   input.readOnly = true;
   run.title = 'Cancel search';
   run.setAttribute('aria-label',run.title);
-  status.textContent = revision ? 'Updating app…' : 'Searching this Mac…';
+  status.textContent = 'Searching…';
   async function generate(prompt, previous) {
     const area = $('#windows');
     const viewport = {width:area.clientWidth, height:area.clientHeight};
@@ -249,7 +250,6 @@ $('#build').onsubmit = async e => {
       if (!name) return;
       named = true;
       badge.textContent = symbolFor(head, name);
-      status.textContent = (revision ? 'Updating ' : 'Building ') + name + '…';
     });
   }
   try {
@@ -260,7 +260,6 @@ $('#build').onsubmit = async e => {
     const issue = faults.get(candidate);
     if (issue) {
       candidate.remove();
-      status.textContent = 'Repairing a startup error…';
       result = fitPlayfield(await generate('Fix the ' + issue + ' at startup. Preserve the requested app and its features. Check script syntax, initialization order, element selectors and dimensions.',result),subject);
       signal.throwIfAborted();
       candidate = await checkStartup(result,signal);

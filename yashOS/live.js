@@ -8,9 +8,18 @@
 
 const fruitSwipe = /fruit[\s-]*(?:ninja|slash|slice|slicing)|(?:slice|slash|cut|swipe|slicing).*fruit/i;
 
+const flight = /\b(?:flappy(?:[ -]?bird)?|(?:tap|flap)[ -]to[ -]fly)\b/i;
+const timer = /\b(?:pomodoro|focus[ -]timer|countdown[ -]timer)\b/i;
+
+export function controlHint(query) {
+  if (fruitSwipe.test(query)) return 'Drag across fruit to slice';
+  if (flight.test(query)) return 'Tap or press Space to fly';
+  return 'Application';
+}
+
 // Size the playfield before inline scripts measure a default 300 x 150 canvas.
 export function fitPlayfield(html, query) {
-  if (!fruitSwipe.test(query) || !/<canvas\b/i.test(html) || /<style data-playfield>/i.test(html)) return html;
+  if (!(fruitSwipe.test(query) || flight.test(query)) || !/<canvas\b/i.test(html) || /<style data-playfield>/i.test(html)) return html;
   const css = '<style data-playfield>html,body{margin:0;height:100%;overflow:hidden}canvas:first-of-type{display:block;width:100vw;height:100vh;touch-action:none}</style>';
   const start = /<head\b[^>]*>/i.test(html) ? /<head\b[^>]*>/i : /<html\b[^>]*>/i;
   return html.replace(start, tag => tag + css);
@@ -21,10 +30,12 @@ function instruction(query, previous, viewport) {
     ? `The embedded viewport starts at ${viewport.width} × ${viewport.height} CSS pixels. Fit this space without browser chrome or a second app frame. Recompute layout when it resizes.`
     : 'Fit the embedded viewport and adapt to resizing.';
   const slicing = fruitSwipe.test(query);
-  const canvas = slicing || /\b(?:canvas|arcade|game|snake|pong|drawing|paint|sketch)\b/i.test(query);
+  const canvas = flight.test(query) || slicing || /\b(?:canvas|arcade|game|snake|pong|drawing|paint|sketch)\b/i.test(query);
   const patterns = [space];
+  if (timer.test(query)) patterns.push('Use an absolute deadline based on Date.now(). Every tick recompute remainingMs=max(0,deadline-Date.now()), show ceil(remainingMs/1000) as MM:SS. Never decrement once per callback. Use one scheduler, pause saves remaining time, resume rebuilds the deadline, reset stops and restores configured duration. Refresh on visibilitychange. For Pomodoro label Focus (25 min) or Break (5 min), show an accurate progress ring and session count, switch phases once at zero and allow editing both durations while stopped.');
+  if (flight.test(query)) patterns.push('Original tap-to-fly canvas game. Paint a layered sky, distant ridges and a right-facing glider. Show the first obstacle and Tap or Space hint before play. Start on pointerdown or Space (preventDefault, ignore repeats); each input sets vy=-0.68*H. Use seconds dt=min(0.033,elapsedMs/1000), vy+=2.15*H*dt, y+=vy*dt. Player x=.22*W, first gate at .76*W; move gates left at .32*W per second, spacing .5*W, gap .36*H with center between .34*H and .66*H. Score once per gate. On collision freeze with score and restart hint. Next input resets and lifts. One loop across restarts.');
   if (canvas) patterns.push(`For canvas: fill the available area, zero body margins, no scrolling. Size the buffer from the canvas rect on resize. Use CSS pixel coordinates throughout, scale the context once per resize for devicePixelRatio. Use pointer events, touch-action:none, pointer capture and client coordinates minus the canvas rect. One requestAnimationFrame loop, capped delta time, bounded particles. Draw a useful first frame immediately.`);
-  if (slicing) patterns.push(`Build an original fruit-slicing game with its own name and art. Use one canvas with CSS width:100vw;height:100vh. Read W=innerWidth,H=innerHeight on startup and resize. Use a contrasting painted backdrop, colorful fruit with attached leaves and highlights, a short fading swipe trail and juice flecks on hit. Show score and Restart as compact HTML overlays.
+  if (slicing) patterns.push(`Build an original fruit-slicing game with its own name and art. Use one canvas with CSS width:100vw;height:100vh. Read W=innerWidth,H=innerHeight on startup and resize. Each frame first fill the canvas with a teal-to-indigo sky gradient and curved hills. Until first input draw three sliceable fruit at mid-height with a Swipe to slice hint. Never show an empty opening screen. Draw colorful fruit with attached leaves and highlights, a short fading swipe trail and juice flecks on hit. Show score and Restart as compact HTML overlays.
 Use this exact motion pattern to fit any canvas W by H: spawn a fruit on first press then every 500 ms. Position from age t=(performance.now()-birth)/2000, in [0,1]. Set y=H*(1.07-3.45*t*(1-t)), x=W*(start+drift*t), start random in [.2,.8], drift in [-.12,.12]. Radius clamp 24–46 CSS px. Cull ONLY when t>1 or sliced. No separate gravity or velocity. Draw a visible swipe hint before play.
 For each pointermove while pressed, test the segment from the previous point A to current B against every fruit center C: D=B-A, u=clamp(dot(C-A,D)/(dot(D,D)||1),0,1), hit if distance(C,A+u*D)<=radius. Score once and remove the fruit. Then update A. Use touch-action:none and clear on release/cancel. No other modes.`);
   const goal = previous

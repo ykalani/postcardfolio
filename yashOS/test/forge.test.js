@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import forge from '../../api/forge.js';
-import {readApp,preview,symbols,requestGroq,fitPlayfield} from '../live.js';
+import {readApp,preview,symbols,requestGroq,fitPlayfield,controlHint} from '../live.js';
 
 const html = '<html><body>✓</body></html>';
 const event = text => 'data: ' + JSON.stringify({choices:[{delta:{content:text,reasoning:'ignored'}}]}) + '\r\n\r\n';
@@ -77,10 +77,28 @@ test('fruit swipe searches get viewport and collision guidance in one request', 
     assert.match(messages[0].content,/segment from the previous point/);
     assert.match(messages[0].content,/1\.07-3\.45\*t\*\(1-t\)/);
     assert.match(messages[0].content,/pointer capture/);
+    assert.match(messages[0].content,/three sliceable fruit/);
     return new Response();
   });
   await requestGroq('fixture','Fruit Ninja style swipe game','',undefined,{width:372,height:557});
   assert.equal(upstream.mock.callCount(),1);
+});
+
+test('flight and Pomodoro guidance stays scoped to the matching search', async t => {
+  const prompts = [];
+  t.mock.method(globalThis,'fetch',(_,init)=>{
+    prompts.push(JSON.parse(init.body).messages[0].content);
+    return new Response();
+  });
+  for (const query of ['Pomodoro timer','flappy bird','calendar']) await requestGroq('fixture',query,'');
+  assert.match(prompts[0],/deadline-Date.now/);
+  assert.doesNotMatch(prompts[0],/gate/);
+  assert.match(prompts[1],/elapsedMs\/1000/);
+  assert.match(prompts[1],/devicePixelRatio/);
+  assert.doesNotMatch(prompts[2],/deadline-Date.now|elapsedMs/);
+  assert.match(controlHint('tap-to-fly'),/Space/);
+  assert.match(controlHint('fruit slicing'),/Drag/);
+  assert.equal(controlHint('calendar'),'Application');
 });
 
 test('size fruit canvases before startup without changing other apps or duplicating styles', () => {
