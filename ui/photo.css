@@ -1,13 +1,13 @@
 /* A location postcard with an optional tap-to-enlarge scene photo. */
 .scene-photo-stamp,.scene-location-card{position:absolute;z-index:2;right:max(26px,env(safe-area-inset-right));top:max(26px,env(safe-area-inset-top));display:flex;align-items:center;gap:13px;max-width:calc(100% - 52px);min-height:66px;margin:0;padding:9px 14px;background:#faf5e8 var(--paper-texture);color:#304c44;border:1px solid #eee4ce;border-radius:3px;box-shadow:3px 7px 15px #18362a45;transform:rotate(-3deg);text-align:left;font:inherit}
 .scene-photo-stamp{cursor:zoom-in}
-.scene-photo-stamp img,.scene-location-card img{display:block;flex:none;width:48px;height:54px;object-fit:cover;border:3px solid #eee7d0;outline:1px solid #9ba38d;box-shadow:1px 2px 0 #18362a26}
+.scene-photo-stamp img,.scene-location-card img{display:block;flex:none;width:auto;height:54px;border:3px solid #eee7d0;outline:1px solid #9ba38d;box-shadow:1px 2px 0 #18362a26}
 .painting-caption{font:normal 17px/1.25 Georgia,serif}
 .painting-caption span{display:block}
 .painting-caption span+span{margin-top:3px;font:italic 13px/1.25 Georgia,serif;color:#53645a}
 @media(max-width:650px){
   .scene-photo-stamp,.scene-location-card{top:auto;right:max(14px,env(safe-area-inset-right));bottom:14px;gap:10px;max-width:calc(100% - 28px);padding:6px 10px;min-height:52px;transform:rotate(-2deg)}
-  .scene-photo-stamp img,.scene-location-card img{width:36px;height:42px}
+  .scene-photo-stamp img,.scene-location-card img{height:42px}
   .painting-caption{font-size:15px}
   .painting-caption span+span{font-size:12px}
 }
