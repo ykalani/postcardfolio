@@ -1,6 +1,8 @@
 # Postcardfolio
 
-Static HTML, CSS and JavaScript. Read [AGENTS.md](AGENTS.md) before editing.
+Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and JavaScript, with small server functions for interactive features.
+
+**Start here** for the site map and how the pieces fit together. **[AGENTS.md](AGENTS.md)** owns editing, testing, and release rules. Scripts and configuration are authoritative for executable settings. Artwork notes and attribution are specialist references, not extra project handbooks.
 
 ## Route map
 
@@ -9,11 +11,21 @@ Static HTML, CSS and JavaScript. Read [AGENTS.md](AGENTS.md) before editing.
 | `/` | [index.html](index.html) | Yosemite | [yosemite.js](scenes/yosemite.js) |
 | `/experiences` | [experiences.html](experiences.html) | Hawaiʻi Volcanoes | [hawaii-volcanoes.js](scenes/hawaii-volcanoes.js) |
 | `/projects` | [projects.html](projects.html) | Great Sand Dunes | [great-sand-dunes.js](scenes/great-sand-dunes.js) |
-| `/writing` | [writing.html](writing.html) | Pictured Rocks | [sleeping-bear.js](scenes/sleeping-bear.js) |
-| `/tech-blog` | [tech-blog.html](tech-blog.html) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
+| `/writing` | yashstack ([writing.html](writing.html)) | Pictured Rocks | [sleeping-bear.js](scenes/sleeping-bear.js) |
+| `/tech-blog` | Tech Blog ([tech-blog.html](tech-blog.html)) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
 | `/bookshelf` | [bookshelf.html](bookshelf.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
 
-The [yashOS desktop](yashOS/index.html) opens from Projects at `/yashOS/`. Run `npm --prefix yashOS test` for its unit tests. Each Finder search creates a standalone app for the current tab. Opening a result changes Search to Fix. Revisions run only when submitted; Undo fix restores the previous app. Each revision sends the previous source, without live input values. Set `GROQ_API_KEY` on the server for GPT-OSS 120B. Never put credentials in the static directory. The shared API allows six attempts per IP per minute per warm process. Configure provider quotas before enabling paid use.
+### Routes and publishing
+
+- `/about` and `/links` both open the back of the home postcard at `/?about=1`; they are not separate content pages. Production routing is defined in [vercel.json](vercel.json). The local server is a development approximation.
+- yashstack and Tech Blog share the article list and reading view in [ui/tech-blog.js](ui/tech-blog.js), with styling in [ui/paper.css](ui/paper.css). The page HTML owns the posts. Give each post a stable ID, title, and date. Verify the index, direct links, and return link. Site edits do not publish to Substack or update Notion.
+- The [portfolio repository](https://github.com/ykalani/portfolio) contains separate Vault and legacy routing code. Do not edit those to change public Postcardfolio pages. Vault stays unlinked and server-gated; access values never belong in either repo.
+
+### yashOS
+
+[Finder](yashOS/index.html) lives at `/yashOS/`. Autocomplete offers the typed query first, even without a match. Selecting a suggestion or submitting Search calls [/api/forge](api/forge.js); typing, opening, and using an app do not. The API streams one standalone HTML document and the browser runs it in a sandboxed frame. Manual Fix sends the current source, not live input values. Undo restores the prior frame. A startup error can trigger one repair attempt per submission. There is no idle auto-improve loop. The help link remains visible after results are built.
+
+Set `GROQ_API_KEY` server-side for GPT-OSS 120B; never add it to static files. The [request builder](yashOS/live.js) owns model settings and the completion cap. The [server function](api/forge.js) has a per-IP limit per warm process, not a replacement for [provider quotas](https://console.groq.com/docs/rate-limits). Run `npm --prefix yashOS test` for unit tests.
 
 Photo attribution lives in [credits.html](credits.html). Olympic has no active route.
 
@@ -71,6 +83,3 @@ npm run check:browser
 ```
 
 For an external installation, set `PLAYWRIGHT_MODULE` to the Playwright package directory and `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to the browser executable. Screenshots and the report go to `QA_OUTPUT` or the system temporary directory under `postcardfolio-scene-qa`.
-
-will eventually be featured in a tech blog! 
-tech blog link: 

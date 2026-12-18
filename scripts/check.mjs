@@ -64,7 +64,7 @@ for (const page of [...Object.keys(pageScenes),'credits.html']) {
   const scene = pageScenes[page];
   if (scene) {
     assert.ok(html.includes(`src="scenes/${scene}.js"`),`${page}: correct scene`);
-    assert.deepEqual([...html.matchAll(/data-cloud-link[^>]*>([^<]+)</g)].map(match=>match[1]),['home','experience','projects','writing','tech blog','bookshelf'],`${page}: destination order`);
+    assert.deepEqual([...html.matchAll(/data-cloud-link[^>]*>([^<]+)</g)].map(match=>match[1]),['home','experience','projects','yashstack','Tech Blog','bookshelf'],`${page}: destination order`);
     assert.equal([...html.matchAll(/data-cloud-link/g)].length,6,`${page}: six destinations`);
     assert.equal([...html.matchAll(/aria-current="page"/g)].length,1,`${page}: one current destination`);
   }

@@ -120,7 +120,7 @@ async function pixels(page) {
           sessionStorage.setItem('qa-covered',JSON.stringify(window.coverage));
         }).observe(document.documentElement,{attributes:true,attributeFilter:['data-cloud-phase']});
       });
-      await page.getByRole('link',{name:route==='tech-blog'?'tech blog':route==='experiences'?'experience':route,exact:true}).click();
+      await page.locator('.scene-nav a[href="' + route + '"]').click();
       await page.waitForURL(new RegExp('/'+route+'$'));await ready(page,route);
       await page.waitForFunction(()=>document.documentElement.dataset.cloudPhase==='idle');
       assert.ok(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('qa-covered')).every(Boolean)),`${route}: opaque corners`);
