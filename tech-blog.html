@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#8c9d85">
-  <meta name="description" content="Technical articles by Yash Kalani on building Shulker and Postcardfolio.">
+  <meta name="description" content="Technical articles by Yash Kalani on building yashOS, Shulker and Postcardfolio.">
   <title>Tech blog · Yash Kalani</title>
   <script>try{if(sessionStorage.getItem('postcard-cloud-arrival')===location.pathname){document.documentElement.classList.add('cloud-arrival');window.cloudFallback=setTimeout(()=>document.documentElement.classList.remove('cloud-arrival'),3000)}}catch{}</script>
   <link rel="preload" as="image" href="assets/beaumont/painting-v9.webp" fetchpriority="high">
@@ -29,6 +29,7 @@
     #articles a:is(:hover,:focus-visible) strong {text-decoration:underline;text-underline-offset:5px}
     .article-return {display:inline-block;margin-bottom:22px;font:italic 16px Georgia,serif}
     #paper-title {scroll-margin-top:72px}
+    #yashos:focus {outline-offset:8px;outline-color:#86745466}
     #branch figure{margin:24px auto;max-width:420px}
     #branch canvas{display:block;position:static;width:100%;height:auto;background:#172e33}
     #branch label{display:flex;align-items:center;gap:10px;padding:12px 0;font:13px monospace}
@@ -90,6 +91,36 @@
     <div class="paper-content" tabindex="0">
       <h2 id="paper-title">Tech blog</h2>
       <ul id="articles"></ul>
+      <article class="paper-entry" id="yashos">
+        <p class="entry-meta">December 18, 2026 &middot; Building yashOS</p>
+        <h3>How Finder builds an app when you search for it</h3>
+        <p>Open <a href="yashOS/">yashOS</a>, type “Pomodoro timer” into Finder and press Return. A few seconds later, there’s a timer in your search results. When you started typing, I didn’t have a timer to give you.</p>
+        <p>I got the idea watching GitHub’s Steve Sanderson <a href="https://www.youtube.com/watch?v=zh6fMtL_cSM">demo VibeOS at Microsoft Build 2026</a>. What stuck with me was how ordinary it looked to open an app that had just been invented. I wanted to see how far I could take that idea with one familiar interaction on a Mac. What if Finder could always find what you were looking for?</p>
+        <p>My first pass at yashOS came with a calculator, a notepad and a handful of other apps. I ended up deleting them. As long as I shipped a calculator, typing “calculator” told me very little about how well my system worked.</p>
+
+        <h4>What I ask the model to do</h4>
+        <p>I chose OpenAI’s GPT-OSS 120B running on Groq. I wanted the wait to feel short enough that you’d stay in Finder, and I wanted the app to respond instantly once you opened it. That second part shaped the whole design. I ask the model to write one complete HTML document with the styles and JavaScript inside it. After that, your browser can run every tick of the timer without calling Groq again.</p>
+        <p>The code around that model call is what I mean by the <em>harness</em>. It decides what context goes in, where the code can run and what happens if it breaks. Here’s the trip those two words take through it.</p>
+
+        <h4>From two words to a search result</h4>
+        <p>Finder measures the space available inside the window and sends its width, height and your query to <a href="https://github.com/ykalani/postcardfolio/blob/aee6d5c/api/forge.js">a server function</a>. That’s where I keep the Groq key. The model gets the dimensions of the space it actually has to work with, which can be quite different from the size of your screen.</p>
+        <p>Then I <a href="https://github.com/ykalani/postcardfolio/blob/aee6d5c/yashOS/live.js">assemble the instructions</a>. Every app gets a few rules. Use inline code, make every visible control work and put a short title and an icon choice near the top of the document. A few search terms add more specific advice. A timer gets a lesson in keeping time. A flying game gets one in gravity.</p>
+        <p>I set reasoning effort to low and cap the completion at 3,072 tokens. I ask for roughly 1,200 to 1,800 so there’s room to finish the script. Groq streams the response, which is why the folder can show a clock while the timer is still being written. The blue bar moves while Finder waits. There’s no way to know yet how many lines are left.</p>
+
+        <p>In one round of tests, the timer took 4.3 seconds to appear in Finder, a paper plane game took 4.4 and a fruit-slicing game took 5.3. Those are three individual searches, measured from pressing Return to getting a result. The harder question was what happened when I opened one.</p>
+
+        <h4>The bug you can’t see in a screenshot</h4>
+        <p>The first timer looked fine. I pressed Start and watched 25:00 turn into 24:59. Then I read the code. Every time the browser called a function, the timer subtracted one second. What happens if the browser gets busy and calls it late?</p>
+        <p>Now the timer instructions ask for a deadline. If I start a session at noon, it ends at 12:25. Each time the screen updates, the app subtracts the current time from that deadline. It can miss a whole minute of updates and still give me the right answer on the next one.</p>
+        <p>I tested that in Playwright by advancing the clock 61 seconds in one jump. The generated timer showed <strong>23:59</strong>. I paused it, advanced another five seconds and it stayed at 23:59. Reset took it back to 25:00.</p>
+        <p>The same mistake showed up in a paper plane game. Applying gravity once per frame makes the plane fall differently on a 120 Hz display than on a 60 Hz one. Now I ask for motion in seconds. For a fruit-slicing game, the important bit was the space between two pointer events. A fast swipe can cross an entire orange without landing on it, so I ask the model to check the line between the two points.</p>
+
+        <h4>What earns a spot in Finder</h4>
+        <p>Once the closing HTML tag arrives, <a href="https://github.com/ykalani/postcardfolio/blob/aee6d5c/yashOS/app.js">Finder opens the document</a> in a hidden, sandboxed iframe. Scripts can run there, but the frame doesn’t share the portfolio’s origin. A content security policy blocks network requests. That makes a timer a good fit. A weather app has to use sample data.</p>
+        <p>I give the app 180 milliseconds after it loads to catch immediate script errors. If one turns up, Finder sends the generated source, the type of error and the line number back for one repair attempt. If you’re editing an app, the old version stays in place until the replacement passes that check.</p>
+        <p>That check would have let my first timer through. It started perfectly. The only way I found the problem was to ask what the display should say a minute later. That’s the part of building the harness I keep coming back to. Every time I try a new app, I learn something I should have told the model in the first place.</p>
+        <footer>Try it in <a href="yashOS/">yashOS</a>. Search for “Pomodoro timer,” open the result, then choose <strong>File → Edit App</strong> and ask for a longer break after every fourth session.</footer>
+      </article>
       <article class="paper-entry" id="shulker">
         <p class="entry-meta">December 17, 2026 &middot; Building Shulker</p>
         <h3>How Shulker decides what to clean</h3>
