@@ -33,10 +33,6 @@
     <button id="back" aria-label="Back to Applications" title="Back to Applications" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <strong>Applications</strong>
     <button id="view" title="List view" aria-label="List view"><svg viewBox="0 0 24 24"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13"/></svg></button>
-    <form id="build" role="search">
-      <button id="run" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
-      <input type="search" aria-label="Search Finder" placeholder="Search" maxlength="4000" autocomplete="off" required autofocus>
-    </form>
   </div>
   <aside aria-label="Finder sidebar">
     <b>Favorites</b>
@@ -46,9 +42,13 @@
     <a href="/projects"><svg viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11z"/></svg>Projects</a>
   </aside>
   <div class="workspace">
-    <section id="empty">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="19"/><path d="M40 40l16 16"/></svg>
-      <h1>Search for anything</h1>
+    <section id="searchHome">
+      <h1 id="empty">Search for anything</h1>
+      <form id="build" role="search">
+        <button id="run" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+        <input type="search" role="combobox" aria-label="Search Finder" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" placeholder="Search" maxlength="4000" autocomplete="off" required autofocus>
+        <ul id="suggestions" role="listbox" aria-label="Search suggestions" hidden></ul>
+      </form>
       <p>Type a name or idea and press Return.</p>
     </section>
     <div id="library" hidden></div>

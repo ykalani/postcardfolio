@@ -34,6 +34,23 @@ async function check(browser, width) {
   await page.waitForTimeout(320);
   await shot('start');
   assert.equal(await dock.count(),1);
+  if (!live) {
+    const field = page.getByRole('combobox');
+    const options = page.getByRole('option');
+    await field.fill('ca');
+    assert.equal(await options.count(),4);
+    await field.press('ArrowDown');
+    await shot('autocomplete');
+    await field.press('Tab');
+    assert.equal(await field.inputValue(),'Calculator');
+    await field.fill('fru');
+    assert.equal(await options.first().innerText(),'Fruit slicing game');
+    await field.press('Escape');
+    assert.equal(await field.inputValue(),'fru');
+    assert.equal(await field.getAttribute('aria-expanded'),'false');
+    await field.fill('an unmatched custom idea');
+    assert.equal(await options.count(),0);
+  }
   async function generate(prompt, edit = false) {
     await page.locator('#build input').fill(prompt);
     const response = page.waitForResponse(r => r.url().endsWith('/api/forge') && r.request().method()==='POST',{timeout:60000});

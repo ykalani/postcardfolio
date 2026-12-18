@@ -1,5 +1,6 @@
 ﻿import {readApp, preview, symbols, fitPlayfield} from './live.js';
 import './motion.js';
+import {autocomplete} from './autocomplete.js';
 
 const $ = selector => document.querySelector(selector);
 const main = $('main'), input = $('#build input');
@@ -23,6 +24,7 @@ function show() {
   else active.frame.focus();
 }
 const apps = [];
+const dismissSuggestions = autocomplete(input, () => editing || job ? null : apps.map(app => app.query));
 const titleOf = html => html.match(/<title\b[^>]*>([^<]+)<\/title>/i)?.[1].trim().slice(0,60);
 function symbolFor(html, title) {
   const key = html.match(/<html\b[^>]*?\sdata-icon=["']?([a-z]+)/i)?.[1].toLowerCase();
@@ -108,6 +110,12 @@ window.addEventListener('message', event => {
 
 function selectApp(app, folder = 'Applications', result = null) {
   job?.abort();
+  dismissSuggestions();
+  const host = app ? $('#bar') : $('#searchHome');
+  if ($('#build').parentElement !== host) {
+    if (app) host.append($('#build'));
+    else $('#empty').after($('#build'));
+  }
   main.classList.remove('searching');
   active = app;
   main.classList.toggle('preview', Boolean(active));
@@ -150,6 +158,7 @@ $('#pin').onclick = () => {
   if (!active.dock.hidden) active.dock.scrollIntoView({block:'nearest',inline:'nearest'});
 };
 $('#edit').onclick = () => {
+  dismissSuggestions();
   editing = true;
   input.placeholder = 'Describe a change';
   input.value = '';
@@ -211,6 +220,7 @@ $('#bar').onpointerdown = e => {
 
 $('#build').onsubmit = async e => {
   e.preventDefault();
+  dismissSuggestions();
   if (job) { job.abort(); return; }
   const query = input.value.trim();
   if (!query) return;
