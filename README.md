@@ -17,6 +17,7 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 
 ### Routes and publishing
 
+- On Experience, Projects, and yashstack, select the photo stamp to enlarge it while the paper is open. Close the photo or press Escape to return to the same reading position. [Photo controls](ui/photo.js) keep the stamp accessible inside the open paper.
 - The [Broad Datathon entry](projects.html#broad-datathon) links to a public case-study PDF. Original competition files and datasets are not published.
 - `/about` and `/links` both open the back of the home postcard at `/?about=1`; they are not separate content pages. Production routing is defined in [vercel.json](vercel.json). The local server is a development approximation.
 - yashstack and Tech Blog share the article list and reading view in [ui/tech-blog.js](ui/tech-blog.js), with styling in [ui/paper.css](ui/paper.css). The page HTML owns the posts. Give each post a stable ID, title, and date. Verify the index, direct links, and return link. Site edits do not publish to Substack or update Notion.

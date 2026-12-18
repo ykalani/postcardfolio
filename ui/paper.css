@@ -3,6 +3,9 @@
 .paper-arrow{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .paper-sheet{position:fixed;inset:auto auto 0 50%;transform:translateX(-50%);margin:0;padding:0;width:min(860px,calc(100% - 64px));height:88dvh;max-width:none;max-height:none;overflow:hidden;border-radius:2px 2px 0 0}
 .paper-sheet[open]{display:flex;flex-direction:column}
+/* Center without a transform so the photo stays fixed to the viewport. */
+.paper-sheet:has(> .scene-photo-stamp){inset:auto 0 0;transform:none;margin-inline:auto;max-height:calc(100dvh - 116px)}
+.paper-sheet > .scene-photo-stamp{position:fixed}
 .paper-sheet::backdrop{background:transparent}
 .paper-sheet-header{flex:none;display:flex;justify-content:flex-end;padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 12px 20px;border-bottom:1px solid #3c51481a}
 .paper-collapse{display:grid;place-items:center;width:48px;height:48px;border:1px solid #3c514833;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
