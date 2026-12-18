@@ -1,8 +1,8 @@
 {
   "cleanUrls": true,
-  "functions": {"api/forge.js":{"maxDuration":120}},
   "rewrites": [
     {"source":"/ui/now-playing","destination":"/api/now-playing"},
+    {"source":"/api/forge","destination":"https://yashos-eosin.vercel.app/api/forge"},
     {"source":"/yashOS/","destination":"https://yashos-eosin.vercel.app/"},
     {"source":"/yashOS/:path+","destination":"https://yashos-eosin.vercel.app/:path+"}
   ],

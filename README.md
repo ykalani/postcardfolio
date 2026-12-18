@@ -25,9 +25,7 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 
 ### yashOS
 
-yashOS lives in its own repository at [ykalani/yashOS](https://github.com/ykalani/yashOS) and deploys independently to Vercel (`yashos-eosin.vercel.app`). [vercel.json](vercel.json) proxies `/yashOS/` to that project so updates go live at `https://yash.kalani.name/yashOS/` without redeploying Postcardfolio.
-
-During migration, [/api/forge](api/forge.js) and [api/_forge-live.js](api/_forge-live.js) remain temporarily here so live app generation continues using the existing `GROQ_API_KEY` on `portfolio`. Once `GROQ_API_KEY` is added to the `yashos` Vercel project, rewrite `/api/forge` to `https://yashos-eosin.vercel.app/api/forge` and delete both files here.
+yashOS lives in its own repository at [ykalani/yashOS](https://github.com/ykalani/yashOS) and deploys independently to Vercel (`yashos-eosin.vercel.app`), which holds its `GROQ_API_KEY` secret and `/api/forge` backend. [vercel.json](vercel.json) proxies `/yashOS/` and `/api/forge` to that project so updates go live at `https://yash.kalani.name/yashOS/` without redeploying Postcardfolio.
 
 Photo attribution lives in [credits.html](credits.html). Olympic has no active route.
 
