@@ -22,20 +22,12 @@
     #tower-map:is(:hover,:focus-visible) svg { outline:2px solid #304c44; outline-offset:2px }
     #tower-map:focus-visible { outline:none }
 
-    #articles {list-style:none;margin:0;padding:0}
-    #articles a {display:block;padding:24px 0;border-top:1px solid #3c51482b;text-decoration:none;color:inherit}
-    #articles span {display:block;color:#865035;font:italic 15px/1.5 Georgia,serif;margin-bottom:6px}
-    #articles strong {font:normal clamp(25px,4vw,36px)/1.2 Georgia,serif;letter-spacing:-.025em}
-    #articles a:is(:hover,:focus-visible) strong {text-decoration:underline;text-underline-offset:5px}
-    .article-return {display:inline-block;margin-bottom:22px;font:italic 16px Georgia,serif}
     #paper-title {scroll-margin-top:72px}
-    .paper-entry:focus {outline-offset:8px;outline-color:#86745466}
     #branch figure{margin:24px auto;max-width:420px}
     #branch canvas{display:block;position:static;width:100%;height:auto;background:#172e33}
     #branch label{display:flex;align-items:center;gap:10px;padding:12px 0;font:13px monospace}
     #branch input{flex:1;min-width:0;accent-color:#985337}
     @media(max-width:650px){.paper-entry{scroll-margin-top:52px}}
-    .paper-entry h3 {font-size:clamp(32px,5vw,52px);letter-spacing:-.035em;line-height:1.06}
     .paper-entry h4 {font:normal clamp(23px,3vw,30px)/1.2 Georgia,serif;margin-top:2em;scroll-margin-top:64px}
     #branch .chapters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:28px 0;padding:18px 0;border-block:1px solid #86745466;font:14px/1.45 monospace}
     #branch .chapters a {white-space:pre-wrap;text-decoration:none}
@@ -98,9 +90,10 @@
         <h3>How Finder builds an app when you search for it</h3>
         <p>Open <a href="yashOS/">yashOS</a>, type “Pomodoro timer” into Finder and press Return. A few seconds later, there’s a timer in your search results. When you started typing, I didn’t have a timer to give you.</p>
         <figure class="capture">
-          <div class="frames"><a href="assets/engineering/search.png" aria-label="Enlarge screenshot · Finder searching for Pomodoro timer"><img loading="lazy" decoding="async" src="assets/engineering/search.png" width="972" height="565" alt="Finder searching for Pomodoro timer"></a>
+          <div class="frames"><a href="assets/engineering/query.png" aria-label="Enlarge screenshot of the exact Finder suggestion"><img loading="lazy" decoding="async" src="assets/engineering/query.png" width="972" height="565" alt="Pomodoro timer appears as an exact suggestion in Finder"></a>
+            <a href="assets/engineering/search.png" aria-label="Enlarge screenshot · Finder searching for Pomodoro timer"><img loading="lazy" decoding="async" src="assets/engineering/search.png" width="972" height="565" alt="Finder searching for Pomodoro timer"></a>
             <a href="assets/engineering/apps.png" aria-label="Enlarge screenshot · Three results in Applications"><img loading="lazy" decoding="async" src="assets/engineering/apps.png" width="972" height="565" alt="Three results in Applications"></a></div>
-          <figcaption>A search in progress and the Applications folder after three searches. Each icon points to a document generated during this session. Select any screenshot to enlarge it.</figcaption>
+          <figcaption>The exact suggestion, the search in progress, and the Applications folder after three searches. Each icon points to a document generated during this session. Select any screenshot to enlarge it.</figcaption>
         </figure>
         <p>I got the idea watching GitHub’s Steve Sanderson <a href="https://www.youtube.com/watch?v=zh6fMtL_cSM">demo VibeOS at Microsoft Build 2026</a>. What stuck with me was how ordinary it looked to open an app that had just been invented. I wanted to see how far I could take that idea with one familiar interaction on a Mac. What if Finder could always find what you were looking for?</p>
         <p>An earlier version of yashOS came with a calculator, a notepad and a handful of other apps. I ended up deleting them. As long as I shipped a calculator, typing “calculator” told me very little about how well my system worked.</p>
@@ -123,6 +116,9 @@
 
         <p>In one round of tests, the timer took 4.3 seconds to appear in Finder, a paper plane game took 4.4 and a fruit-slicing game took 5.3. Those are three individual searches, measured from pressing Return to getting a result. The harder question was what happened when I opened one.</p>
 
+        <h4 id="groq-token-constraints">Groq limits and the token budget</h4>
+        <p>On Groq’s published Free plan, GPT-OSS 120B allows <strong>8,000 tokens per minute and 200,000 per day</strong>, plus 10 requests per minute and 100 per day. Those are organization-wide limits, not an allowance for each Finder visitor. The 3,072-token completion cap is separate: it limits one response, not the total input and output counted by Groq. <a href="https://console.groq.com/docs/rate-limits">Groq rate limits</a></p>
+        <p>A fresh search sends the query, the viewport size, and compact instructions, with extra guidance only when the query calls for it. Asking for one complete HTML file keeps the output focused and leaves room to close the document. Typing suggestions and running the app are local; neither uses Groq. Fix sends the current source and the requested change, not a growing chat history, but a large app can still make a revision more expensive than a fresh search. Finder retries once after a detected startup error and never runs background improvements.</p>
         <h4>The bug you can’t see in a screenshot</h4>
         <figure class="capture">
           <div class="frames"><a href="assets/engineering/timer.png" aria-label="Enlarge screenshot · Generated Pomodoro timer running at 24:59 in Finder"><img loading="lazy" decoding="async" src="assets/engineering/timer.png" width="1272" height="806" alt="Generated Pomodoro timer running at 24:59 in Finder"></a></div>

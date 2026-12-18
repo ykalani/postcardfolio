@@ -18,6 +18,7 @@
   <script src="ui/cloud-transition.js" defer></script>
   <link rel="stylesheet" href="ui/mobile.css">
   <script src="ui/mobile.js" defer></script>
+  <script src="ui/tech-blog.js" defer></script>
   <link rel="stylesheet" href="ui/walkman.css">
   <script defer src="ui/walkman.js"></script>
 </head>
@@ -49,7 +50,31 @@
     <div class="paper-content" tabindex="0">
       <h2 id="paper-title">Writing</h2>
       <p class="paper-intro">Field notes, ideas, and things I’m learning.</p>
-      <article class="paper-entry"><h3>Writing on Substack</h3><p><a href="https://substack.com/@ykalani">Read and follow my writing on Substack <span aria-hidden="true" class="external-arrow">↗</span></a></p></article>
+      <ul id="articles"></ul>
+      <article class="paper-entry" id="is-this-1000-songs-or-4-seconds">
+        <p class="entry-meta">December 18, 2026</p>
+        <h3>is this 1000 songs or 4 seconds?</h3>
+        <p>In an interview with Shane Parrish, former Tesla president Jon McNeill brought up a conversation he had over breakfast with Steve Jobs’s former chief of staff. He’d told McNeill a story about how Jobs prioritized things at Apple.</p>
+        <p>When Apple was designing the iPod, the team had two clear requirements, according to that account:</p>
+        <ol>
+          <li>Store 1,000 songs.</li>
+          <li>Make it possible to find any song in four seconds or less.</li>
+        </ol>
+        <p>At the time, these requirements sounded like science fiction. How do you fit 1,000 songs in a handheld player, then make it easy to find the one you want? On top of all that, they wanted it to look good.</p>
+        <p>Apple fit a 5 GB Toshiba hard drive inside the iPod, and the design team built a scroll wheel that let people move quickly through long lists of songs.</p>
+        <p>During development, employees looked at other media players and saw features the iPod didn’t have, like an FM radio. Steve Jobs was unbothered. He wanted to see those two requirements through. The iPod was a blockbuster success: by April 2007, Apple had sold 100 million iPods across all models.</p>
+        <p>First-principles thinking is the art of brainstorming an ideal solution and then coming up with practical ways to get there. The iPod was a massive global success, but I think focusing on a few core goals and doing those things well can help every single person on earth!</p>
+        <p>I had a project for my Software Performance Engineering course. The professor gives you code, and the goal is for you and your partner to make it run as fast as possible. After the class submitted the first stage, the professor made every team’s code available so the rest of us could take inspiration from it.</p>
+        <p>I jumped at the opportunity. Looking at other teams’ code, I found that our bounding boxes around circles were larger than they needed to be, causing the computer to render more than it needed to. I worked on narrowing the bounds, used the quadratic formula, and did a lot of refinement. It took five hours and moved us up one tier, from 61 to 62.</p>
+        <p>My partner took a different approach. Instead of looking at other teams’ code, he listed the parts of our program that took the longest. Then he looked for the easiest ways to speed up those parts. In two and a half hours, our project went from tier 62 to 71!</p>
+        <p>But this mindset doesn’t have to be confined to academic or industrial work. Since freshman year, I’d wanted to be more social and build a group of friends I could hang out with outside class. I had one close friend from high school at my college, and he lived all the way on the other side of campus.</p>
+        <p>In freshman year, I tried being out and about as much as possible. I went to school events, walked around campus, and tried a bunch of random clubs. But I spent most of that year without many friends, and I didn’t hang out much with the friends I did have outside class or where we lived.</p>
+        <p>Toward the end of freshman year, I realized I’d spent my time meeting as many new people as possible without getting to know them. I expanded my target audience by going to every event I heard about, but I never circled back and asked people to hang out regularly. My goal was never to meet everyone. It was to make friends I enjoyed spending time with.</p>
+        <p>So I started going to the gym more with a friend I’d made in an engineering class, and I hung out with my suitemate who had really cool music taste. They became some of my best friends, and I got to know their friends too. Most of the friends I have in college right now can be traced back to hanging out with those two!</p>
+        <p><strong>Acknowledgments:</strong> Thank you to Alessandro, Isa, and Hussein for encouraging me to start yashstack!</p>
+        <p><a href="https://www.youtube.com/watch?v=pRXMqm5bMFk&amp;t=2595s">Jon McNeill’s interview</a> &middot; <a href="https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/">Apple’s iPod announcement</a> &middot; <a href="https://archive.computerhistory.org/resources/access/text/2020/02/102717908-05-01-acc.pdf#page=88">Jon Rubinstein’s oral history</a> &middot; <a href="https://www.apple.com/newsroom/2007/04/09100-Million-iPods-Sold/">Apple’s sales milestone</a> &middot; <a href="https://harsehaj.substack.com/">The blog that sparked yashstack</a></p>
+      </article>
+      <p><a href="https://substack.com/@ykalani">Read and follow my writing on Substack <span aria-hidden="true" class="external-arrow">↗</span></a></p>
       <p>For the technical side of what I’m building, visit the <a href="tech-blog">tech blog</a>.</p>
     </div>
   </dialog>
