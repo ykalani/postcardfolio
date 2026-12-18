@@ -1,6 +1,5 @@
 import {readApp, preview, symbols, fitPlayfield, controlHint} from './live.js';
 import './motion.js';
-import {createRefiner} from './refine.js';
 import {autocomplete} from './autocomplete.js';
 
 const $ = selector => document.querySelector(selector);
@@ -98,10 +97,6 @@ function showFault(app) {
   status.replaceChildren(issue + ' in ' + app.frame.title + '.',repair);
 }
 window.addEventListener('message', event => {
-  if (event.data?.type === 'forge-interaction' && active && event.source === active.frame.contentWindow) {
-    active.touched = true;
-    return;
-  }
   if (event.data?.type !== 'forge-script-error') return;
   const frame = [...document.querySelectorAll('#windows iframe')].find(el => el.contentWindow === event.source);
   if (!frame || faults.has(frame)) return;
@@ -122,57 +117,11 @@ async function generate(query, previous, signal, onProgress = () => {}) {
   return readApp(response, onProgress);
 }
 
-const refinements = createRefiner({
-  async build(prompt, source, subject, cancellation) {
-    const signal = AbortSignal.any([cancellation, AbortSignal.timeout(12000)]);
-    const html = fitPlayfield(await generate(prompt,source,signal),subject);
-    signal.throwIfAborted();
-    const frame = await checkStartup(html, signal);
-    if (faults.has(frame)) {
-      frame.remove();
-      throw Error('Startup check failed');
-    }
-    return {html,frame};
-  },
-  swap(app, next) {
-    const old = app.frame;
-    old.inert = true;
-    next.frame.title = old.title;
-    app.frame = next.frame;
-    app.html = next.html;
-    app.version = next.version ?? app.pass + 1;
-    app.touched = next.touched ?? false;
-    app.frame.inert = false;
-    if (document.activeElement !== input) app.frame.focus();
-    status.textContent = '';
-    showFault(app);
-  },
-  render(app, busy) {
-    const paused = app.paused || app.unattended >= 3;
-    const label = $('#refinement span');
-    const state = busy ? 'Improving…' : app.pending ? 'Update ready' :
-      app.error ? 'Update skipped' : paused ? 'Paused' : 'Auto-improve';
-    label.textContent = 'v' + app.version + ' · ' + state;
-    label.title = app.error || 'Uses Groq while open. Pauses after three unattended passes.';
-    $('#apply').hidden = !app.pending;
-    $('#undo').hidden = !app.undo;
-    $('#toggle').textContent = paused ? 'Resume' : 'Pause';
-    $('#toggle').dataset.action = paused ? 'resume' : 'pause';
-  }
-});
-
-function syncRefinement() {
-  refinements.start(!main.hidden && !document.hidden && !job ? active : null);
-}
-document.addEventListener('visibilitychange',syncRefinement);
-new MutationObserver(syncRefinement).observe(main,{attributes:true,attributeFilter:['hidden']});
-for (const id of ['apply','undo','toggle']) {
-  $('#'+id).onclick = event => refinements.action(event.currentTarget.dataset.action || id);
-}
-
 function setFieldMode() {
-  input.placeholder = active ? 'Describe a fix…' : 'Search';
-  input.setAttribute('aria-label', active ? 'Describe a fix' : 'Search Finder');
+  input.placeholder = active ? 'Describe what to change' : 'Search';
+  input.setAttribute('aria-label', active ? 'Describe what to change' : 'Search Finder');
+  if (active) input.removeAttribute('role');
+  else input.setAttribute('role', 'combobox');
   input.type = active ? 'text' : 'search';
   input.form.setAttribute('role',active ? 'form' : 'search');
   run.title = active ? 'Fix this app' : 'Search';
@@ -216,7 +165,8 @@ function selectApp(app, folder = 'Applications', result = null) {
   input.value = result?.query || '';
   status.textContent = '';
   if (active) showFault(active);
-  syncRefinement();
+  $('#undo').hidden = !app?.undo;
+  $('#brand').hidden = Boolean(app?.undo);
   center();
   show();
   if (result) result.shortcut.focus();
@@ -233,6 +183,13 @@ $('#edit').onclick = () => {
   dismissSuggestions();
   input.select();
   input.focus();
+};
+$('#undo').onclick = () => {
+  if (!active?.undo || job) return;
+  const {frame, html} = active.undo;
+  active.frame.remove();
+  Object.assign(active, {frame, html, undo:null});
+  selectApp(active);
 };
 $('#view').onclick = () => {
   const list = $('#library').classList.toggle('list');
@@ -294,7 +251,6 @@ $('#build').onsubmit = async e => {
   if (job) { job.abort(); return; }
   const query = input.value.trim();
   if (!query) return;
-  refinements.stop();
   const revision = active;
   const html = revision ? active.html : '';
   const controller = job = new AbortController();
@@ -306,7 +262,8 @@ $('#build').onsubmit = async e => {
   input.readOnly = true;
   run.title = revision ? 'Cancel fix' : 'Cancel search';
   run.setAttribute('aria-label',run.title);
-  status.textContent = 'Searching…';
+  status.textContent = revision ? 'Applying fix…' : 'Searching…';
+  $('#searchProgress').setAttribute('aria-label',status.textContent);
   let named = false;
   function progress(_, head) {
     if (named) return;
@@ -337,12 +294,12 @@ $('#build').onsubmit = async e => {
       title = baseTitle + ' ' + n;
     }
     const app = revision || addApp(symbolFor(result,title));
-    app.pending?.frame.remove();
     app.undo?.frame.remove();
-    app.undo = revision && {frame:app.frame, html:app.html, touched:app.touched, version:app.version};
-    if (revision) app.frame.inert = true;
-    Object.assign(app,{pending:null, touched:false, error:'', unattended:0,
-      pass:revision ? app.pass + 1 : 0, version:revision ? app.pass + 1 : 1});
+    if (revision) {
+      app.undo = {frame:app.frame, html:app.html};
+      app.frame.inert = true;
+      title = app.frame.title;
+    }
     app.frame = candidate;
     if (!revision) app.query = query;
     app.opened = Date.now();
@@ -354,13 +311,12 @@ $('#build').onsubmit = async e => {
     if (revision) selectApp(app);
     else selectApp(null,'Search Results',app);
   } catch (err) {
-    if (!controller.signal.aborted) status.textContent = signal.aborted ? 'Search took too long. Press Return to retry.' : err.message;
+    if (!controller.signal.aborted) status.textContent = signal.aborted ? (revision ? 'Fix' : 'Search') + ' took too long. Press Return to retry.' : err.message;
     else status.textContent = '';
   } finally {
     job = null;
     main.classList.remove('searching');
     setFieldMode();
-    syncRefinement();
     input.readOnly = false;
   }
 };

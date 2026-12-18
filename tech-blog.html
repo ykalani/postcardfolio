@@ -155,17 +155,6 @@
           <figcaption><b>Startup check</b> A broken revision never has to displace the version you were using.</figcaption>
         </figure>
         <p>That check would have let my first timer through. It started perfectly. The only way I found the problem was to ask what the display should say a minute later. That’s the part of building the harness I keep coming back to. Every time I try a new app, I learn something I should have told the model in the first place.</p>
-        <h4>What happens after you open it</h4>
-        <p>The harder problem was letting the model keep working while I used the app. Replacing a document replaces its JavaScript state too. A nicer progress ring is a lousy trade for losing the last 20 minutes of a focus session.</p>
-        <p>I keep the running frame and the proposed version separate. The <a href="https://github.com/ykalani/postcardfolio/blob/main/yashOS/refine.js">background loop</a> starts six seconds after the first open. It asks for one change at a time, starting with an edge case, then layout, then keyboard and touch handling. Each pass starts from the latest candidate that passed startup checks. I leave 45 seconds between passes and pause after three unattended changes to limit API use.</p>
-        <figure class="drawing">
-          <div class="decision">Has anyone interacted with this version?</div>
-          <svg class="fork" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true"><path d="M150 2v8Q150 15 142 15H47Q39 15 39 22v10l-5-6m5 6 5-6M150 8q0 7 8 7h95q8 0 8 7v10l-5-6m5 6 5-6" fill="none" stroke="#884e31" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>
-          <ul><li><strong>Untouched</strong>Show the new version automatically. Retain the previous frame for Undo.</li>
-            <li><strong>In use</strong>Keep the session running. Offer Apply when the new frame is ready.</li></ul>
-          <figcaption><b>Version handoff</b> Finder receives an interaction signal. The contents of your keystrokes stay in the app.</figcaption>
-        </figure>
-        <p>Applying an update starts a new session. Undo brings back the preceding frame. I also stop background requests when you switch apps, minimize Finder or hide the tab. A manual fix takes priority and starts with the version you can see. Passing the startup check still says nothing about whether you’ll prefer the change.</p>
         <footer>Try it in <a href="yashOS/">yashOS</a>. Search for “Pomodoro timer,” open the result, then use the <strong>Fix</strong> field to ask for a longer break after every fourth session.</footer>
       </article>
       <article class="paper-entry" id="shulker">
