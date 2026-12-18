@@ -1,11 +1,12 @@
-﻿import {readApp, preview, symbols, fitPlayfield, controlHint} from './live.js';
+import {readApp, preview, symbols, fitPlayfield, controlHint} from './live.js';
 import './motion.js';
+import {createRefiner} from './refine.js';
 import {autocomplete} from './autocomplete.js';
 
 const $ = selector => document.querySelector(selector);
 const main = $('main'), input = $('#build input');
 const status = $('main output'), run = $('#run');
-let editing = false;
+
 let active, job;
 const clock = () => {
   $('time').textContent = new Date().toLocaleString('en-US', {
@@ -24,7 +25,7 @@ function show() {
   else active.frame.focus();
 }
 const apps = [];
-const dismissSuggestions = autocomplete(input, () => editing || job ? null : apps.map(app => app.query));
+const dismissSuggestions = autocomplete(input, () => active || job ? null : apps.map(app => app.query));
 const titleOf = html => html.match(/<title\b[^>]*>([^<]+)<\/title>/i)?.[1].trim().slice(0,60);
 function symbolFor(html, title) {
   const key = html.match(/<html\b[^>]*?\sdata-icon=["']?([a-z]+)/i)?.[1].toLowerCase();
@@ -91,13 +92,16 @@ function showFault(app) {
   repair.id = 'repair';
   repair.textContent = 'Repair app';
   repair.onclick = () => {
-    editing = true;
     input.value = 'Fix the ' + issue + ' triggered while using this app. Preserve its features.';
     $('#build').requestSubmit();
   };
   status.replaceChildren(issue + ' in ' + app.frame.title + '.',repair);
 }
 window.addEventListener('message', event => {
+  if (event.data?.type === 'forge-interaction' && active && event.source === active.frame.contentWindow) {
+    active.touched = true;
+    return;
+  }
   if (event.data?.type !== 'forge-script-error') return;
   const frame = [...document.querySelectorAll('#windows iframe')].find(el => el.contentWindow === event.source);
   if (!frame || faults.has(frame)) return;
@@ -107,6 +111,74 @@ window.addEventListener('message', event => {
   faults.set(frame,kind + (Number.isInteger(line) && line > 0 && line < 160000 ? ' on line ' + line : ''));
   if (frame === active?.frame && !job) showFault(active);
 });
+
+async function generate(query, previous, signal, onProgress = () => {}) {
+  const area = $('#windows');
+  const viewport = {width:area.clientWidth, height:area.clientHeight};
+  const response = await fetch('/api/forge', {
+    method:'POST',signal,headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({query, previous, viewport})
+  });
+  return readApp(response, onProgress);
+}
+
+const refinements = createRefiner({
+  async build(prompt, source, subject, cancellation) {
+    const signal = AbortSignal.any([cancellation, AbortSignal.timeout(12000)]);
+    const html = fitPlayfield(await generate(prompt,source,signal),subject);
+    signal.throwIfAborted();
+    const frame = await checkStartup(html, signal);
+    if (faults.has(frame)) {
+      frame.remove();
+      throw Error('Startup check failed');
+    }
+    return {html,frame};
+  },
+  swap(app, next) {
+    const old = app.frame;
+    old.inert = true;
+    next.frame.title = old.title;
+    app.frame = next.frame;
+    app.html = next.html;
+    app.version = next.version ?? app.pass + 1;
+    app.touched = next.touched ?? false;
+    app.frame.inert = false;
+    if (document.activeElement !== input) app.frame.focus();
+    status.textContent = '';
+    showFault(app);
+  },
+  render(app, busy) {
+    const paused = app.paused || app.unattended >= 3;
+    const label = $('#refinement span');
+    const state = busy ? 'Improving…' : app.pending ? 'Update ready' :
+      app.error ? 'Update skipped' : paused ? 'Paused' : 'Auto-improve';
+    label.textContent = 'v' + app.version + ' · ' + state;
+    label.title = app.error || 'Uses Groq while open. Pauses after three unattended passes.';
+    $('#apply').hidden = !app.pending;
+    $('#undo').hidden = !app.undo;
+    $('#toggle').textContent = paused ? 'Resume' : 'Pause';
+    $('#toggle').dataset.action = paused ? 'resume' : 'pause';
+  }
+});
+
+function syncRefinement() {
+  refinements.start(!main.hidden && !document.hidden && !job ? active : null);
+}
+document.addEventListener('visibilitychange',syncRefinement);
+new MutationObserver(syncRefinement).observe(main,{attributes:true,attributeFilter:['hidden']});
+for (const id of ['apply','undo','toggle']) {
+  $('#'+id).onclick = event => refinements.action(event.currentTarget.dataset.action || id);
+}
+
+function setFieldMode() {
+  input.placeholder = active ? 'Describe a fix…' : 'Search';
+  input.setAttribute('aria-label', active ? 'Describe a fix' : 'Search Finder');
+  input.type = active ? 'text' : 'search';
+  input.form.setAttribute('role',active ? 'form' : 'search');
+  run.title = active ? 'Fix this app' : 'Search';
+  run.setAttribute('aria-label', run.title);
+}
+
 
 function selectApp(app, folder = 'Applications', result = null) {
   job?.abort();
@@ -119,7 +191,7 @@ function selectApp(app, folder = 'Applications', result = null) {
   main.classList.remove('searching');
   active = app;
   main.classList.toggle('preview', Boolean(active));
-  editing = false;
+  setFieldMode();
   const recent = folder === 'Recents';
   const sorted = [...apps].sort((a,b) => recent ? b.opened - a.opened : a.frame.title.localeCompare(b.frame.title));
   for (const item of sorted) {
@@ -144,7 +216,7 @@ function selectApp(app, folder = 'Applications', result = null) {
   input.value = result?.query || '';
   status.textContent = '';
   if (active) showFault(active);
-  input.placeholder = 'Search';
+  syncRefinement();
   center();
   show();
   if (result) result.shortcut.focus();
@@ -159,9 +231,7 @@ $('#pin').onclick = () => {
 };
 $('#edit').onclick = () => {
   dismissSuggestions();
-  editing = true;
-  input.placeholder = 'Describe a change';
-  input.value = '';
+  input.select();
   input.focus();
 };
 $('#view').onclick = () => {
@@ -174,7 +244,7 @@ $('#view').onclick = () => {
     'M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13');
 };
 input.oninput = () => {
-  if (!input.value && !job && !editing && !$('#back').disabled && !active) reset();
+  if (!input.value && !job && !$('#back').disabled && !active) reset();
 };
 function zoom() { show(); center(); main.classList.toggle('large'); }
 $('#forge').onclick = $('#create').onclick = reset;
@@ -198,7 +268,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
 
-  if (e.key === 'Escape' && (job || editing)) { job?.abort(); editing = false; input.placeholder = 'Search'; }
+  if (e.key === 'Escape') job?.abort();
   if (e.key === 'Escape') document.querySelectorAll('details').forEach(menu => menu.open = false);
   if (!e.metaKey && !e.ctrlKey) return;
   if (e.key === 'Enter' && !main.hidden) { e.preventDefault(); $('#build').requestSubmit(); }
@@ -224,7 +294,8 @@ $('#build').onsubmit = async e => {
   if (job) { job.abort(); return; }
   const query = input.value.trim();
   if (!query) return;
-  const revision = editing && active;
+  refinements.stop();
+  const revision = active;
   const html = revision ? active.html : '';
   const controller = job = new AbortController();
   // Leave time for a second server request if startup repair is needed.
@@ -233,34 +304,26 @@ $('#build').onsubmit = async e => {
   badge.textContent = '🔍';
   main.classList.add('searching');
   input.readOnly = true;
-  run.title = 'Cancel search';
+  run.title = revision ? 'Cancel fix' : 'Cancel search';
   run.setAttribute('aria-label',run.title);
   status.textContent = 'Searching…';
-  async function generate(prompt, previous) {
-    const area = $('#windows');
-    const viewport = {width:area.clientWidth, height:area.clientHeight};
-    const response = await fetch('/api/forge', {
-      method:'POST',signal,headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({query:prompt, previous, viewport})
-    });
-    let named = false;
-    return readApp(response, (_, head) => {
-      if (named) return;
-      const name = titleOf(head);
-      if (!name) return;
-      named = true;
-      badge.textContent = symbolFor(head, name);
-    });
+  let named = false;
+  function progress(_, head) {
+    if (named) return;
+    const name = titleOf(head);
+    if (!name) return;
+    named = true;
+    badge.textContent = symbolFor(head, name);
   }
   try {
     const subject = revision ? revision.query : query;
-    let result = fitPlayfield(await generate(query,html),subject);
+    let result = fitPlayfield(await generate(query,html,signal,progress),subject);
     signal.throwIfAborted();
     let candidate = await checkStartup(result,signal);
     const issue = faults.get(candidate);
     if (issue) {
       candidate.remove();
-      result = fitPlayfield(await generate('Fix the ' + issue + ' at startup. Preserve the requested app and its features. Check script syntax, initialization order, element selectors and dimensions.',result),subject);
+      result = fitPlayfield(await generate('Fix the ' + issue + ' at startup. Preserve the requested app and its features. Check script syntax, initialization order, element selectors and dimensions.',result,signal),subject);
       signal.throwIfAborted();
       candidate = await checkStartup(result,signal);
       if (faults.has(candidate)) {
@@ -274,7 +337,12 @@ $('#build').onsubmit = async e => {
       title = baseTitle + ' ' + n;
     }
     const app = revision || addApp(symbolFor(result,title));
-    app.frame?.remove();
+    app.pending?.frame.remove();
+    app.undo?.frame.remove();
+    app.undo = revision && {frame:app.frame, html:app.html, touched:app.touched, version:app.version};
+    if (revision) app.frame.inert = true;
+    Object.assign(app,{pending:null, touched:false, error:'', unattended:0,
+      pass:revision ? app.pass + 1 : 0, version:revision ? app.pass + 1 : 1});
     app.frame = candidate;
     if (!revision) app.query = query;
     app.opened = Date.now();
@@ -291,8 +359,8 @@ $('#build').onsubmit = async e => {
   } finally {
     job = null;
     main.classList.remove('searching');
-    run.title = 'Search';
-    run.setAttribute('aria-label',run.title);
+    setFieldMode();
+    syncRefinement();
     input.readOnly = false;
   }
 };

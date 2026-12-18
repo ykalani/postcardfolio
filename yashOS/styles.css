@@ -87,6 +87,24 @@ main.preview,main.large{width:min(1060px,96vw);height:calc(100dvh - 138px);top:c
 .preview:not(.searching) #windows{position:relative;visibility:visible;width:100%;height:auto;flex:1;min-height:90px}
 #windows iframe[inert]{position:absolute;inset:0;visibility:hidden}
 #repair{color:#0066cd;font-weight:600;margin-left:8px;text-decoration:underline}
+#run b,.preview #run svg,.preview #brand,#refinement,.searching #refinement{display:none}
+.preview:not(.searching) #run b{display:block;padding:0 4px;color:#0762c9}
+.preview:not(.searching) #refinement{display:flex;align-items:center;gap:12px}
+#refinement button{font-weight:600;color:#075db9}
+#refinement button:hover{text-decoration:underline}
+@media(max-width:600px){
+ .preview #info>span:first-child{display:none}
+ #refinement{width:100%}
+ #refinement span{margin-right:auto}
+}
+header>a{white-space:nowrap}
+@media(max-width:440px){header a,header>button,header summary{padding:0 5px}header time{font-size:11px}}
+@media(max-width:380px){header time{display:none}header>a[aria-label="yashOS on GitHub"]{margin-left:auto}}
+.story{display:inline-block;font-size:13px;color:#0963bc;line-height:1.45;margin-top:5px}
+.story:hover{text-decoration:underline}
+#empty[hidden]~.story,.searching #searchHome .story,.workspace>.story{display:none}
+.searching .workspace>.story{display:block;text-align:center;margin:0 10px 14px}
+@media(max-height:490px){.searching .workspace>.story{display:none}}
 iframe{display:block;width:100%;height:100%;border:0;background:white}
 @media(max-width:760px){
  #bar{padding-left:90px;gap:5px;background:#fafafa}
@@ -111,6 +129,7 @@ iframe{display:block;width:100%;height:100%;border:0;background:white}
  .lights button{height:15px;width:15px}
 
 }
+@media(max-width:380px){header>a,header>button,header summary{padding-inline:4px}}
 @media(max-height:620px){
  footer{bottom:3px;padding:0 5px}
  footer img{width:40px;height:40px}

@@ -13,7 +13,7 @@ Static HTML, CSS and JavaScript. Read [AGENTS.md](AGENTS.md) before editing.
 | `/tech-blog` | [tech-blog.html](tech-blog.html) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
 | `/bookshelf` | [bookshelf.html](bookshelf.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
 
-The [yashOS desktop](yashOS/index.html) opens from Projects at `/yashOS/`. Run `npm --prefix yashOS test` for its unit tests. Each Finder search creates a standalone app for the current tab. File → Edit App sends the previous source with a revision. Set `GROQ_API_KEY` on the server for GPT-OSS 120B. Never put credentials in the static directory. The shared API allows six attempts per IP per minute per warm process. Configure provider quotas before enabling paid use.
+The [yashOS desktop](yashOS/index.html) opens from Projects at `/yashOS/`. Run `npm --prefix yashOS test` for its unit tests. Each Finder search creates a standalone app for the current tab. Opening a result changes Search to Fix. Background improvements run while the app is visible, pause after three passes and wait for Apply after interaction. Each revision sends the previous source, without live input values. Set `GROQ_API_KEY` on the server for GPT-OSS 120B. Never put credentials in the static directory. The shared API allows six attempts per IP per minute per warm process. Configure provider quotas before enabling paid use.
 
 Photo attribution lives in [credits.html](credits.html). Olympic has no active route.
 

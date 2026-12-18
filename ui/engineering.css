@@ -1,0 +1,40 @@
+﻿/* Notebook figures stay legible in the sheet and its narrower mobile layout. */
+.paper-entry .capture,.paper-entry .drawing,.paper-entry .experiment{margin:30px 0;max-width:100%}
+.capture .frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.capture a{display:block;cursor:zoom-in;align-self:center}
+.capture img{display:block;width:100%;height:auto;box-shadow:0 2px 8px #30231121;outline:1px solid #5a412626}
+.paper-entry figcaption{font:italic 15px/1.5 Georgia,serif;color:#615540;margin-top:10px}
+.paper-entry figcaption b{font:600 11px/1.5 system-ui;letter-spacing:.09em;text-transform:uppercase;color:#835338;margin-right:8px}
+.drawing,.experiment{padding:20px clamp(10px,3vw,22px);border-block:1px solid #927c5255;background:repeating-linear-gradient(0deg,#4e776009 0 1px,transparent 1px 23px)}
+.drawing ol,.drawing ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.drawing li{position:relative;padding:13px 9px;text-align:center;align-content:center;isolation:isolate;font:14px/1.45 Georgia,serif;color:#344c41}
+.drawing li:before{content:"";position:absolute;inset:0;background:#69896b2b;z-index:-1;clip-path:polygon(0 4%,14% 2%,11% 0,91% 2%,100% 0,99% 38%,100% 35%,98% 96%,91% 95%,94% 98%,25% 97%,0 100%,2% 74%,0 77%,1% 22%)}
+.drawing li:nth-child(2):before{background:#ae773929}
+.drawing li:last-child:before{background:#597e942a}
+.drawing li strong{display:block;font:600 15px/1.35 system-ui;margin-bottom:5px}
+.drawing ol li+li:after{content:"";position:absolute;left:-33px;top:calc(50% - 8px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 16'%3E%3Cpath d='M1 10Q13 6 28 8M21 2L28 8 20 14' stroke='%23834b30' stroke-width='1.8' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;width:30px;height:16px}
+.drawing .fork{margin:auto;width:68%;height:36px;display:block;position:static;pointer-events:none}
+.drawing ul{grid-template-columns:1fr 1fr;gap:16px}
+.drawing .decision{text-align:center;font:600 16px/1.35 system-ui}
+.experiment label{display:flex;align-items:center;gap:10px;font:16px/1.6 Georgia,serif;cursor:pointer}
+.experiment input{accent-color:#395f51}
+.experiment input[type=range]{width:100%;margin:14px 0}
+.experiment .readings{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:12px;font-size:15px}
+.experiment output{display:block;font:600 16px/1.45 system-ui;color:#854e31}
+.experiment .readings output{font:normal 28px/1.4 monospace}
+.experiment .readings div:last-child output{color:#315d50}
+.experiment .result{border-top:1px dashed #86745477;margin-top:12px;padding-top:12px}
+@media(max-width:700px){
+  .drawing ol{grid-template-columns:1fr;gap:26px}
+  .drawing ol li+li:after{left:calc(50% - 11px);top:-22px;transform:rotate(90deg);width:22px}
+  .drawing ul{gap:8px}
+  .drawing li{padding:11px 6px}
+  .drawing li strong{font-size:14px}
+  .drawing .fork{height:28px}
+  .paper-entry .experiment label{font-size:15px}
+}
+#photo-viewer{position:fixed;margin:auto;padding:0;border:0;background:transparent;max-width:96vw;max-height:96dvh;overflow:auto}
+#photo-viewer::backdrop{background:#111b18dc}
+#photo-viewer img{display:block;max-width:94vw;max-height:85dvh;object-fit:contain;cursor:zoom-in}
+#photo-viewer img.full{max-width:none;max-height:none;cursor:zoom-out}
+#photo-viewer button{position:sticky;top:0;left:0;display:block;background:#faf5e8;color:#304c44;border:0;font:16px Georgia;padding:12px 18px;cursor:pointer}

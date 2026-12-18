@@ -105,6 +105,14 @@ export async function readApp(response, progress) {
 
 // Keep sandboxed apps that expect Web Storage working without granting origin access.
 function setupPreview(lineOffset) {
+  // Report activity only. The parent never receives keystrokes or field values.
+  function touched(event) {
+    if (!event.isTrusted) return;
+    parent.postMessage({type:'forge-interaction'}, '*');
+    for (const type of inputs) removeEventListener(type, touched, true);
+  }
+  const inputs = ['pointerdown','keydown','input','wheel'];
+  for (const type of inputs) addEventListener(type, touched, {capture:true, passive:true});
   let reported = false;
   function report(event) {
     if (reported) return;

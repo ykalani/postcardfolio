@@ -21,7 +21,7 @@
     }
     #tower-map:is(:hover,:focus-visible) svg { outline:2px solid #304c44; outline-offset:2px }
     #tower-map:focus-visible { outline:none }
-  
+
     #articles {list-style:none;margin:0;padding:0}
     #articles a {display:block;padding:24px 0;border-top:1px solid #3c51482b;text-decoration:none;color:inherit}
     #articles span {display:block;color:#865035;font:italic 15px/1.5 Georgia,serif;margin-bottom:6px}
@@ -29,7 +29,7 @@
     #articles a:is(:hover,:focus-visible) strong {text-decoration:underline;text-underline-offset:5px}
     .article-return {display:inline-block;margin-bottom:22px;font:italic 16px Georgia,serif}
     #paper-title {scroll-margin-top:72px}
-    #yashos:focus {outline-offset:8px;outline-color:#86745466}
+    .paper-entry:focus {outline-offset:8px;outline-color:#86745466}
     #branch figure{margin:24px auto;max-width:420px}
     #branch canvas{display:block;position:static;width:100%;height:auto;background:#172e33}
     #branch label{display:flex;align-items:center;gap:10px;padding:12px 0;font:13px monospace}
@@ -54,7 +54,9 @@
   <script src="ui/cloud-transition.js" defer></script>
   <link rel="stylesheet" href="ui/mobile.css">
   <script src="ui/mobile.js" defer></script>
+  <link rel="stylesheet" href="ui/engineering.css">
   <script src="ui/tech-blog.js" defer></script>
+  <script src="ui/engineering.js" defer></script>
   <link rel="stylesheet" href="ui/walkman.css">
   <script defer src="ui/walkman.js"></script>
 </head>
@@ -95,31 +97,76 @@
         <p class="entry-meta">December 18, 2026 &middot; Building yashOS</p>
         <h3>How Finder builds an app when you search for it</h3>
         <p>Open <a href="yashOS/">yashOS</a>, type “Pomodoro timer” into Finder and press Return. A few seconds later, there’s a timer in your search results. When you started typing, I didn’t have a timer to give you.</p>
+        <figure class="capture">
+          <div class="frames"><a href="assets/engineering/search.png" aria-label="Enlarge screenshot · Finder searching for Pomodoro timer"><img loading="lazy" decoding="async" src="assets/engineering/search.png" width="972" height="565" alt="Finder searching for Pomodoro timer"></a>
+            <a href="assets/engineering/apps.png" aria-label="Enlarge screenshot · Three results in Applications"><img loading="lazy" decoding="async" src="assets/engineering/apps.png" width="972" height="565" alt="Three results in Applications"></a></div>
+          <figcaption>A search in progress and the Applications folder after three searches. Each icon points to a document generated during this session. Select any screenshot to enlarge it.</figcaption>
+        </figure>
         <p>I got the idea watching GitHub’s Steve Sanderson <a href="https://www.youtube.com/watch?v=zh6fMtL_cSM">demo VibeOS at Microsoft Build 2026</a>. What stuck with me was how ordinary it looked to open an app that had just been invented. I wanted to see how far I could take that idea with one familiar interaction on a Mac. What if Finder could always find what you were looking for?</p>
-        <p>My first pass at yashOS came with a calculator, a notepad and a handful of other apps. I ended up deleting them. As long as I shipped a calculator, typing “calculator” told me very little about how well my system worked.</p>
+        <p>An earlier version of yashOS came with a calculator, a notepad and a handful of other apps. I ended up deleting them. As long as I shipped a calculator, typing “calculator” told me very little about how well my system worked.</p>
 
         <h4>What I ask the model to do</h4>
         <p>I chose OpenAI’s GPT-OSS 120B running on Groq. I wanted the wait to feel short enough that you’d stay in Finder, and I wanted the app to respond instantly once you opened it. That second part shaped the whole design. I ask the model to write one complete HTML document with the styles and JavaScript inside it. After that, your browser can run every tick of the timer without calling Groq again.</p>
         <p>The code around that model call is what I mean by the <em>harness</em>. It decides what context goes in, where the code can run and what happens if it breaks. Here’s the trip those two words take through it.</p>
 
         <h4>From two words to a search result</h4>
+        <figure class="drawing">
+          <ol><li><strong>Finder</strong>Query + window size</li>
+            <li><strong>Server function</strong>Validate input and attach the Groq key</li>
+            <li><strong>GPT-OSS 120B</strong>Stream one HTML document back</li></ol>
+          <figcaption><b>Request path</b> A fresh search usually takes one model call. An edit also sends the previous source.</figcaption>
+        </figure>
         <p>Finder measures the space available inside the window and sends its width, height and your query to <a href="https://github.com/ykalani/postcardfolio/blob/aee6d5c/api/forge.js">a server function</a>. That’s where I keep the Groq key. The model gets the dimensions of the space it actually has to work with, which can be quite different from the size of your screen.</p>
         <p>Then I <a href="https://github.com/ykalani/postcardfolio/blob/aee6d5c/yashOS/live.js">assemble the instructions</a>. Every app gets a few rules. Use inline code, make every visible control work and put a short title and an icon choice near the top of the document. A few search terms add more specific advice. A timer gets a lesson in keeping time. A flying game gets one in gravity.</p>
+        <p>I split that work between two files. The server rejects empty prompts, queries over 4,000 characters and invalid dimensions. It counts up to six attempts per IP per minute in each running instance. A fresh instance starts with an empty counter, so I can’t rely on that check to cap the bill across the whole site. The browser keeps the generated source and the running frame in the current tab. There’s no app database to keep in sync.</p>
         <p>I set reasoning effort to low and cap the completion at 3,072 tokens. I ask for roughly 1,200 to 1,800 so there’s room to finish the script. Groq streams the response, which is why the folder can show a clock while the timer is still being written. The blue bar moves while Finder waits. There’s no way to know yet how many lines are left.</p>
 
         <p>In one round of tests, the timer took 4.3 seconds to appear in Finder, a paper plane game took 4.4 and a fruit-slicing game took 5.3. Those are three individual searches, measured from pressing Return to getting a result. The harder question was what happened when I opened one.</p>
 
         <h4>The bug you can’t see in a screenshot</h4>
+        <figure class="capture">
+          <div class="frames"><a href="assets/engineering/timer.png" aria-label="Enlarge screenshot · Generated Pomodoro timer running at 24:59 in Finder"><img loading="lazy" decoding="async" src="assets/engineering/timer.png" width="1272" height="806" alt="Generated Pomodoro timer running at 24:59 in Finder"></a></div>
+          <figcaption>The generated timer one second after Start. I replayed the saved HTML from the test in Finder to capture this screen.</figcaption>
+        </figure>
         <p>The first timer looked fine. I pressed Start and watched 25:00 turn into 24:59. Then I read the code. Every time the browser called a function, the timer subtracted one second. What happens if the browser gets busy and calls it late?</p>
         <p>Now the timer instructions ask for a deadline. If I start a session at noon, it ends at 12:25. Each time the screen updates, the app subtracts the current time from that deadline. It can miss a whole minute of updates and still give me the right answer on the next one.</p>
         <p>I tested that in Playwright by advancing the clock 61 seconds in one jump. The generated timer showed <strong>23:59</strong>. I paused it, advanced another five seconds and it stayed at 23:59. Reset took it back to 25:00.</p>
+        <figure class="experiment">
+          <label for="delay">Delay the first tick by <output id="elapsed" for="delay">61 s</output></label>
+          <input id="delay" type="range" min="1" max="180" value="61" aria-label="Seconds before the first timer callback">
+          <div class="readings"><div>One tick<output>24:59</output></div><div>Deadline<output id="deadline" for="delay">23:59</output></div></div>
+          <figcaption>Move the slider to simulate one late callback. Both clocks started at 25:00. The one on the left knows only how many times it ran.</figcaption>
+        </figure>
         <p>The same mistake showed up in a paper plane game. Applying gravity once per frame makes the plane fall differently on a 120 Hz display than on a 60 Hz one. Now I ask for motion in seconds. For a fruit-slicing game, the important bit was the space between two pointer events. A fast swipe can cross an entire orange without landing on it, so I ask the model to check the line between the two points.</p>
 
+        <figure class="capture">
+          <div class="frames"><a href="assets/engineering/plane.png" aria-label="Enlarge screenshot · Paper plane and first gate before takeoff"><img loading="lazy" decoding="async" src="assets/engineering/plane.png" width="1272" height="806" alt="Paper plane and first gate before takeoff"></a>
+            <a href="assets/engineering/slice.png" aria-label="Enlarge screenshot · Fruit crossing the canvas above the hills"><img loading="lazy" decoding="async" src="assets/engineering/slice.png" width="1272" height="806" alt="Fruit crossing the canvas above the hills"></a></div>
+          <figcaption>Two more saved results. The plane test checks elapsed time between frames. The slicing test checks the path between two touch samples.</figcaption>
+        </figure>
         <h4>What earns a spot in Finder</h4>
         <p>Once the closing HTML tag arrives, <a href="https://github.com/ykalani/postcardfolio/blob/aee6d5c/yashOS/app.js">Finder opens the document</a> in a hidden, sandboxed iframe. Scripts can run there, but the frame doesn’t share the portfolio’s origin. A content security policy blocks network requests. That makes a timer a good fit. A weather app has to use sample data.</p>
         <p>I give the app 180 milliseconds after it loads to catch immediate script errors. If one turns up, Finder sends the generated source, the type of error and the line number back for one repair attempt. If you’re editing an app, the old version stays in place until the replacement passes that check.</p>
+        <figure class="drawing">
+          <div class="decision">Did the frame report a startup error?</div>
+          <svg class="fork" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true"><path d="M150 2v8Q150 15 142 15H47Q39 15 39 22v10l-5-6m5 6 5-6M150 8q0 7 8 7h95q8 0 8 7v10l-5-6m5 6 5-6" fill="none" stroke="#884e31" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>
+          <ul><li><strong>No · Keep the frame</strong>Add the result to Finder or replace the edited version.</li>
+            <li><strong>Yes · Retry once</strong>Send the source, error class and line number back. Keep the old app if repair fails.</li></ul>
+          <figcaption><b>Startup check</b> A broken revision never has to displace the version you were using.</figcaption>
+        </figure>
         <p>That check would have let my first timer through. It started perfectly. The only way I found the problem was to ask what the display should say a minute later. That’s the part of building the harness I keep coming back to. Every time I try a new app, I learn something I should have told the model in the first place.</p>
-        <footer>Try it in <a href="yashOS/">yashOS</a>. Search for “Pomodoro timer,” open the result, then choose <strong>File → Edit App</strong> and ask for a longer break after every fourth session.</footer>
+        <h4>What happens after you open it</h4>
+        <p>The harder problem was letting the model keep working while I used the app. Replacing a document replaces its JavaScript state too. A nicer progress ring is a lousy trade for losing the last 20 minutes of a focus session.</p>
+        <p>I keep the running frame and the proposed version separate. The <a href="https://github.com/ykalani/postcardfolio/blob/main/yashOS/refine.js">background loop</a> starts six seconds after the first open. It asks for one change at a time, starting with an edge case, then layout, then keyboard and touch handling. Each pass starts from the latest candidate that passed startup checks. I leave 45 seconds between passes and pause after three unattended changes to limit API use.</p>
+        <figure class="drawing">
+          <div class="decision">Has anyone interacted with this version?</div>
+          <svg class="fork" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true"><path d="M150 2v8Q150 15 142 15H47Q39 15 39 22v10l-5-6m5 6 5-6M150 8q0 7 8 7h95q8 0 8 7v10l-5-6m5 6 5-6" fill="none" stroke="#884e31" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>
+          <ul><li><strong>Untouched</strong>Show the new version automatically. Retain the previous frame for Undo.</li>
+            <li><strong>In use</strong>Keep the session running. Offer Apply when the new frame is ready.</li></ul>
+          <figcaption><b>Version handoff</b> Finder receives an interaction signal. The contents of your keystrokes stay in the app.</figcaption>
+        </figure>
+        <p>Applying an update starts a new session. Undo brings back the preceding frame. I also stop background requests when you switch apps, minimize Finder or hide the tab. A manual fix takes priority and starts with the version you can see. Passing the startup check still says nothing about whether you’ll prefer the change.</p>
+        <footer>Try it in <a href="yashOS/">yashOS</a>. Search for “Pomodoro timer,” open the result, then use the <strong>Fix</strong> field to ask for a longer break after every fourth session.</footer>
       </article>
       <article class="paper-entry" id="shulker">
         <p class="entry-meta">December 17, 2026 &middot; Building Shulker</p>
@@ -128,18 +175,58 @@
         <p>I&rsquo;d want to see what&rsquo;s next to it. A <code>CMakeLists.txt</code> tells me I&rsquo;m in a CMake project. Then I&rsquo;d look inside the folder for <code>CMakeCache.txt</code>. Now I can explain who put those files there and what you&rsquo;ll have to run to get them back.</p>
         <p>That little investigation is one of the <a href="https://github.com/ykalani/shulker/blob/a02ac64f68a04c1b132e40915aacc8e7ad01c473/src/core/project-rules.ts">rules in Shulker</a>. It also explains why I ended up borrowing ideas from half a dozen cleanup tools. Each one answered a different question.</p>
 
-        <h4>Where the dashboard came from</h4>
+        <figure class="capture">
+          <div class="frames"><a href="assets/engineering/disk.png" aria-label="Enlarge screenshot · Shulker demo disk with Apps selected and a ranked list of applications"><img loading="lazy" decoding="async" src="assets/engineering/disk.png" width="964" height="664" alt="Shulker demo disk with Apps selected and a ranked list of applications"></a></div>
+          <figcaption>The demo volume has 460.5 GB in use. Apps account for 88.4 GB. Steam is the largest entry within that category. These are Shulker’s own demo frames rendered in a terminal emulator.</figcaption>
+        </figure>
+        <h4>One scan, two views of the disk</h4>
         <p>My <a href="https://github.com/ykalani/shulker/tree/23b059be0132b1cdf1a0cc547b5e5d103f0dc0b6">first version</a> was a Python app for Windows. You could drill into a folder, press Tab to switch to cleanup candidates and see what you might have to rebuild. I wanted to keep that short trip from &ldquo;what&rsquo;s taking up space?&rdquo; to &ldquo;what happens if I remove it?&rdquo; when I added macOS and Linux.</p>
         <p>The cross-platform version grew out of <a href="https://github.com/govijr/fix-storage">fix-storage</a>. Its borderless dashboard puts a strip of colored dots above the list. You can spot the biggest category before you&rsquo;ve read a single file size. I kept the dashboard and the code that animates those dots.</p>
+        <p>The <a href="https://github.com/ykalani/shulker/blob/a02ac64/src/ui/terminal.ts">dashboard</a> reads a snapshot of the scan. It needs both the totals that describe the volume and the individual entries you can drill into. I can change the selected category or expand the right pane without walking the disk again. The animation can redraw between scan updates for the same reason.</p>
+        <figure class="drawing">
+          <ol><li><strong>Scan</strong>Measure entries and group bytes by category.</li>
+            <li><strong>Store</strong>Combine the snapshot with the current selection.</li>
+            <li><strong>Terminal</strong>Draw the meter and fit both panes to the available cells.</li></ol>
+          <figcaption><b>Display path</b> The scanner works in bytes. The renderer works in columns and rows. Resizing the terminal changes the second calculation.</figcaption>
+        </figure>
+
         <p>The fun part was getting a pixel animation into a terminal. The character <code>&#x28f7;</code> is one Braille cell, with room for two columns of four dots. Shulker <a href="https://github.com/ykalani/shulker/blob/a02ac64f68a04c1b132e40915aacc8e7ad01c473/src/ui/terminal-meter.ts">samples eight points</a> in the original frame, turns on the dots that stand out from the background and averages their colors. Repeat that across the bar and the animation survives the trip, one character at a time.</p>
 
         <h4>What earns a place on the list</h4>
         <p>Kondo and Disco gave me the idea of recognizing a project by the files around it. For <code>node_modules</code>, Shulker looks for a neighboring <code>package.json</code>. A name as ordinary as <code>build</code> needs that second clue inside the folder. The tradeoff is deliberate. A perfectly disposable build directory with a missing cache file can slip through the scan.</p>
+        <p>I tried the CMake rule in a scratch directory. An empty <code>build</code> folder returned no label. Adding <code>CMakeLists.txt</code> beside it still returned no label. Only after I put <code>CMakeCache.txt</code> inside it did Shulker return <code>rebuildable</code>. Then I added an empty file named <code>data.vhdx</code> to stand in for a virtual disk. The final check rejected the whole candidate.</p>
+        <figure class="experiment" id="evidence">
+          <label><input type="checkbox" checked> CMakeLists.txt beside build/</label>
+          <label><input type="checkbox" checked> build/CMakeCache.txt</label>
+          <label><input type="checkbox"> build/data.vhdx</label>
+          <output class="result" aria-live="polite">Offer for review · Rebuildable CMake output</output>
+          <figcaption>Change the evidence in this simplified replay of the test. The file names are examples. This page never reads your disk.</figcaption>
+        </figure>
+        <p>That last case is why I separate recognition from measurement. Once a rule matches, the <a href="https://github.com/ykalani/shulker/blob/a02ac64/src/core/project-rules.ts">directory walk</a> switches to measuring the subtree. If a protected child makes the measurement incomplete, the parent can’t be offered as one removable unit. The walk also has a default budget of 100,000 directories. Hitting that limit can leave the list incomplete.</p>
         <p>Windows app caches called for a different rule. I drew on <a href="https://github.com/legostin/cull">cull</a> and <a href="https://github.com/vyrti/cleaner">cleaner</a> to keep a short list of known locations and protect sensitive paths. For VS Code, for example, I can point to <code>Code/Cache</code> and <code>Code/CachedData</code>. Going up one level would put the user&rsquo;s settings in scope.</p>
         <p>Then there&rsquo;s the evidence only you can interpret. I borrowed the idea of exclusions and Git context from <a href="https://github.com/dundee/gdu">gdu</a>. A local environment file and a generated cache can both be ignored by Git. One might be the only copy you have. Shulker shows that information during review and lets you exclude paths you want to keep.</p>
 
+        <h4>Why the totals don’t add up</h4>
+        <p>Suppose two rules report a 6 GB cache and a 2 GB folder inside it. A naïve sum promises 8 GB. Shulker <a href="https://github.com/ykalani/shulker/blob/a02ac64/src/core/cleanup-policy.ts">normalizes the paths</a>, keeps one entry per path and walks each entry’s parents. If an ancestor is already on the list, the child drops out. That leaves 6 GB to review. On Windows the figure describes logical file sizes. The change in free space can differ.</p>
+        <figure class="capture">
+          <div class="frames"><a href="assets/engineering/review.png" aria-label="Enlarge screenshot · Cleanup view showing eight candidates totaling 53.1 GB"><img loading="lazy" decoding="async" src="assets/engineering/review.png" width="964" height="664" alt="Cleanup view showing eight candidates totaling 53.1 GB"></a></div>
+          <figcaption>Pressing P changes the question. On the same demo disk, 53.1 GB made the review list. That number is much smaller than the volume’s used space.</figcaption>
+        </figure>
+        <p>In cleanup mode I filter out blocked entries before keeping the ten largest. If I took the first ten by size and filtered afterward, a protected folder could crowd a useful candidate out of the list.</p>
         <h4>Who actually does the cleanup?</h4>
-        <p>For ordinary folders, the operating system already knows how to undo a deletion. On Windows, Shulker asks the shell to recycle the selected folder and checks that Windows will honor the request. If the shell tries to switch to permanent deletion during that operation, Shulker cancels it.</p>
+        <figure class="capture">
+          <div class="frames"><a href="assets/engineering/confirm.png" aria-label="Enlarge screenshot · Shulker confirmation prompt for the selected huggingface cache"><img loading="lazy" decoding="async" src="assets/engineering/confirm.png" width="964" height="664" alt="Shulker confirmation prompt for the selected huggingface cache"></a></div>
+          <figcaption>Pressing D arms the highlighted path for four seconds. The yellow prompt asks for Y. This capture stops at the confirmation step on a demo disk.</figcaption>
+        </figure>
+        <p>The directory can change while I’m deciding. So the <a href="https://github.com/ykalani/shulker/blob/a02ac64/src/ui/store.ts">confirmation state</a> records a path, not just a row number. On confirmation the selection has to match. Shulker clears cached labels and checks the evidence again before handing the request to the cleanup code.</p>
+        <figure class="drawing">
+          <ol><li><strong>Review</strong>Select an item and press D.</li>
+            <li><strong>Confirm</strong>Press Y for that same path within four seconds.</li>
+            <li><strong>Recheck</strong>Re-read the evidence. Stop if eligibility changed.</li></ol>
+          <figcaption><b>Decision path</b> Rechecking reduces the time between a decision and a filesystem operation. It cannot lock an entire directory tree against concurrent changes.</figcaption>
+        </figure>
+
+        <p>The mode matters. The explicit <code>--cleanup</code> route uses the OS trash by default. Running <code>npm start</code> with no arguments in this version selects permanent cleanup. I use <code>--cleanup --dry-run</code> when testing because it lets me inspect the planned action without changing the disk. On the Windows recycle path, Shulker asks the shell to recycle the selected folder and checks that Windows will honor the request. If the shell tries to switch to permanent deletion during that operation, Shulker cancels it.</p>
         <p>Docker is the case that made the boundary especially clear. Two images can share a layer. Looking at the size of a directory on disk tells me very little about whether another image still needs it. Taking a cue from <a href="https://github.com/salamaashoush/sweeprs">sweeprs</a>, I left that decision to the tool that owns the data. Shulker checks that the Docker connection is local, then hands off to <code>docker image prune</code>. Docker asks for confirmation and reports how much space it reclaimed.</p>
         <p>That&rsquo;s the distinction I wanted the dashboard to make. The biggest patch of color tells you where to look first. The little file called <code>CMakeCache.txt</code> tells you why a folder is on the list at all.</p>
         <footer><a href="https://github.com/ykalani/shulker">Explore Shulker on GitHub</a> &middot; <a href="https://github.com/ykalani/shulker/releases/latest">Download for Windows</a></footer>
@@ -147,6 +234,7 @@
       <article class="paper-entry" id="branch">
         <p class="entry-meta">December 16, 2026 &middot; Building Postcardfolio</p>
         <h3>How I built six living postcards</h3>
+        <p>There are two clocks behind the six landscapes. One can spend seconds painting every leaf on my machine. The other has a fraction of a second to react when you scroll, resize a window or open a postcard. The biggest change I made was deciding which work belonged to each.</p>
         <p>There’s a button in the first version of my portfolio that says “Enjoy the view.” It hides my name, my bio, and every link I put on the page. I like that the first useful thing you could do with my website was make me disappear.</p>
         <p>On <a href="./">the homepage</a> now, put away the postcard and find the waterfall. Open the photo there. That’s me as a kid at Bridalveil Fall. The little white mark you clicked is 62 pixels tall in the painting. I spent an unreasonable amount of time getting those 62 pixels right.</p>
         <nav aria-label="Chapters" class="chapters"><a href="#part0">01  The postcard</a>
@@ -159,10 +247,21 @@
           <a href="#part7">08  Lake Louise</a>
           <a href="#part8">09  Between pages</a>
           <a href="#part9">10  Making it fast</a></nav>
+        <figure class="drawing">
+          <ol><li><strong>Before release</strong>Paint the guide and pack moving pieces into an atlas.</li>
+            <li><strong>First view</strong>Draw a finished WebP at the viewport crop.</li>
+            <li><strong>Live frames</strong>Restore the sprites and redraw the moving layer.</li></ol>
+          <figcaption><b>Rendering pipeline</b> Five routes share the scene painter. Yosemite has a dedicated loader and separately versioned foreground artwork.</figcaption>
+        </figure>
         <h4 id="part0">A postcard with two sides</h4>
         <p>I kept coming back to <a href="https://ronacher.eu/">Armin Ronacher’s site</a>. My notes on the reference have a specific instruction to look at it with the postcard put away. What’s left has to hold your attention.</p>
         <p>The <a href="https://github.com/ykalani/postcardfolio/blob/main/archive/postcard/index.html">first card</a> had a little mountain stamp drawn in SVG, an introduction on the front and a directory of links on the back. I archived the whole thing to work on Yosemite. For a while the site was just the view. Then a writing slip showed up at the bottom, and that little piece of paper grew into the navigation.</p>
         <p>The card came back with a portrait stamp and a flip side for profiles. A résumé link fits on a postcard. A long essay plainly doesn’t. For those pages I gave the paper one more dimension to grow in. Press the slip and a native HTML dialog opens. I measure both rectangles and animate the sheet from the slip’s width, height and distance from the bottom of the window. The browser handles focus while you read.</p>
+        <figure class="capture">
+          <div class="frames"><a href="assets/engineering/card.jpg" aria-label="Enlarge screenshot · The introductory postcard over Yosemite"><img loading="lazy" decoding="async" src="assets/engineering/card.jpg" width="1200" height="760" alt="The introductory postcard over Yosemite"></a>
+            <a href="assets/engineering/valley.jpg" aria-label="Enlarge screenshot · The same Yosemite view after the postcard is put away"><img loading="lazy" decoding="async" src="assets/engineering/valley.jpg" width="1200" height="760" alt="The same Yosemite view after the postcard is put away"></a></div>
+          <figcaption>One camera position, two interface states. Putting the card away hides a DOM element. The canvas underneath keeps running.</figcaption>
+        </figure>
         <p>On a phone that left me scrolling a narrow piece of paper inside another narrow piece of glass. At 650 pixels wide and below, the layout script moves the same block of text out of the dialog and into the page. You can scroll straight from the picture into the story. Rotate a tablet back across that boundary and the text moves back inside.</p>
         <h4 id="part1">The part I could write down</h4>
         <p>“More painterly” is a terrible bug report. A blurry photo and a mountain made of a dozen triangles both answer it. I got much better results working with coding agents once I could point to a specific mark and say what was wrong with it.</p>
@@ -223,13 +322,13 @@ if (rgbDistance(here, ahead) &gt; 105)
         <p>That point is where I started with the geometry. But first I needed a branch. The painting behind this page is a single 1600 &times; 1000 image. If I cut out a rectangle and turn it a few degrees, a little piece of Michigan sky goes along for the ride.</p>
         <h4>Cutting between the brushstrokes</h4>
         <p>Here&rsquo;s the rectangle at (1079, 270) in the painting. Slide the dividing line to the left to see which marks survive.</p>
-        <figure><canvas width="366" height="348" aria-label="Painted crop on the left and isolated blossoms on the right"></canvas>
+        <figure class="blossom-study"><canvas width="366" height="348" aria-label="Painted crop on the left and isolated blossoms on the right"></canvas>
         <label>Original / cutout <input type="range" value="50" aria-label="Original painting coverage"><output>50%</output></label></figure>
         <p>I score each pixel using four color comparisons. One of them is <code>clamp((red - green - 3) / 19)</code>. A difference of three or less scores zero. At twenty-two it reaches one. Multiplying the scores means any single zero rules out a petal.</p>
         <p>That also cuts away the twig holding everything together. So I draw an imaginary segment from the attachment point into the cluster and keep dark, fairly neutral pixels within 14 pixels of it. A three-pixel blur on the mask lets me recover the ragged edges from the original paint. Blurring the color itself would soften every brushstroke.</p>
         <h4>One nail and a little trigonometry</h4>
         <p>The gold cross below sits at (1402, 360) in the full image. I move the canvas origin there and draw the cutout at (-323, -90). Now the origin stays put through both a rotation and a horizontal shear. Try swinging the branch past the pale outline of its resting position.</p>
-        <figure><canvas width="500" height="440" aria-label="Moving blossom layer with a fixed gold pivot and a blue radius"></canvas>
+        <figure class="blossom-study"><canvas width="500" height="440" aria-label="Moving blossom layer with a fixed gold pivot and a blue radius"></canvas>
         <label>Bend <input type="range" min="-300" max="300" value="100" aria-label="Branch bend"><output></output></label></figure>
         <p>At a bend of one, the rotation is 0.065 radians. A mark 200 pixels from the pivot travels an arc of 200 &times; 0.065 = 13 pixels. A mark ten pixels away travels just 0.65. That difference gives me most of the feeling of flexibility for free.</p>
         <pre><code>ctx.translate(anchorX, anchorY)
@@ -253,7 +352,18 @@ stretch = 1 + sin(phase) * depth * .012</code></pre>
         <h4 id="part8">How a cloud crosses a page load</h4>
         <p>Click from one landscape to another and you’ll see clouds come in from the edges. There are two different web pages underneath that sweep. The first one is about to lose its canvas, its JavaScript and every cloud it just drew.</p>
         <p>The <a href="https://github.com/ykalani/postcardfolio/blob/main/ui/cloud-transition.js">curtain</a> uses four painted squares cut from one texture. The outgoing page takes 850 milliseconds for the first sweep and 450 for the second. Once the corners are covered it holds for another 60 milliseconds, saves the destination path in <code>sessionStorage</code> and follows the link.</p>
+        <figure class="capture">
+          <div class="frames"><a href="assets/engineering/cloud.jpg" aria-label="Enlarge screenshot · Clouds entering from the edges of the Yosemite page"><img loading="lazy" decoding="async" src="assets/engineering/cloud.jpg" width="1200" height="760" alt="Clouds entering from the edges of the Yosemite page"></a>
+            <a href="assets/engineering/paper.jpg" aria-label="Enlarge screenshot · Projects sheet open above Great Sand Dunes"><img loading="lazy" decoding="async" src="assets/engineering/paper.jpg" width="1200" height="760" alt="Projects sheet open above Great Sand Dunes"></a></div>
+          <figcaption>Leaving Yosemite for Projects. The cloud canvas belongs to the outgoing document. The paper sheet belongs to its successor.</figcaption>
+        </figure>
         <p>A tiny script in the next page’s head checks that path before the painting appears. A match means start covered. The new page consumes the flag and opens the clouds. If I paste the same URL into a fresh tab, there’s no flag. You get the view immediately.</p>
+        <figure class="drawing">
+          <ol><li><strong>Depart</strong>Cover the view and store the destination path.</li>
+            <li><strong>Check</strong>The new page compares its path with the stored one.</li>
+            <li><strong>Reveal</strong>Consume the flag. Open after the still painting is ready.</li></ol>
+          <figcaption><b>Navigation protocol</b> The reveal has an eight-second escape timer. A slow or failed image request shouldn’t leave the curtain closed forever.</figcaption>
+        </figure>
         <p>A screenshot taken a fraction of a second late can catch the reveal and make a perfectly good curtain look leaky. The useful instant to inspect is when the page declares itself covered. That’s when to read the transparency of the four corners.</p>
         <h4 id="part9">The leaves that cost me a frame</h4>
         <p>An early build made visitors wait five to ten seconds while it fetched a guide and painted the scene. Then it redrew thousands of bristled leaves every frame. The <a href="https://github.com/ykalani/postcardfolio/blob/main/LANDSCAPE_PLAYBOOK.md#10-performance-rules-that-came-from-real-failures">measurements from that build</a> put it around 14 frames per second. Worse, the foliage flickered. I was giving the tree a new set of leaves every time the wind blew.</p>
@@ -262,6 +372,16 @@ stretch = 1 + sin(phase) * depth * .012</code></pre>
 place in painting  (  84,  647)   212 × 94</code></pre>
         <p>Those two pairs of coordinates explain how a boat can begin below the bottom of a 1000-pixel painting. The first pair points into a completely different image. The slider in this essay uses that same file.</p>
         <p>The page puts the still painting on screen first. Then it fetches the atlas and the coordinates together. If that second request fails, the reader still gets a finished view. After caching, the browser measurements in my notes were around 16.7 milliseconds between callbacks. The painting has its own redraw limit, so that number describes how responsive the browser was.</p>
+        <h4>Testing the still frame on purpose</h4>
+        <p>In the <a href="https://github.com/ykalani/postcardfolio/blob/main/scenes/scene-painter.js">shared renderer</a>, the two visible canvases use the same crop. I take the larger of the width and height scale factors, then clamp the offset around each scene’s focal point. A kayak painted at one coordinate in the 1600 × 1000 scene has to land at that same coordinate on both layers when you rotate your phone.</p>
+        <figure class="drawing">
+          <div class="decision">Did the atlas and its metadata load?</div>
+          <svg class="fork" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true"><path d="M150 2v8Q150 15 142 15H47Q39 15 39 22v10l-5-6m5 6 5-6M150 8q0 7 8 7h95q8 0 8 7v10l-5-6m5 6 5-6" fill="none" stroke="#884e31" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>
+          <ul><li><strong>Valid pair</strong>Restore the cutouts from the atlas. Draw the motion canvas.</li>
+            <li><strong>Missing or invalid</strong>Keep the still canvas. Mark the scene static.</li></ul>
+          <figcaption><b>Failure path</b> I check the metadata version and scene ID before reconstructing a single sprite.</figcaption>
+        </figure>
+        <p>To check that split I blocked the motion atlas for Great Sand Dunes in Playwright. The page still showed the ridge and the Projects sheet, and the renderer reported <code>sceneLive = static</code>. With the atlas available, the same route reported <code>sceneLive = true</code>. A screenshot alone can’t tell those two outcomes apart, so my <a href="https://github.com/ykalani/postcardfolio/blob/main/scripts/check/landscapes.cjs">browser checks</a> also sample pixels on the moving canvas at different times.</p>
         <p>When I look at the old postcard now, the bit I’m happiest I kept is the option to put it away. There’s a small family photo in Yosemite, a pair of overlapping kayaks in Michigan and a pika that can move its head without lifting its feet. Those are the things I wanted someone to have time to find.</p>
         <footer><a href="#branch">Back to the beginning ↑</a> · <a href="credits.html">Photo credits</a> · <a href="https://github.com/ykalani/postcardfolio">Browse the source</a></footer>
       </article>
@@ -277,7 +397,7 @@ place in painting  (  84,  647)   212 × 94</code></pre>
         paint.drawImage(image,0,0,1600,1000)
         const {layer}=paintedFoliage(source,paint.getImageData(0,0,1600,1000).data,1600,
           {kind:'blossom',x:1079,y:270,w:366,h:348,anchorX:1402,anchorY:360})
-        const [crop,swing]=document.querySelectorAll('#branch figure:not([data-study],.plate)')
+        const [crop,swing]=document.querySelectorAll('#branch .blossom-study')
         function study(fig,draw){
           const canvas=fig.querySelector('canvas'), ctx=canvas.getContext('2d')
           const slider=fig.querySelector('input')
@@ -317,5 +437,6 @@ place in painting  (  84,  647)   212 × 94</code></pre>
     </div>
   </dialog>
   <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link>home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link>writing</a><a href="tech-blog" data-cloud-link aria-current="page">tech blog</a><a href="bookshelf" data-cloud-link>bookshelf</a></nav>
+  <dialog id="photo-viewer" aria-label="Enlarged screenshot"><button type="button">Close ×</button><img alt=""></dialog>
 </body>
 </html>
