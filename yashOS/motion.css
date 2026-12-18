@@ -1,0 +1,26 @@
+/* Keep the window paintable only during its flight back into the Dock. */
+main[hidden].departing {display:grid!important;pointer-events:none}
+footer button:hover img {transform:none}
+@media (prefers-reduced-motion:no-preference) {
+  footer {transition:bottom .24s cubic-bezier(.2,.7,.2,1)}
+  footer button :is(img,.app-icon) {
+    transition:transform .22s cubic-bezier(.2,.8,.35,1.25);
+    transform-origin:50% 72%;
+  }
+  @media (hover:hover) {
+    footer:has(button:hover) {bottom:16px}
+    footer button:has(+ button:hover) :is(img,.app-icon), footer button:hover + button :is(img,.app-icon) {
+      transform:translateY(-1px) scale(1.045);
+    }
+    footer button:hover :is(img,.app-icon) {transform:translateY(-2px) scale(1.12)}
+    footer button:active :is(img,.app-icon) {transform:scale(.95)}
+  }
+  @media(max-height:620px) {
+    footer:has(button:hover) {bottom:6px}
+  }
+  nav {animation:menu-in .15s ease-out}
+  #library button,aside button {transition:background-color .14s}
+  #windows iframe:not([hidden]),#library:not([hidden]) {animation:reveal-pane .2s ease-out}
+  @keyframes menu-in {from {opacity:0;transform:translateY(-3px) scale(.985)}}
+  @keyframes reveal-pane {from {opacity:.45;transform:translateY(4px)}}
+}

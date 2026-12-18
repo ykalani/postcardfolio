@@ -14,15 +14,14 @@ module.exports = async function forge(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   const fail = status => res.writeHead(status).end();
   const groq = process.env.GROQ_API_KEY?.trim().replace(/(?:\\[nr])+$/, '').trim();
-  const key = (process.env.GEMINI_API_KEY || process.env.app_forge || '').trim();
   if (req.method === 'GET') {
     res.setHeader('Content-Type', 'application/json');
-    return res.end(JSON.stringify({configured:Boolean(groq || key), provider:groq ? "GPT-OSS 120B" : key ? "Gemini" : null}));
+    return res.end(JSON.stringify({configured:Boolean(groq), provider:groq ? "GPT-OSS 120B" : null}));
   }
   if (req.method !== 'POST') return fail(405);
   if (!req.headers['content-type']?.startsWith('application/json') ||
       (req.headers.origin && !['http://' + req.headers.host, 'https://' + req.headers.host].includes(req.headers.origin))) return fail(403);
-  if (!groq && !key) return fail(503);
+  if (!groq) return fail(503);
   let body = req.body;
   try {
     if (body === undefined) {
@@ -45,26 +44,12 @@ module.exports = async function forge(req, res) {
   const controller = new AbortController();
   res.once('close', () => controller.abort());
   try {
-    const {requestApp, requestGroq} = await import('../yashOS/live.js');
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(110000)]);
-    let response;
-    if (groq) {
-      try {
-        response = await requestGroq(groq, query, previous, signal);
-      } catch (error) {
-        if (!key || signal.aborted) throw error;
-      }
-    }
-    // Never mix two streams or retry a cancelled request.
-    if (!response || (key && [401,403,413,429,500,502,503,504].includes(response.status))) {
-      await response?.body?.cancel();
-      response = await requestApp(key, query, previous, signal, process.env.GEMINI_MODEL);
-    }
+    const {requestGroq} = await import('../yashOS/live.js');
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(9500)]);
+    const response = await requestGroq(groq, query, previous, signal);
     if (!response.ok) {
-      const {error} = await response.json().catch(() => ({}));
-      const reason = error?.details?.find(d => d.reason)?.reason;
-      console.error('Forge upstream', response.status,
-        /^[A-Z_]+$/.test(reason) ? reason : 'NO_REASON');
+      await response.body?.cancel();
+      console.error('Forge upstream', response.status);
       return fail([400,401,403,413,429].includes(response.status) ? response.status : 502);
     }
     res.setHeader('Content-Type','text/event-stream; charset=utf-8');

@@ -1,10 +1,11 @@
-﻿import {requestApp, readApp, preview, modelName} from './live.js';
+﻿import {readApp, preview, symbols} from './live.js';
+import './motion.js';
 
 const $ = selector => document.querySelector(selector);
-const main = $('main'), input = $('#build input'), dialog = $('dialog');
-const status = $('main output'), run = $('#run'), password = $('#connect input');
+const main = $('main'), input = $('#build input');
+const status = $('main output'), run = $('#run');
 let editing = false;
-let key = '', hosted = false, active, job, connecting;
+let active, job;
 const clock = () => {
   $('time').textContent = new Date().toLocaleString('en-US', {
     ...(innerWidth >= 600 && {weekday:'short',month:'short',day:'numeric'}),
@@ -13,51 +14,6 @@ const clock = () => {
 };
 clock();
 setInterval(clock, 10000);
-
-function connection() {
-  $('#connection').title = key ? 'Personal key' : hosted || 'Connect Gemini';
-  $('#connection').classList.toggle('ready', Boolean(key || hosted));
-  $('#disconnect').hidden = !key;
-  $('#mode').textContent = key ? 'Using your personal key.' : hosted ?
-    'This site provides ' + hosted + ' access. You can also use your own key.' :
-    'This site has no shared key. Connect your own to generate apps.';
-}
-const ready = fetch('/api/forge', {cache:'no-store',signal:AbortSignal.timeout(6000)})
-  .then(r => r.json()).then(data => { hosted = data.configured && data.provider; })
-  .catch(() => {}).finally(connection);
-function settings() {
-  connection();
-  $('#connect output').textContent = '';
-  dialog.showModal();
-  password.focus();
-}
-$('#connection').onclick = $('#settings').onclick = settings;
-$('#cancel').onclick = () => dialog.close();
-$('#disconnect').onclick = () => { key = ''; connection(); dialog.close(); };
-dialog.onclose = () => { password.value = ''; connecting?.abort(); };
-$('#connect').onsubmit = async e => {
-  e.preventDefault();
-  if (connecting) return;
-  const value = password.value.trim();
-  const message = $('#connect output');
-  connecting = new AbortController();
-  message.textContent = 'Checking access…';
-  try {
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelName, {
-      headers:{'x-goog-api-key':value}, cache:'no-store',
-      signal:AbortSignal.any([connecting.signal, AbortSignal.timeout(12000)])
-    });
-    if (!response.ok) throw Error();
-    if (!dialog.open) return;
-    key = value;
-    connection();
-    dialog.close();
-    status.textContent = 'Connected to Gemini for this session.';
-    input.focus();
-  } catch {
-    message.textContent = 'Could not verify access. Check your connection and Gemini key.';
-  } finally { connecting = null; }
-};
 
 function center() { main.style.removeProperty('left'); main.style.removeProperty('top'); }
 function show() {
@@ -68,25 +24,20 @@ function show() {
   else input.blur();
 }
 const apps = [];
-const icons = [
-  ['Calculator', /calcul|counter|math|budget|finance/i],
-  ['Calendrier', /calendar|clock|timer|date|schedule/i],
-  ['Apple_Music', /music|sound|audio|piano/i],
-  ['Notes', /note|list|todo|task|text|write/i],
-  ['Safari', /map|weather|travel|search/i],
-  ['Launchpad', /game|play|puzzle/i],
-  ['settings_1', /tool|convert|setting/i]
-];
-function addApp(title) {
-  const available = icons.filter(([icon]) => !apps.some(app => app.icon === icon));
-  const pool = available.length ? available : icons;
-  const [icon] = icons.find(([,pattern]) => pattern.test(title)) || pool[apps.length % pool.length];
+const titleOf = html => html.match(/<title\b[^>]*>([^<]+)<\/title>/i)?.[1].trim().slice(0,60);
+function symbolFor(html, title) {
+  const key = html.match(/<html\b[^>]*?\sdata-icon=["']?([a-z]+)/i)?.[1].toLowerCase();
+  if (Object.hasOwn(symbols,key)) return symbols[key];
+  return title.match(/[\p{L}\p{N}]+/gu)?.slice(0,2).map(word => Array.from(word)[0]).join('').toUpperCase() || '✦';
+}
+
+function addApp(symbol) {
   const frame = document.createElement('iframe');
   frame.sandbox = 'allow-scripts';
   frame.referrerPolicy = 'no-referrer';
   frame.hidden = true;
   $('#windows').append(frame);
-  const app = {frame,icon};
+  const app = {frame};
   frame.onload = () => {
     app.loaded = true;
     if (app === active && !main.hidden && document.activeElement !== input) frame.focus();
@@ -94,10 +45,11 @@ function addApp(title) {
   apps.push(app);
   for (const [id,parent] of [['dock','footer'],['shortcut','#library']]) {
     const button = document.createElement('button');
-    const image = new Image();
-    image.src = 'assets/macOS/' + icon + '.png';
-    image.alt = '';
-    button.append(image);
+    const tile = document.createElement('b');
+    tile.className = 'app-icon';
+    tile.setAttribute('aria-hidden','true');
+    tile.textContent = symbol;
+    button.append(tile);
     button.onclick = () => selectApp(app);
     $(parent).append(button);
     app[id] = button;
@@ -115,6 +67,7 @@ window.addEventListener('message', event => {
 
 function selectApp(app, folder = 'Applications', result = null) {
   job?.abort();
+  main.classList.remove('searching');
   active = app;
   main.classList.toggle('preview', Boolean(active));
   editing = false;
@@ -130,7 +83,8 @@ function selectApp(app, folder = 'Applications', result = null) {
   $('#create').classList.toggle('selected', !active && !recent && !result);
   $('#recent').classList.toggle('selected', recent);
   $('#bar strong').textContent = app?.frame.title || folder;
-  $('#edit').disabled = $('#save').disabled = !active;
+  $('#pin').disabled = $('#edit').disabled = $('#save').disabled = !active;
+  $('#pin').textContent = active?.dock.hidden ? 'Add to Dock' : 'Remove from Dock';
   $('#back').disabled = !active && !recent && !result;
   $('#view').hidden = Boolean(active);
 
@@ -148,6 +102,11 @@ function selectApp(app, folder = 'Applications', result = null) {
 }
 function reset() { selectApp(null); }
 $('#recent').onclick = () => selectApp(null,'Recents');
+$('#pin').onclick = () => {
+  active.dock.hidden = !active.dock.hidden;
+  $('#pin').textContent = active.dock.hidden ? 'Add to Dock' : 'Remove from Dock';
+  if (!active.dock.hidden) active.dock.scrollIntoView({block:'nearest',inline:'nearest'});
+};
 $('#edit').onclick = () => {
   editing = true;
   input.placeholder = 'Describe a change';
@@ -187,7 +146,7 @@ document.addEventListener('click', e => {
   });
 });
 document.addEventListener('keydown', e => {
-  if (dialog.open) return;
+
   if (e.key === 'Escape' && (job || editing)) { job?.abort(); editing = false; input.placeholder = 'Search'; }
   if (e.key === 'Escape') document.querySelectorAll('details').forEach(menu => menu.open = false);
   if (!e.metaKey && !e.ctrlKey) return;
@@ -213,31 +172,38 @@ $('#build').onsubmit = async e => {
   if (job) { job.abort(); return; }
   const query = input.value.trim();
   if (!query) return;
-  await ready;
-  if (job || dialog.open) return;
-  if (!key && !hosted) return settings();
   const revision = editing && active;
   const html = revision ? active.html : '';
   const controller = job = new AbortController();
-  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(115000)]);
+  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(9500)]);
+  const badge = $('#finding b');
+  badge.textContent = '🔍';
   main.classList.add('searching');
   input.readOnly = true;
   run.title = 'Cancel search';
   run.setAttribute('aria-label',run.title);
   status.textContent = revision ? 'Updating app…' : 'Searching this Mac…';
   try {
-    const response = await (key ? requestApp(key, query, html, signal) : fetch('/api/forge', {
+    const response = await fetch('/api/forge', {
       method:'POST',signal,headers:{'Content-Type':'application/json'},
       body:JSON.stringify({query, previous:html})
-    }));
-    const result = await readApp(response, () => {});
+    });
+    let named = false;
+    const result = await readApp(response, (_, head) => {
+      if (named) return;
+      const name = titleOf(head);
+      if (!name) return;
+      named = true;
+      badge.textContent = symbolFor(head, name);
+      status.textContent = (revision ? 'Updating ' : 'Building ') + name + '…';
+    });
     signal.throwIfAborted();
-    const baseTitle = result.match(/<title\b[^>]*>([^<]+)<\/title>/i)?.[1].trim().slice(0,60) || query.slice(0,60);
+    const baseTitle = titleOf(result) || query.slice(0,60);
     let title = baseTitle;
     for (let n = 2; apps.some(item => item !== revision && item.frame.title === title); n++) {
       title = baseTitle + ' ' + n;
     }
-    const app = revision || addApp(title);
+    const app = revision || addApp(symbolFor(result,title));
     if (!revision) app.query = query;
     app.opened = Date.now();
     app.html = result;
@@ -250,7 +216,7 @@ $('#build').onsubmit = async e => {
     if (revision) selectApp(app);
     else selectApp(null,'Search Results',app);
   } catch (err) {
-    if (!controller.signal.aborted) status.textContent = signal.aborted ? 'Generation timed out. Try a smaller app.' : err.message;
+    if (!controller.signal.aborted) status.textContent = signal.aborted ? 'Search took too long. Press Return to retry.' : err.message;
     else status.textContent = '';
   } finally {
     job = null;

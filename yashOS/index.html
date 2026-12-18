@@ -7,6 +7,7 @@
   <title>Finder · yashOS</title>
   <link rel="icon" href="assets/macOS/Finder.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <header>
@@ -17,13 +18,13 @@
   <details><summary>File</summary><nav>
     <button id="new">New Search <kbd>⌘ N</kbd></button>
     <button id="edit" disabled>Edit App</button>
+    <button id="pin" disabled>Remove from Dock</button>
     <button id="save" disabled>Download HTML</button>
     <a href="/projects">Back to Projects</a>
   </nav></details>
   <details><summary>Window</summary><nav>
     <button id="min">Minimize</button><button id="zoom">Zoom</button><button id="restore">Bring to Front</button>
   </nav></details>
-  <button id="settings" aria-label="Connection settings" title="Connection settings"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><rect x="1" y="2" width="18" height="6" rx="3"/><rect x="1" y="12" width="18" height="6" rx="3"/><circle cx="5" cy="5" r="1"/><circle cx="15" cy="15" r="1"/></svg></button>
   <time></time>
 </header>
 <main>
@@ -52,22 +53,14 @@
     </section>
     <div id="library" hidden></div>
     <div id="windows"></div>
+    <div id="finding" aria-hidden="true">
+      <div class="files"><div></div><div></div><div><b></b></div></div>
+    </div>
     <output aria-live="polite"></output>
-    <div id="info"><span>0 items</span><button id="connection" title="Connection settings" aria-label="Connection settings"><i></i></button></div>
+    <div id="info"><span>0 items</span><span>yashOS</span></div>
   </div>
 </main>
 <footer aria-label="Dock"><button id="forge" title="Finder" aria-label="Open Finder"><img src="assets/macOS/Finder.png" width="60" height="60" alt=""></button></footer>
-<dialog>
-  <form id="connect">
-    <h2>Connection settings</h2>
-    <p id="mode"></p>
-    <p>Your personal key goes directly to Google. It stays in memory until you disconnect or reload. Usage counts toward your Google project.</p>
-    <label>Gemini API key<input type="password" autocomplete="off" spellcheck="false" required></label>
-    <a target="_blank" rel="noreferrer" href="https://aistudio.google.com/apikey">Get a key in Google AI Studio ↗</a>
-    <output></output>
-    <div class="row"><button type="button" id="disconnect" hidden>Disconnect</button><button id="cancel" type="button">Cancel</button><button class="primary">Connect</button></div>
-  </form>
-</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>

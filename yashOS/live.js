@@ -1,24 +1,24 @@
-﻿export const modelName = 'gemini-3.5-flash-lite';
-const instruction = `You power a Finder where every search reveals a working app. Interpret even a single word, question or unusual idea as a request for an interactive browser app about that subject. For a named product, build an original local tool with the relevant functionality. Return an app even for vague queries. Output only one complete HTML document from <!doctype html> to </html>, without markdown. Give it a short title. Use inline CSS and plain JS, responsive from 300px, system fonts and accessible controls. Implement functional interactions and realistic initial state. Use canvas or inline SVG for graphics. Use a polished design appropriate to the request. No imports, network, external assets, navigation, storage, secrets or privileged APIs. Use in-memory data. Label simulated data clearly. If a server is required build a working local prototype.`;
+﻿export const symbols = {
+  calculator:'🧮', money:'💰', clock:'⏱️', calendar:'📅', music:'🎵', drawing:'🎨',
+  camera:'📷', game:'🎮', puzzle:'🧩', dice:'🎲', sports:'🏀', fitness:'🏋️',
+  notes:'📝', tasks:'✅', books:'📚', code:'💻', chart:'📊', science:'🔬',
+  space:'🪐', map:'🗺️', travel:'✈️', weather:'🌤️', plants:'🌱', animals:'🐾',
+  food:'🍳', sound:'🎧', tools:'🛠️', search:'🔎', messages:'💬', design:'✏️'
+};
 
-export function requestApp(key, query, previous, signal, model = modelName) {
-  const contents = [];
-  if (previous) contents.push(
-    {role:'user', parts:[{text:'Here is the previous app.'}]},
-    {role:'model', parts:[{text:previous}]}
-  );
-  contents.push({role:'user', parts:[{text:query}]});
-  return fetch('https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(model) + ':streamGenerateContent?alt=sse', {
-    method:'POST', signal,
-    headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
-    body:JSON.stringify({systemInstruction:{parts:[{text:instruction + ' Finish within 12000 tokens.'}]},contents,
-      generationConfig:{maxOutputTokens:16384}})
-  });
+function instruction(previous) {
+  const goal = previous
+    ? 'Revise the supplied app according to the last message. Preserve its working features, identity and layout unless the user requests changes.'
+    : 'Turn a Finder search into an immediately useful interactive app. Infer a concrete activity even from one word. For example, "moon" could be a phase explorer with a date scrubber. Honor explicit details first.';
+  return `${goal}
+Choose one core activity and make it work end to end. Open directly into a usable state with relevant sample data or a playable scene. Make the primary action obvious and give immediate visible feedback. Implement every visible control. Handle empty input and allow reset where appropriate.
+Tailor the layout, typography, color and illustration to the subject. Give the actual workspace most of the screen. Avoid landing pages, generic dashboard cards, fake navigation and placeholder text. Use fluid sizing from 300px wide, readable contrast, labeled controls and touch and keyboard input.
+Use plain inline CSS and JS, canvas or inline SVG. Bind events after markup. No network, external assets, imports, storage, navigation or privileged APIs. Keep state in memory. Label simulated data. For services or named products create an original working local prototype.
+Return only one complete HTML document, without markdown. Start with <!doctype html><html data-icon="KEY"><head><title>Short name</title>. Choose KEY from ${Object.keys(symbols).join(', ')} or use initials if none fit. Aim for 1200–1800 tokens. Simplify secondary features to finish the script and close </html>.`;
 }
 
 export function requestGroq(key, query, previous, signal) {
-  const messages = [{role:'system', content:instruction + ' Keep the complete app under 3200 tokens.'}];
+  const messages = [{role:'system', content:instruction(previous)}];
   if (previous) messages.push(
     {role:'user', content:'Here is the previous app.'},
     {role:'assistant', content:previous}
@@ -28,7 +28,7 @@ export function requestGroq(key, query, previous, signal) {
     method:'POST', signal,
     headers:{Authorization:'Bearer ' + key, 'Content-Type':'application/json'},
     body:JSON.stringify({model:'openai/gpt-oss-120b', messages, stream:true,
-      reasoning_effort:'low', include_reasoning:false, max_completion_tokens:4096})
+      reasoning_effort:'low', include_reasoning:false, max_completion_tokens:3072})
   });
 }
 
@@ -36,11 +36,11 @@ export async function readApp(response, progress) {
   if (!response.ok) {
     throw Error(({
       400:'Check your request and try again.',
-      401:'The provider rejected the API key. Check connection settings.',
+      401:'Groq rejected the server key.',
       403:'Access denied. Check model permissions.',
       413:'This app is too large to revise. Try a smaller app.',
-      429:'Generation limit reached. Try again later or use a personal key.',
-      503:'Connect a provider to generate your app.'
+      429:'Generation limit reached. Try again later.',
+      503:'App generation is unavailable.'
     })[response.status] || 'Generation failed. Please retry.');
   }
   let raw = '', pending = '';
@@ -50,17 +50,12 @@ export async function readApp(response, progress) {
     if (!data || data === '[DONE]') return;
     const event = JSON.parse(data);
     const choice = event.choices?.[0];
-    const candidate = event.candidates?.[0];
-    if ((choice?.finish_reason && choice.finish_reason !== 'stop') || event.error || event.promptFeedback?.blockReason ||
-        (candidate?.finishReason && candidate.finishReason !== 'STOP')) {
+    if ((choice?.finish_reason && choice.finish_reason !== 'stop') || event.error) {
       throw Error('Generation stopped early. Try a simpler prompt.');
     }
     if (choice?.delta?.content) raw += choice.delta.content;
-    for (const part of candidate?.content?.parts || []) {
-      if (!part.thought && part.text) raw += part.text;
-    }
     if (raw.length > 160000) throw Error('App too large. Try a smaller request.');
-    progress(raw.length);
+    progress(raw.length, raw.slice(0,512));
   }
   for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
     const lines = (pending + chunk).split('\n');

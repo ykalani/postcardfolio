@@ -11,29 +11,41 @@ async function check(browser, width) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.name));
   page.setDefaultTimeout(8000);
-  if (!live) await page.route('**/api/forge', route => {
-    if (route.request().method() === 'GET') return route.fulfill({json:{configured:true,provider:'GPT-OSS 120B'}});
+  if (!live) await page.route('**/api/forge', async route => {
     const {query,previous} = route.request().postDataJSON();
+    if (query === 'Timeout') return;
+    if (!previous) await new Promise(resolve => setTimeout(resolve, 850));
     const title = previous ? 'Updated' : query;
-    const content = '<html><title>' + title + '</title><body><button onclick="this.textContent++">0</button>' +
+    const content = '<html data-icon="calculator"><title>' + title + '</title><body><button onclick="this.textContent++">0</button>' +
       '<script>localStorage.setItem("step",1);document.onkeydown=e=>{if(e.key==="ArrowUp")document.querySelector("button").click()}</script></body></html>';
     return route.fulfill({contentType:'text/event-stream',body:'data: '+JSON.stringify({choices:[{delta:{content}}]})+'\n\ndata: [DONE]\n\n'});
   });
   await page.goto(base + '/yashOS/');
   const dock = page.locator('footer button');
   const frame = page.frameLocator('iframe:visible');
-  await page.locator('#connection.ready').waitFor();
+  await page.locator('#build input').waitFor();
+  await page.waitForTimeout(320);
   await shot('start');
   assert.equal(await dock.count(),1);
   async function generate(prompt, edit = false) {
     await page.locator('#build input').fill(prompt);
     const response = page.waitForResponse(r => r.url().endsWith('/api/forge') && r.request().method()==='POST',{timeout:60000});
+    const start = Date.now();
     await page.locator('#build input').press('Enter');
+    if (!live && !edit) {
+      await page.locator('#finding').waitFor();
+      await shot('finding');
+      await page.waitForTimeout(280);
+      await shot('moving');
+    }
     assert.equal((await response).status(),200);
     await page.waitForFunction(()=>!document.querySelector('#build input').readOnly,null,{timeout:60000});
+    if (live) console.log('Search took',Date.now()-start,'ms');
     assert.equal(await page.locator('main output').innerText(),'');
     if (!edit) {
       await page.locator('#library button:visible').waitFor();
+      await page.waitForTimeout(320);
+      if (!live) assert.equal(await page.locator('#library button:visible .app-icon').innerText(),'🧮');
       await shot('result');
       if (width === 390) await page.locator('#library button:visible').click();
       else await page.keyboard.press('Enter');
@@ -59,6 +71,12 @@ async function check(browser, width) {
     await page.locator('#edit').click();
     await generate('Edit',true);
     assert.equal(await dock.count(),3);
+    await page.locator('summary').first().click();
+    await page.locator('#pin').click();
+    assert.equal(await page.locator('footer button:visible').count(),2);
+    await page.locator('summary').first().click();
+    await page.locator('#pin').click();
+    assert.equal(await page.locator('footer button:visible').count(),3);
     await dock.nth(1).click();
     assert.equal(await button.innerText(),'2');
     await dock.first().click();
@@ -66,8 +84,32 @@ async function check(browser, width) {
     await page.locator('#view').click();
     assert.equal(await page.locator('#library.list button').count(),2);
     await page.locator('[title="Minimize"]').click();
+    await page.waitForTimeout(140);
+    await shot('minimizing');
+    await page.locator('main').waitFor({state:'hidden'});
     await dock.nth(2).click();
     assert.equal(await button.innerText(),'0');
+    if (width === 1280) {
+      await page.locator('#build input').fill('Timeout');
+      await page.evaluate(() => {
+        const field = document.querySelector('#build input');
+        const observer = new MutationObserver(() => {
+          if (field.readOnly) performance.mark('search-start');
+          else {
+            performance.measure('search-wait','search-start');
+            observer.disconnect();
+          }
+        });
+        observer.observe(field,{attributeFilter:['readonly']});
+      });
+      await page.locator('#build input').press('Enter');
+      await page.getByText(/Search took too long/).waitFor({timeout:10500});
+      const elapsed = await page.evaluate(() => performance.getEntriesByName('search-wait')[0].duration);
+      console.log('Stalled search stopped after',elapsed,'ms');
+      assert.ok(elapsed <= 10000);
+      assert.equal(await dock.count(),3);
+      assert.equal(await page.locator('#build input').isEditable(),true);
+    }
   }
   assert.deepEqual(errors,[]);
   console.log(width, 'counter incremented twice, Dock entries:', await dock.count());
