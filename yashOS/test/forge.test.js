@@ -74,7 +74,8 @@ test('fruit swipe searches get viewport and collision guidance in one request', 
   const upstream = t.mock.method(globalThis,'fetch',(_,init)=>{
     const {messages} = JSON.parse(init.body);
     assert.match(messages[0].content,/372 × 557/);
-    assert.match(messages[0].content,/whole segment/);
+    assert.match(messages[0].content,/segment from the previous point/);
+    assert.match(messages[0].content,/1\.07-3\.45\*t\*\(1-t\)/);
     assert.match(messages[0].content,/pointer capture/);
     return new Response();
   });
