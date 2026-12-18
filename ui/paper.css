@@ -40,3 +40,4 @@ body:has(.paper-sheet[open]) .scene-nav::after{animation:paper-curl-away .5s cub
 .article-return {display:inline-block;margin-bottom:22px;font:italic 16px Georgia,serif}
 #articles ~ .paper-entry:focus {outline-offset:8px;outline-color:#86745466}
 #articles ~ .paper-entry h3 {font-size:clamp(32px,5vw,52px);letter-spacing:-.035em;line-height:1.06}
+@media(max-width:650px){#articles ~ .paper-entry,#paper-title:has(~ #articles){scroll-margin-top:52px}}
