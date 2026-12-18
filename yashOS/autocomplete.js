@@ -22,7 +22,8 @@ export function autocomplete(input, recentSearches) {
 
   function suggest() {
     dismiss();
-    const query = input.value.trim().toLowerCase();
+    const typed = input.value;
+    const query = typed.trim().toLowerCase();
     const recent = recentSearches();
     if (!recent || !query) return;
     const matches = new Map();
@@ -31,7 +32,7 @@ export function autocomplete(input, recentSearches) {
       if (key !== query && key.includes(query) && !matches.has(key)) matches.set(key, text);
     }
     const results = [...matches].sort(([a], [b]) => a.indexOf(query) - b.indexOf(query)).slice(0, 4);
-    if (!results.length) return;
+    results.unshift([query, typed]);
     list.replaceChildren();
     for (const [key, text] of results) {
       const option = document.createElement('li');
@@ -75,9 +76,9 @@ export function autocomplete(input, recentSearches) {
     } else if (!list.hidden && key === 'Escape') {
       event.preventDefault();
       dismiss();
-    } else if (!list.hidden && ((key === 'Tab' && !event.shiftKey) || (key === 'Enter' && selected >= 0))) {
+    } else if (!list.hidden && ((key === 'Tab' && !event.shiftKey && (selected >= 0 || list.children.length > 1)) || (key === 'Enter' && selected >= 0))) {
       event.preventDefault();
-      accept(list.children[Math.max(0, selected)], key === 'Enter');
+      accept(list.children[selected >= 0 ? selected : 1], key === 'Enter');
     }
   });
   return dismiss;
