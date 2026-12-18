@@ -20,7 +20,7 @@ footer button:hover img {transform:none}
   }
   nav {animation:menu-in .15s ease-out}
   #library button,aside button {transition:background-color .14s}
-  #windows iframe:not([hidden]),#library:not([hidden]) {animation:reveal-pane .2s ease-out}
+  #windows iframe:not([inert]),#library:not([hidden]) {animation:reveal-pane .2s ease-out}
   @keyframes menu-in {from {opacity:0;transform:translateY(-3px) scale(.985)}}
   @keyframes reveal-pane {from {opacity:.45;transform:translateY(4px)}}
 }

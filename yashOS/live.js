@@ -12,8 +12,9 @@ function instruction(previous) {
     : 'Turn a Finder search into an immediately useful interactive app. Infer a concrete activity even from one word. For example, "moon" could be a phase explorer with a date scrubber. Honor explicit details first.';
   return `${goal}
 Choose one core activity and make it work end to end. Open directly into a usable state with relevant sample data or a playable scene. Make the primary action obvious and give immediate visible feedback. Implement every visible control. Handle empty input and allow reset where appropriate.
+For games, use original art and names. Start play on user input, support touch and keyboard where applicable, and include restart. Convert pointer positions using the canvas bounding rectangle and drawing buffer size. Use one animation loop, pause when out of view and cap elapsed time per frame.
 Tailor the layout, typography, color and illustration to the subject. Give the actual workspace most of the screen. Avoid landing pages, generic dashboard cards, fake navigation and placeholder text. Use fluid sizing from 300px wide, readable contrast, labeled controls and touch and keyboard input.
-Use plain inline CSS and JS, canvas or inline SVG. Bind events after markup. No network, external assets, imports, storage, navigation or privileged APIs. Keep state in memory. Label simulated data. For services or named products create an original working local prototype.
+Use plain inline CSS and JS, canvas or inline SVG. Put scripts at the end of body. Initialize state before calling any functions, use explicit DOM selectors and avoid global variable names. Guard canvas dimensions against zero and handle resizing. No network, external assets, imports, storage, navigation, eval, dialogs or privileged APIs. Keep state in memory. Label simulated data. For services or named products create an original working local prototype.
 Return only one complete HTML document, without markdown. Start with <!doctype html><html data-icon="KEY"><head><title>Short name</title>. Choose KEY from ${Object.keys(symbols).join(', ')} or use initials if none fit. Aim for 1200–1800 tokens. Simplify secondary features to finish the script and close </html>.`;
 }
 
@@ -71,8 +72,15 @@ export async function readApp(response, progress) {
 }
 
 // Keep sandboxed apps that expect Web Storage working without granting origin access.
-function setupPreview() {
-  const report = () => parent.postMessage('forge-script-error', '*');
+function setupPreview(lineOffset) {
+  let reported = false;
+  function report(event) {
+    if (reported) return;
+    reported = true;
+    const name = (event.error || event.reason)?.name || 'Error';
+    const line = Math.max(0, (event.lineno || 0) - lineOffset);
+    parent.postMessage({type:'forge-script-error', name, line}, '*');
+  }
   addEventListener('error', report);
   addEventListener('unhandledrejection', report);
   for (const name of ['localStorage','sessionStorage']) {
@@ -89,7 +97,8 @@ function setupPreview() {
 }
 
 export function preview(html, embedded = false) {
+  const setup = setupPreview.toString();
   return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">` +
-    (embedded ? '<script>(' + setupPreview.toString() + ')()</script>' : '') +
+    (embedded ? '<script>(' + setup + ')(' + (setup.split('\n').length - 1) + ')</script>' : '') +
     html.replace(/^<!doctype html>/i,'');
 }

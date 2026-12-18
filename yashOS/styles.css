@@ -68,8 +68,13 @@ body:not(.closed) #forge:after,footer button.selected:after{visibility:visible}
 input{display:block;width:100%;border:1px solid #bbb;padding:9px;margin-top:6px;border-radius:7px}
 main.preview,main.large{width:min(1060px,96vw);height:calc(100dvh - 138px);top:calc(50% - 29px)}
 
-#windows{display:none}
-.preview #windows{display:block;flex:1;min-height:90px}
+/* Sandboxed apps measure their viewport during startup, before Finder opens them. */
+#windows{position:absolute;visibility:hidden;width:calc(min(1060px,96vw) - 184px);height:max(90px,calc(100dvh - 225px))}
+@media(max-width:760px){#windows{width:calc(96vw - 2px)}}
+@media(max-width:600px){#windows{height:max(90px,calc(100dvh - 263px))}}
+.preview:not(.searching) #windows{position:relative;visibility:visible;width:100%;height:auto;flex:1;min-height:90px}
+#windows iframe[inert]{position:absolute;inset:0;visibility:hidden}
+#repair{color:#0066cd;font-weight:600;margin-left:8px;text-decoration:underline}
 iframe{display:block;width:100%;height:100%;border:0;background:white}
 @media(max-width:760px){
  #bar{padding-left:90px;gap:5px;background:#fafafa}
@@ -115,7 +120,7 @@ footer .app-icon{--tile:50px;margin:4px}
 @media(max-height:620px){footer .app-icon{--tile:34px;margin:3px}}
 
 #finding{display:none}
-.searching #empty,.searching #library,.searching #windows{display:none}
+.searching #empty,.searching #library{display:none}
 .searching #finding{display:grid;place-items:center;margin:auto auto 0;height:150px}
 .searching output{margin:6px auto auto;font-size:15px;font-weight:500;overflow-wrap:anywhere}
 .searching #info{margin-top:0}

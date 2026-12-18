@@ -9,6 +9,7 @@ async function check(browser, width) {
   const page = await browser.newPage({viewport:{width,height:820},deviceScaleFactor:1});
   const shot = name => page.screenshot({path:path.join(os.tmpdir(), 'forge-' + width + '-' + name + '.png')});
   const errors = [];
+  let repairs = 0;
   page.on('pageerror', error => errors.push(error.name));
   page.setDefaultTimeout(8000);
   if (!live) await page.route('**/api/forge', async route => {
@@ -16,8 +17,13 @@ async function check(browser, width) {
     if (query === 'Timeout') return;
     if (!previous) await new Promise(resolve => setTimeout(resolve, 850));
     const title = previous ? 'Updated' : query;
-    const content = '<html data-icon="calculator"><title>' + title + '</title><body><button onclick="this.textContent++">0</button>' +
-      '<script>localStorage.setItem("step",1);document.onkeydown=e=>{if(e.key==="ArrowUp")document.querySelector("button").click()}</script></body></html>';
+    let content = '<html data-icon="calculator"><title>' + title + '</title><body><button onclick="this.textContent++">0</button>' +
+      '<script>const c=document.createElement("canvas");c.width=innerWidth;c.height=innerHeight;c.getContext("2d").getImageData(0,0,c.width,c.height);' +
+      'localStorage.setItem("step",1);document.onkeydown=e=>{if(e.key==="ArrowUp")document.querySelector("button").click()}</script></body></html>';
+    if (query.startsWith('Fix the ReferenceError')) repairs++;
+    if (query === 'Broken' || query === 'Bad edit' || previous.includes('<title>Bad edit</title>')) {
+      content = '<html><title>' + query + '</title><body><script>missingFunction()</script></body></html>';
+    }
     return route.fulfill({contentType:'text/event-stream',body:'data: '+JSON.stringify({choices:[{delta:{content}}]})+'\n\ndata: [DONE]\n\n'});
   });
   await page.goto(base + '/yashOS/');
@@ -49,6 +55,7 @@ async function check(browser, width) {
       await shot('result');
       if (width === 390) await page.locator('#library button:visible').click();
       else await page.keyboard.press('Enter');
+      await page.locator('main').evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
     }
   }
   await generate(live ? 'Create a counter with exactly one button. Its label is 0 initially. Each click increments the numeric button label by one. Title it Counter.' : 'Counter');
@@ -89,6 +96,21 @@ async function check(browser, width) {
     await page.locator('main').waitFor({state:'hidden'});
     await dock.nth(2).click();
     assert.equal(await button.innerText(),'0');
+    assert.deepEqual(errors,[]);
+    await generate('Broken');
+    assert.equal(repairs,1);
+    assert.equal(await dock.count(),4);
+    await button.click();
+    assert.equal(await button.innerText(),'1');
+    await page.locator('summary').first().click();
+    await page.locator('#edit').click();
+    await page.locator('#build input').fill('Bad edit');
+    await page.locator('#build input').press('Enter');
+    await page.getByText(/still failed to start/).waitFor();
+    assert.equal(repairs,2);
+    assert.equal(await button.innerText(),'1');
+    assert.equal(await page.locator('iframe').count(),3);
+    assert.deepEqual(errors.splice(0),['ReferenceError','ReferenceError','ReferenceError']);
     if (width === 1280) {
       await page.locator('#build input').fill('Timeout');
       await page.evaluate(() => {
@@ -107,7 +129,7 @@ async function check(browser, width) {
       const elapsed = await page.evaluate(() => performance.getEntriesByName('search-wait')[0].duration);
       console.log('Stalled search stopped after',elapsed,'ms');
       assert.ok(elapsed <= 10000);
-      assert.equal(await dock.count(),3);
+      assert.equal(await dock.count(),4);
       assert.equal(await page.locator('#build input').isEditable(),true);
     }
   }

@@ -20,8 +20,7 @@ function show() {
   main.hidden = false;
   document.body.classList.remove('closed');
   if (!active) input.focus();
-  else if (active.loaded) active.frame.focus();
-  else input.blur();
+  else active.frame.focus();
 }
 const apps = [];
 const titleOf = html => html.match(/<title\b[^>]*>([^<]+)<\/title>/i)?.[1].trim().slice(0,60);
@@ -31,17 +30,40 @@ function symbolFor(html, title) {
   return title.match(/[\p{L}\p{N}]+/gu)?.slice(0,2).map(word => Array.from(word)[0]).join('').toUpperCase() || '✦';
 }
 
-function addApp(symbol) {
+// Run the candidate in its final sandbox before replacing a working app.
+async function checkStartup(html, signal) {
   const frame = document.createElement('iframe');
   frame.sandbox = 'allow-scripts';
   frame.referrerPolicy = 'no-referrer';
-  frame.hidden = true;
+  frame.inert = true;
   $('#windows').append(frame);
-  const app = {frame};
-  frame.onload = () => {
-    app.loaded = true;
-    if (app === active && !main.hidden && document.activeElement !== input) frame.focus();
-  };
+  // Establish the viewport before the browser executes the first inline script.
+  frame.getBoundingClientRect();
+  let timer;
+  try {
+    await new Promise((resolve, reject) => {
+      const stop = () => reject(signal.reason);
+      signal.addEventListener('abort', stop, {once:true});
+      frame.onload = () => {
+        timer = setTimeout(() => {
+          signal.removeEventListener('abort', stop);
+          resolve();
+        }, 180);
+      };
+      frame.srcdoc = preview(html, true);
+    });
+    return frame;
+  } catch (err) {
+    frame.remove();
+    throw err;
+  } finally {
+    frame.onload = null;
+    clearTimeout(timer);
+  }
+}
+
+function addApp(symbol) {
+  const app = {};
   apps.push(app);
   for (const [id,parent] of [['dock','footer'],['shortcut','#library']]) {
     const button = document.createElement('button');
@@ -59,10 +81,29 @@ function addApp(symbol) {
   return app;
 }
 
+const faults = new WeakMap();
+function showFault(app) {
+  const issue = faults.get(app.frame);
+  if (!issue) return;
+  const repair = document.createElement('button');
+  repair.id = 'repair';
+  repair.textContent = 'Repair app';
+  repair.onclick = () => {
+    editing = true;
+    input.value = 'Fix the ' + issue + ' triggered while using this app. Preserve its features.';
+    $('#build').requestSubmit();
+  };
+  status.replaceChildren(issue + ' in ' + app.frame.title + '.',repair);
+}
 window.addEventListener('message', event => {
-  if (active && event.source === active.frame.contentWindow && event.data === 'forge-script-error' && !job) {
-    status.textContent = 'This app hit a script error. Use File → Edit App to request a fix.';
-  }
+  if (event.data?.type !== 'forge-script-error') return;
+  const frame = [...document.querySelectorAll('#windows iframe')].find(el => el.contentWindow === event.source);
+  if (!frame || faults.has(frame)) return;
+  // Only forward an allowlisted error class and line number, never runtime data.
+  const {name,line} = event.data;
+  const kind = ['ReferenceError','SyntaxError','TypeError','RangeError','IndexSizeError','SecurityError'].includes(name) ? name : 'Script error';
+  faults.set(frame,kind + (Number.isInteger(line) && line > 0 && line < 160000 ? ' on line ' + line : ''));
+  if (frame === active?.frame && !job) showFault(active);
 });
 
 function selectApp(app, folder = 'Applications', result = null) {
@@ -74,7 +115,7 @@ function selectApp(app, folder = 'Applications', result = null) {
   const recent = folder === 'Recents';
   const sorted = [...apps].sort((a,b) => recent ? b.opened - a.opened : a.frame.title.localeCompare(b.frame.title));
   for (const item of sorted) {
-    item.frame.hidden = item !== active;
+    item.frame.inert = item !== active;
     item.dock.classList.toggle('selected', item === active);
     item.shortcut.hidden = Boolean(result && item !== result);
     $('#library').append(item.shortcut);
@@ -94,6 +135,7 @@ function selectApp(app, folder = 'Applications', result = null) {
   $('#info span').textContent = active ? 'Application' : count + (count === 1 ? ' item' : ' items');
   input.value = result?.query || '';
   status.textContent = '';
+  if (active) showFault(active);
   input.placeholder = 'Search';
   center();
   show();
@@ -183,13 +225,13 @@ $('#build').onsubmit = async e => {
   run.title = 'Cancel search';
   run.setAttribute('aria-label',run.title);
   status.textContent = revision ? 'Updating app…' : 'Searching this Mac…';
-  try {
+  async function generate(prompt, previous) {
     const response = await fetch('/api/forge', {
       method:'POST',signal,headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({query, previous:html})
+      body:JSON.stringify({query:prompt, previous})
     });
     let named = false;
-    const result = await readApp(response, (_, head) => {
+    return readApp(response, (_, head) => {
       if (named) return;
       const name = titleOf(head);
       if (!name) return;
@@ -197,20 +239,36 @@ $('#build').onsubmit = async e => {
       badge.textContent = symbolFor(head, name);
       status.textContent = (revision ? 'Updating ' : 'Building ') + name + '…';
     });
+  }
+  try {
+    let result = await generate(query,html);
     signal.throwIfAborted();
+    let candidate = await checkStartup(result,signal);
+    const issue = faults.get(candidate);
+    if (issue) {
+      candidate.remove();
+      status.textContent = 'Repairing a startup error…';
+      result = await generate('Fix the ' + issue + ' at startup. Preserve the requested app and its features. Check script syntax, initialization order, element selectors and dimensions.',result);
+      signal.throwIfAborted();
+      candidate = await checkStartup(result,signal);
+      if (faults.has(candidate)) {
+        candidate.remove();
+        throw Error('The app still failed to start. Press Return to try again.');
+      }
+    }
     const baseTitle = titleOf(result) || query.slice(0,60);
     let title = baseTitle;
     for (let n = 2; apps.some(item => item !== revision && item.frame.title === title); n++) {
       title = baseTitle + ' ' + n;
     }
     const app = revision || addApp(symbolFor(result,title));
+    app.frame?.remove();
+    app.frame = candidate;
     if (!revision) app.query = query;
     app.opened = Date.now();
     app.html = result;
     app.frame.title = app.label.textContent = app.dock.title = app.shortcut.title = title;
     app.dock.setAttribute('aria-label', 'Open ' + title);
-    app.loaded = false;
-    app.frame.srcdoc = preview(result, true);
     job = null;
     input.readOnly = false;
     if (revision) selectApp(app);
