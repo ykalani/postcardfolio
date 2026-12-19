@@ -47,14 +47,53 @@
     else c.drawImage(sprite,x,y,w,h);
   }
   const falls = document.querySelector('#falls');
+  const fallsLabel = falls.querySelector('span');
+  const postcard = document.querySelector('#postcard');
+  const otherLabels = [...document.querySelectorAll('.scene-photo-stamp, .scene-nav')];
+
+  function placeFallsLabel(){
+    if (!falls.offsetWidth) return;
+    const anchor = falls.getBoundingClientRect();
+    const x = anchor.left + anchor.width / 2, y = anchor.bottom - 5;
+    const hw = fallsLabel.offsetWidth / 2, hh = fallsLabel.offsetHeight / 2;
+    const gap = 12, w = innerWidth, h = innerHeight;
+    const bounds = otherLabels.map(el => el.getBoundingClientRect());
+    // Use resting layout bounds so the label does not follow the postcard as it slides in.
+    if (!postcard.hidden) bounds.push({
+      left:postcard.offsetLeft, top:postcard.offsetTop,
+      right:postcard.offsetLeft + postcard.offsetWidth,
+      bottom:postcard.offsetTop + postcard.offsetHeight
+    });
+    const desiredY = y + hh + 10;
+    const xs = [x, ...bounds.flatMap(b => [b.left - hw - gap, b.right + hw + gap])];
+    const ys = [desiredY, ...bounds.flatMap(b => [b.top - hh - gap, b.bottom + hh + gap])];
+    let bestX = x, bestY = desiredY, best = Infinity;
+    for (const cx of xs) for (const cy of ys) {
+      const px = clamp(cx, hw + gap, w - hw - gap);
+      const py = clamp(cy, hh + gap, h - hh - gap);
+      if (bounds.some(b => px + hw + 8 > b.left && px - hw - 8 < b.right &&
+                           py + hh + 8 > b.top && py - hh - 8 < b.bottom)) continue;
+      const distance = Math.hypot(px - x, py - desiredY);
+      if (distance < best) [bestX, bestY, best] = [px, py, distance];
+    }
+    const dx = x - bestX, dy = y - bestY;
+    const edge = Math.min(hw / Math.abs(dx), hh / Math.abs(dy));
+    falls.style.setProperty('--label-x', (bestX - x) + 'px');
+    falls.style.setProperty('--label-y', (bestY - anchor.top) + 'px');
+    falls.style.setProperty('--pointer-x', (dx * edge + hw) + 'px');
+    falls.style.setProperty('--pointer-y', (dy * edge + hh) + 'px');
+    falls.style.setProperty('--pointer-angle', Math.atan2(dy, dx) + 'rad');
+  }
+  new ResizeObserver(placeFallsLabel).observe(postcard);
+  new MutationObserver(placeFallsLabel).observe(postcard, {attributes:true, attributeFilter:['hidden']});
   function fit(){
     const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=document.querySelector('main').clientHeight;
     scale=Math.max(w/W,h/H);ox=Math.min(0,Math.max(w-W*scale,w*.5-W*scale*(w<=650?.585:.5)));oy=(h-H*scale)*.5;
     const fallsX = ox + 1044 * scale;
     falls.style.left = fallsX + 'px';
-    falls.style.setProperty('--label-shift', Math.min(0, w - fallsX - 64) + 'px');
     falls.style.top = (oy + 493 * scale) + 'px';
     falls.style.height = Math.max(48, 72 * scale) + 'px';
+    placeFallsLabel();
     for(const c of [canvas,motion]){
       if(c.width!==Math.round(w*dpr))c.width=Math.round(w*dpr);
       if(c.height!==Math.round(h*dpr))c.height=Math.round(h*dpr);

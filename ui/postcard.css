@@ -21,7 +21,7 @@ html[data-postcard-ready] .postcard{visibility:visible}
   .yosemite-card{padding-right:41vw}
   .yosemite-card .postcard{min-width:0}
   #falls{display:block;position:absolute;transform:translate(-50%,-50%);width:54px;background:none;border:none;cursor:pointer;z-index:2}
-  #falls span{position:absolute;top:100%;left:calc(50% + var(--label-shift,0px));transform:translateX(-50%) rotate(-4deg);white-space:nowrap;padding:5px 10px;color:#354839;background:#faf5e8 var(--paper-texture);font:italic 15px Georgia,serif;box-shadow:1px 2px 4px #28211540}
-  #falls span::before{content:"";position:absolute;top:-7px;left:min(calc(45% - var(--label-shift,0px)),100% - 16px);border:solid transparent;border-width:0 6px 8px;border-bottom-color:#faf5e8}
+  #falls span{position:absolute;top:var(--label-y,100%);left:calc(50% + var(--label-x,0px));transform:translate(-50%,-50%);white-space:nowrap;padding:5px 10px;color:#354839;background:#faf5e8 var(--paper-texture);font:italic 15px Georgia,serif;box-shadow:1px 2px 4px #28211540}
+  #falls span::before{content:"";position:absolute;left:var(--pointer-x,50%);top:var(--pointer-y,0);width:9px;height:12px;background:#f6edd7;clip-path:polygon(0 0,100% 50%,0 100%);transform:translateY(-50%) rotate(var(--pointer-angle,-90deg));transform-origin:left center}
   #falls:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:3px}
 }
