@@ -12,7 +12,7 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 | `/experiences` | [experiences.html](experiences.html) | Hawaiʻi Volcanoes | [hawaii-volcanoes.js](scenes/hawaii-volcanoes.js) |
 | `/projects` | [projects.html](projects.html) | Great Sand Dunes | [great-sand-dunes.js](scenes/great-sand-dunes.js) |
 | `/writing` | yashstack ([writing.html](writing.html)) | Pictured Rocks | [sleeping-bear.js](scenes/sleeping-bear.js) |
-| `/tech-blog` | Tech Blog ([tech-blog.html](tech-blog.html)) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
+| `/tech-blog` | tech blog ([tech-blog.html](tech-blog.html)) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
 | `/bookshelf` | [bookshelf.html](bookshelf.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
 
 ### Routes and publishing
@@ -21,7 +21,7 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 - The [Broad Datathon entry](projects.html#broad-datathon) links to a public case-study PDF. Original competition files and datasets are not published.
 - `/about` and `/links` both open the back of the home postcard at `/?about=1`; they are not separate content pages. Production routing is defined in [vercel.json](vercel.json). The local server is a development approximation.
 - Finder and Shulker’s interactive article examples run locally in [ui/engineering.js](ui/engineering.js). They do not call a model or access the reader’s filesystem.
-- yashstack and Tech Blog share the article list and reading view in [ui/tech-blog.js](ui/tech-blog.js), with styling in [ui/paper.css](ui/paper.css). The page HTML owns the posts. Give each post a stable ID, title, and date. Verify the index, direct links, and return link. Site edits do not publish to Substack or update Notion.
+- yashstack and tech blog share the article list and reading view in [ui/tech-blog.js](ui/tech-blog.js), with styling in [ui/paper.css](ui/paper.css). The page HTML owns the posts. Give each post a stable ID, title, and date. Verify the index, direct links, and return link. Site edits do not publish to Substack or update Notion.
 - The [portfolio repository](https://github.com/ykalani/portfolio) contains separate Vault and legacy routing code. Do not edit those to change public Postcardfolio pages. Vault stays unlinked and server-gated; access values never belong in either repo.
 
 ### yashOS
