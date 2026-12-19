@@ -1,10 +1,10 @@
 .postcard-stage{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:32px 24px 110px;pointer-events:none}
 .postcard{position:relative;width:min(720px,100%);aspect-ratio:7/4;padding:42px;background:#faf5e8;color:#3c5148;border:1px solid #eee4ce;border-radius:2px;box-shadow:inset 0 0 22px #a57f4020,inset 0 0 2px #9d783a40,3px 14px 28px #18362a38,0 2px 3px #18362a26;transform:rotate(-2deg);pointer-events:auto;visibility:hidden}
-.postcard-stamp{position:absolute;right:28px;top:24px;width:65px;height:79px;padding:4px;border:1px dashed #9ba38d;outline:1px solid #c8c9b680;outline-offset:4px;display:grid;transform:rotate(5deg);background:#eee7d0}
+.postcard-stamp{position:absolute;right:28px;top:24px;width:65px;height:79px;padding:4px;border:1px dashed #9ba38d;outline:1px solid #c8c9b680;outline-offset:4px;display:grid;transform:rotate(5deg);background:#eee7d0;cursor:zoom-in}
 .postcard-stamp img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:72% 40%}
 .postcard h2{margin:0 0 10px;font:normal 46px/1.1 Georgia,serif;letter-spacing:-1.5px}
 .postcard .postcard-close{position:absolute;left:8px;top:8px;width:44px;height:44px;font:28px/1 Georgia,serif}
-.postcard button,.postcard-return{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.postcard button:not(:where(.postcard-stamp)),.postcard-return{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .postcard :focus-visible,.postcard-return:focus-visible{outline:2px solid #b36543;outline-offset:5px}
 .postcard-return{pointer-events:auto;position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:max(26px,env(safe-area-inset-left));display:grid;place-items:center;width:48px;height:48px;background:#faf5e8;color:#3c5148;border:1px solid #eee4ce;border-radius:50%;box-shadow:2px 5px 12px #18362a45}
 .postcard-return svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}

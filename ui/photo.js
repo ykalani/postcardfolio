@@ -9,11 +9,18 @@
     new MutationObserver(placeStamp).observe(sheet, {attributes:true, attributeFilter:['open']});
     if (sheet.open) placeStamp();
   }
-  const photo = stamp.querySelector('img').cloneNode();
-  photo.loading = 'lazy';
+  const scenePhoto = stamp.querySelector('img');
+  const sceneTitle = viewer.getAttribute('aria-label');
+  const photo = document.createElement('img');
   viewer.append(photo);
   for (const trigger of document.querySelectorAll('[aria-controls="photo-viewer"]')) {
-    trigger.addEventListener('click', () => viewer.showModal());
+    trigger.addEventListener('click', () => {
+      const source = trigger.querySelector('img') || scenePhoto;
+      photo.src = source.currentSrc || source.src;
+      photo.alt = source.alt;
+      viewer.setAttribute('aria-label', trigger.dataset.photoTitle || sceneTitle);
+      viewer.showModal();
+    });
   }
   viewer.addEventListener('click', event => {
     if (event.target !== photo) viewer.close();
