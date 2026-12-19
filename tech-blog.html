@@ -86,7 +86,7 @@
       <h2 id="paper-title">Tech Blog</h2>
       <ul id="articles"></ul>
       <article class="paper-entry" id="yashos">
-        <p class="entry-meta">December 18, 2026 &middot; Building yashOS</p>
+        <p class="entry-meta">December 18, 2026 &middot; Building yashOS &middot; 10 min read</p>
         <h3>How Finder builds an app when you search for it</h3>
         <p>Open <a href="yashOS/">yashOS</a>, type “Pomodoro timer” into Finder and press Return. A few seconds later, there’s a timer in your search results. When you started typing, I didn’t have a timer to give you.</p>
         <figure class="capture">
@@ -139,7 +139,7 @@
         <p>A fresh search sends the query, the viewport size, and compact instructions, with extra guidance only when the query calls for it. Asking for one complete HTML file keeps the output focused and leaves room to close the document. Typing suggestions and running the app are local; neither uses Groq. Fix sends the current source and the requested change, not a growing chat history, but a large app can still make a revision more expensive than a fresh search. Finder retries once after a detected startup error and never runs background improvements.</p>
         <h4>The bug you can’t see in a screenshot</h4>
         <figure class="capture">
-          <div class="frames"><a href="assets/engineering/timer.png" aria-label="Enlarge screenshot · Generated Pomodoro timer running at 24:59 in Finder"><img loading="lazy" decoding="async" src="assets/engineering/timer.png" width="1272" height="806" alt="Generated Pomodoro timer running at 24:59 in Finder"></a></div>
+          <div class="frames"><a href="assets/engineering/finder-pomodoro.png" aria-label="Enlarge screenshot · Generated Pomodoro timer running at 24:59 in Finder"><img loading="lazy" decoding="async" src="assets/engineering/finder-pomodoro.png" width="1060" height="712" alt="Generated Pomodoro timer running at 24:59 in Finder, with a revision typed into Fix"></a></div>
           <figcaption>The generated timer one second after Start. I replayed the saved HTML from the test in Finder to capture this screen.</figcaption>
         </figure>
         <p>The first timer looked fine. I pressed Start and watched 25:00 turn into 24:59. Then I read the code. Every time the browser called a function, the timer subtracted one second. What happens if the browser gets busy and calls it late?</p>
@@ -177,7 +177,7 @@
         <footer>Try it in <a href="yashOS/">yashOS</a>. Search for “Pomodoro timer,” open the result, then use the <strong>Fix</strong> field to ask for a longer break after every fourth session.</footer>
       </article>
       <article class="paper-entry" id="shulker">
-        <p class="entry-meta">December 17, 2026 &middot; Building Shulker</p>
+        <p class="entry-meta">December 17, 2026 &middot; Building Shulker &middot; 8 min read</p>
         <h3>How Shulker decides what to clean</h3>
         <p>What would convince you to delete a folder called <code>build</code>?</p>
         <p>I&rsquo;d want to see what&rsquo;s next to it. A <code>CMakeLists.txt</code> tells me I&rsquo;m in a CMake project. Then I&rsquo;d look inside the folder for <code>CMakeCache.txt</code>. Now I can explain who put those files there and what you&rsquo;ll have to run to get them back.</p>
@@ -258,7 +258,7 @@
         <footer><a href="https://github.com/ykalani/shulker">Explore Shulker on GitHub</a> &middot; <a href="https://github.com/ykalani/shulker/releases/latest">Download for Windows</a></footer>
       </article>
       <article class="paper-entry" id="branch">
-        <p class="entry-meta">December 16, 2026 &middot; Building Postcardfolio</p>
+        <p class="entry-meta">December 16, 2026 &middot; Building Postcardfolio &middot; 21 min read</p>
         <h3>How I built six living postcards</h3>
         <p>There are two clocks behind the six landscapes. One can spend seconds painting every leaf on my machine. The other has a fraction of a second to react when you scroll, resize a window or open a postcard. The biggest change I made was deciding which work belonged to each.</p>
         <p>There’s a button in the first version of my portfolio that says “Enjoy the view.” It hides my name, my bio, and every link I put on the page. I like that the first useful thing you could do with my website was make me disappear.</p>
