@@ -1,10 +1,11 @@
 ﻿(() => {
   const viewer = document.querySelector('#photo-viewer');
   const image = viewer.querySelector('img');
-  for (const link of document.querySelectorAll('.capture a')) {
+  for (const link of document.querySelectorAll('.capture a, #tower-map')) {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
+      viewer.setAttribute('aria-label', link.id === 'tower-map' ? 'Game day photo' : 'Enlarged screenshot');
       image.src = link.href;
       image.alt = link.querySelector('img').alt;
       image.classList.remove('full');
