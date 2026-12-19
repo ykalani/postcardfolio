@@ -9,6 +9,8 @@
   "redirects": [
     {"source":"/postcardfolio/:path*","destination":"/:path*","permanent":true},
     {"source":"/yashOS","destination":"/yashOS/","permanent":false},
+    {"source":"/yashos","destination":"/yashOS/","permanent":false},
+    {"source":"/yashos/:path*","destination":"/yashOS/:path*","permanent":false},
     {"source":"/about","destination":"/?about=1","permanent":false},
     {"source":"/links","destination":"/?about=1","permanent":false},
     {"source":"/experience","destination":"/experiences","permanent":true},
