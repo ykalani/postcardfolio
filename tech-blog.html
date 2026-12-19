@@ -109,12 +109,30 @@
             <li><strong>GPT-OSS 120B</strong>Stream one HTML document back</li></ol>
           <figcaption><b>Request path</b> A fresh search usually takes one model call. An edit also sends the previous source.</figcaption>
         </figure>
-        <p>Finder measures the space available inside the window and sends its width, height and your query to <a href="https://github.com/ykalani/postcardfolio/blob/aee6d5c/api/forge.js">a server function</a>. That’s where I keep the Groq key. The model gets the dimensions of the space it actually has to work with, which can be quite different from the size of your screen.</p>
-        <p>Then I <a href="https://github.com/ykalani/postcardfolio/blob/aee6d5c/yashOS/live.js">assemble the instructions</a>. Every app gets a few rules. Use inline code, make every visible control work and put a short title and an icon choice near the top of the document. A few search terms add more specific advice. A timer gets a lesson in keeping time. A flying game gets one in gravity.</p>
+        <p>Finder measures the space available inside the window and sends its width, height and your query to <a href="https://github.com/ykalani/yashOS/blob/b4e36d1d41234f79d1ee50215c01b640e8beb59f/api/forge.js">a server function</a>. That’s where I keep the Groq key. The model gets the dimensions of the space it actually has to work with, which can be quite different from the size of your screen.</p>
+        <p>Then I <a href="https://github.com/ykalani/yashOS/blob/b4e36d1d41234f79d1ee50215c01b640e8beb59f/live.js">assemble the instructions</a>. Every app gets a few rules. Use inline code, make every visible control work and put a short title and an icon choice near the top of the document. A few search terms add more specific advice. A timer gets a lesson in keeping time. A flying game gets one in gravity.</p>
         <p>I split that work between two files. The server rejects empty prompts, queries over 4,000 characters and invalid dimensions. It counts up to six attempts per IP per minute in each running instance. A fresh instance starts with an empty counter, so I can’t rely on that check to cap the bill across the whole site. The browser keeps the generated source and the running frame in the current tab. There’s no app database to keep in sync.</p>
         <p>I set reasoning effort to low and cap the completion at 3,072 tokens. I ask for roughly 1,200 to 1,800 so there’s room to finish the script. Groq streams the response, which is why the folder can show a clock while the timer is still being written. The blue bar moves while Finder waits. There’s no way to know yet how many lines are left.</p>
 
         <p>In one round of tests, the timer took 4.3 seconds to appear in Finder, a paper plane game took 4.4 and a fruit-slicing game took 5.3. Those are three individual searches, measured from pressing Return to getting a result. The harder question was what happened when I opened one.</p>
+
+
+        <h4>What the progress bar actually knows</h4>
+        <p>The server forwards a stream of JSON events, not a stream of runnable pages. A network chunk can stop halfway through a JSON line, so the <a href="https://github.com/ykalani/yashOS/blob/b4e36d1d41234f79d1ee50215c01b640e8beb59f/live.js#L68">reader</a> saves the unfinished line and joins it to the next chunk. It appends only the text deltas. The first 512 characters can already contain the title and icon, which Finder uses for the progress badge. A visible icon means that much text arrived, not that the app is ready.</p>
+        <p>The stream must finish and the result must be a complete HTML document before Finder attempts to run it. A token-limit stop or missing closing tag is a failed response, even if the beginning looks convincing. The startup test is a separate boundary: it catches immediately reported script errors, not every broken control or gameplay bug.</p>
+        <figure class="experiment" id="finder-outcome">
+          <label for="finder-fixture">Replay a Finder response
+            <select id="finder-fixture">
+              <option value="search">Complete first search</option>
+              <option value="short">Stream stops early during Fix</option>
+              <option value="repair">Fix throws on startup, then repair succeeds</option>
+              <option value="reject">Fix and repair both fail on startup</option>
+              <option value="undo">Undo a successful Fix</option>
+            </select>
+          </label>
+          <output class="result" aria-live="polite">1 model request. Finder adds the result after the startup check.</output>
+          <figcaption><b>Request replay</b> These are illustrative outcomes from the code paths, not live model calls. The simulator does not send a prompt.</figcaption>
+        </figure>
 
         <h4 id="groq-token-constraints">Groq limits and the token budget</h4>
         <p>On Groq’s published Free plan, GPT-OSS 120B allows <strong>8,000 tokens per minute and 200,000 per day</strong>, plus 10 requests per minute and 100 per day. Those are organization-wide limits, not an allowance for each Finder visitor. The 3,072-token completion cap is separate: it limits one response, not the total input and output counted by Groq. <a href="https://console.groq.com/docs/rate-limits">Groq rate limits</a></p>
@@ -141,7 +159,7 @@
           <figcaption>Two more saved results. The plane test checks elapsed time between frames. The slicing test checks the path between two touch samples.</figcaption>
         </figure>
         <h4>What earns a spot in Finder</h4>
-        <p>Once the closing HTML tag arrives, <a href="https://github.com/ykalani/postcardfolio/blob/aee6d5c/yashOS/app.js">Finder opens the document</a> in a hidden, sandboxed iframe. Scripts can run there, but the frame doesn’t share the portfolio’s origin. A content security policy blocks network requests. That makes a timer a good fit. A weather app has to use sample data.</p>
+        <p>Once the closing HTML tag arrives, <a href="https://github.com/ykalani/yashOS/blob/b4e36d1d41234f79d1ee50215c01b640e8beb59f/app.js">Finder opens the document</a> in a hidden, sandboxed iframe. Scripts can run there, but the frame doesn’t share the portfolio’s origin. A content security policy blocks network requests. That makes a timer a good fit. A weather app has to use sample data.</p>
         <p>I give the app 180 milliseconds after it loads to catch immediate script errors. If one turns up, Finder sends the generated source, the type of error and the line number back for one repair attempt. If you’re editing an app, the old version stays in place until the replacement passes that check.</p>
         <figure class="drawing">
           <div class="decision">Did the frame report a startup error?</div>
@@ -150,6 +168,11 @@
             <li><strong>Yes · Retry once</strong>Send the source, error class and line number back. Keep the old app if repair fails.</li></ul>
           <figcaption><b>Startup check</b> A broken revision never has to displace the version you were using.</figcaption>
         </figure>
+
+        <h4>Why Undo restores the running app</h4>
+        <p>Fix sends the requested change and the current HTML, not screenshots or a dump of runtime state. The proposed version boots in a separate frame. If it passes, Finder makes the old frame inactive and keeps it as the one-level undo slot. Undo swaps the old frame and source back instead of asking the model to reverse its edits or recreating the app from scratch. It does not restore a previous version across page reloads.</p>
+        <p>The preview also supplies in-memory replacements for browser storage. That lets a generated app save a setting for its running frame without giving it the portfolio’s storage or a persistent database. The startup check and the storage boundary solve different problems: one checks whether the app starts, the other limits what it can access.</p>
+
         <p>That check would have let my first timer through. It started perfectly. The only way I found the problem was to ask what the display should say a minute later. That’s the part of building the harness I keep coming back to. Every time I try a new app, I learn something I should have told the model in the first place.</p>
         <footer>Try it in <a href="yashOS/">yashOS</a>. Search for “Pomodoro timer,” open the result, then use the <strong>Fix</strong> field to ask for a longer break after every fourth session.</footer>
       </article>
@@ -191,6 +214,11 @@
         <p>Windows app caches called for a different rule. I drew on <a href="https://github.com/legostin/cull">cull</a> and <a href="https://github.com/vyrti/cleaner">cleaner</a> to keep a short list of known locations and protect sensitive paths. For VS Code, for example, I can point to <code>Code/Cache</code> and <code>Code/CachedData</code>. Going up one level would put the user&rsquo;s settings in scope.</p>
         <p>Then there&rsquo;s the evidence only you can interpret. I borrowed the idea of exclusions and Git context from <a href="https://github.com/dundee/gdu">gdu</a>. A local environment file and a generated cache can both be ignored by Git. One might be the only copy you have. Shulker shows that information during review and lets you exclude paths you want to keep.</p>
 
+
+        <h4>How the scanner avoids proposing half a folder</h4>
+        <p>The <a href="https://github.com/ykalani/shulker/blob/a02ac64f68a04c1b132e40915aacc8e7ad01c473/src/core/project-rules.ts#L243">project walk</a> does two different jobs. Before it finds a match, it looks for independent candidates. After it matches a directory, it descends to measure that directory as one possible cleanup action. Its nested folders no longer become independent candidates during that measurement. If a protected descendant or an unreadable subdirectory makes measurement incomplete, it withholds the candidate instead of pretending the rest of the subtree can be removed as one unit.</p>
+        <p>This also explains why sorting by size is last. The dashboard can show a large folder in the ordinary disk view without offering it in cleanup. The size answers how much is there. The rule has to answer what made it, which part is safe to remove, and what replacing it would take.</p>
+
         <h4>Why the totals don’t add up</h4>
         <p>Suppose two rules report a 6 GB cache and a 2 GB folder inside it. A naïve sum promises 8 GB. Shulker <a href="https://github.com/ykalani/shulker/blob/a02ac64/src/core/cleanup-policy.ts">normalizes the paths</a>, keeps one entry per path and walks each entry’s parents. If an ancestor is already on the list, the child drops out. That leaves 6 GB to review. On Windows the figure describes logical file sizes. The change in free space can differ.</p>
         <figure class="capture">
@@ -198,6 +226,16 @@
           <figcaption>Pressing P changes the question. On the same demo disk, 53.1 GB made the review list. That number is much smaller than the volume’s used space.</figcaption>
         </figure>
         <p>In cleanup mode I filter out blocked entries before keeping the ten largest. If I took the first ten by size and filtered afterward, a protected folder could crowd a useful candidate out of the list.</p>
+
+        <figure class="experiment" id="cleanup-overlap">
+          <label><input type="checkbox" data-path="/cache" data-size="6" checked> <code>cache/</code> (6 GB)</label>
+          <label><input type="checkbox" data-path="/cache/downloads" data-size="2" checked> <code>cache/downloads/</code> (2 GB)</label>
+          <label><input type="checkbox" data-path="/build" data-size="3" checked> <code>build/</code> (3 GB)</label>
+          <div class="readings"><div>Add every row<output id="raw-total">11 GB</output></div><div>Count each subtree once<output id="dedup-total">9 GB</output></div></div>
+          <output class="result" id="kept-paths" aria-live="polite">Retained: cache/, build/</output>
+          <figcaption><b>Path overlap</b> Toggle which paths the rules reported. Remove the parent and its child can stand alone again. This toy fixture does not touch your filesystem.</figcaption>
+        </figure>
+
         <h4>Who actually does the cleanup?</h4>
         <figure class="capture">
           <div class="frames"><a href="assets/engineering/confirm.png" aria-label="Enlarge screenshot · Shulker confirmation prompt for the selected huggingface cache"><img loading="lazy" decoding="async" src="assets/engineering/confirm.png" width="964" height="664" alt="Shulker confirmation prompt for the selected huggingface cache"></a></div>
@@ -210,6 +248,9 @@
             <li><strong>Recheck</strong>Re-read the evidence. Stop if eligibility changed.</li></ol>
           <figcaption><b>Decision path</b> Rechecking reduces the time between a decision and a filesystem operation. It cannot lock an entire directory tree against concurrent changes.</figcaption>
         </figure>
+
+
+        <p>For a project candidate, the second pass does more than compare text in the panel. It clears the rule cache, checks the current path and evidence, and can rescan the candidate subtree. A build directory can look identical in the list even after a tool replaces its contents, so the code repeats the checks that made it eligible before moving or deleting anything. Confirmation authorizes only that path; it is not a blanket approval for a category of similar rows.</p>
 
         <p>The mode matters. The explicit <code>--cleanup</code> route uses the OS trash by default. Running <code>npm start</code> with no arguments in this version selects permanent cleanup. I use <code>--cleanup --dry-run</code> when testing because it lets me inspect the planned action without changing the disk. On the Windows recycle path, Shulker asks the shell to recycle the selected folder and checks that Windows will honor the request. If the shell tries to switch to permanent deletion during that operation, Shulker cancels it.</p>
         <p>Docker is the case that made the boundary especially clear. Two images can share a layer. Looking at the size of a directory on disk tells me very little about whether another image still needs it. Taking a cue from <a href="https://github.com/salamaashoush/sweeprs">sweeprs</a>, I left that decision to the tool that owns the data. Shulker checks that the Docker connection is local, then hands off to <code>docker image prune</code>. Docker asks for confirmation and reports how much space it reclaimed.</p>

@@ -43,4 +43,30 @@
   }
   evidence.onchange = classify;
   classify();
+
+  const finder = document.querySelector('#finder-outcome');
+  const scenarios = {
+    search: '1 model request. Finder adds the result after the startup check.',
+    short: '1 model request. The incomplete response stops before startup; the running version is unchanged.',
+    repair: '2 model requests. The repaired frame replaces the current version, which is kept for Undo.',
+    reject: '2 model requests. The second frame also fails startup, so Finder keeps the running version.',
+    undo: '0 new model requests. Finder restores the previous frame and source from memory.'
+  };
+  finder.querySelector('select').addEventListener('change', event => {
+    finder.querySelector('output').textContent = scenarios[event.target.value];
+  });
+
+  const overlap = document.querySelector('#cleanup-overlap');
+  function countUniquePaths() {
+    const checked = [...overlap.querySelectorAll('input:checked')].map(({dataset}) => dataset);
+    const retained = checked.filter(entry =>
+      !checked.some(parent => entry.path.startsWith(parent.path + '/')));
+    const total = items => items.reduce((sum, entry) => sum + Number(entry.size), 0) + ' GB';
+    overlap.querySelector('#raw-total').textContent = total(checked);
+    overlap.querySelector('#dedup-total').textContent = total(retained);
+    overlap.querySelector('#kept-paths').textContent =
+      'Retained: ' + (retained.map(entry => entry.path.slice(1) + '/').join(', ') || 'none');
+  }
+  overlap.addEventListener('change', countUniquePaths);
+  countUniquePaths();
 })();
