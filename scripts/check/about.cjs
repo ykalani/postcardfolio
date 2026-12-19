@@ -21,12 +21,13 @@ fs.mkdirSync(output, {recursive:true});
       assert.equal(await card.isVisible(),true, 'About opens by default');
       assert.equal(await folded.isVisible(),false);
       await card.evaluate(async card => {await Promise.all(card.getAnimations().map(a => a.finished));});
+      assert.equal(await card.locator('.about-bio p').count(),3);
       const links = page.locator('.about-links a');
       assert.equal(await links.count(),15);
       assert.equal(new Set(await links.evaluateAll(links => links.map(a=>a.href))).size,15);
       assert.ok(await links.evaluateAll(links => links.every(a => a.target === '_blank' && a.rel.includes('noreferrer') && a.href.startsWith('https://'))));
       const box = await card.boundingBox(), nav = await page.locator('.scene-nav').boundingBox();
-      assert.ok(box.x>=0 && box.x+box.width<=width && box.y>=0 && box.y+box.height<nav.y, `Card fits at ${width}`);
+      assert.ok(box.x>=0 && box.x+box.width<=width && box.y>=0 && box.y+box.height<=nav.y, `Card fits at ${width}`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth>innerWidth),false);
       await page.evaluate(() => {window.pauseScene(true);window.seekScene(0);});
       await page.screenshot({path:path.join(output,`about-${width}-open-t0.png`)});
@@ -35,6 +36,13 @@ fs.mkdirSync(output, {recursive:true});
       await links.last().focus();
       assert.ok(await links.last().evaluate(a => {const r=a.getBoundingClientRect(),p=a.closest('.about-profiles').getBoundingClientRect();return r.top>=p.top && r.bottom<=p.bottom+1;}),'Last link can be reached by keyboard');
       await page.screenshot({path:path.join(output,`about-${width}-last-link.png`)});
+      if (width <= 650) {
+        assert.equal(await page.locator('#put-away').isVisible(),false);
+        assert.ok(await links.last().evaluate(a => a.getBoundingClientRect().bottom <= innerHeight));
+        assert.deepEqual(errors,[]);
+        await page.close();
+        continue;
+      }
       await page.locator('#put-away').click();
       assert.equal(await card.isVisible(),false);
       assert.equal(await folded.evaluate(a => a===document.activeElement),true);
