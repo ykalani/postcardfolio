@@ -5,11 +5,11 @@ const path = require('node:path');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SCENE_URL || 'http://127.0.0.1:5178';
 const output = process.env.QA_OUTPUT || path.join(os.tmpdir(),'postcardfolio-scene-qa');
-const routes = ['','experiences','projects','writing','tech-blog','bookshelf'].filter(route=>!process.env.SCENE_ROUTES||process.env.SCENE_ROUTES.split(',').includes(route||'home'));
+const routes = ['','experiences','projects','writing','tech-blog','life'].filter(route=>!process.env.SCENE_ROUTES||process.env.SCENE_ROUTES.split(',').includes(route||'home'));
 const sizes = [{width:1600,height:1000},{width:390,height:844},{width:320,height:700},{width:2560,height:1080}].filter(size=>!process.env.SCENE_WIDTHS||process.env.SCENE_WIDTHS.split(',').includes(String(size.width)));
 assert.ok(routes.length&&sizes.length,'Select at least one valid scene and viewport');
-const versions = {projects:12,experiences:5,writing:12,'tech-blog':9,bookshelf:7};
-const sceneNames = {experiences:'hawaii-volcanoes',projects:'great-sand-dunes',writing:'sleeping-bear','tech-blog':'beaumont',bookshelf:'banff'};
+const versions = {projects:12,experiences:5,writing:12,'tech-blog':9,life:7};
+const sceneNames = {experiences:'hawaii-volcanoes',projects:'great-sand-dunes',writing:'sleeping-bear','tech-blog':'beaumont',life:'banff'};
 fs.mkdirSync(output,{recursive:true});
 
 async function ready(page,route) {
@@ -34,8 +34,8 @@ async function pixels(page) {
       const guideRequests=[];page.on('request',request=>{if((/\/(?:yosemite-)?guide\.(?:jpg|webp)(?:[?#]|$)/).test(request.url()))guideRequests.push(request.url());});
       await page.goto(`${base}/${route}`);await ready(page,route);
       await page.waitForFunction(()=>document.documentElement.dataset.cloudPhase==='idle');
-      if(route==='bookshelf')await page.locator('.postcard').evaluate(async card=>{await Promise.all(card.getAnimations().map(a=>a.finished));});
-      assert.deepEqual(await page.locator('.scene-nav a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['./','experiences','projects','writing','tech-blog','bookshelf'],`${route}: navigation order`);
+      if(route==='life')await page.locator('.postcard').evaluate(async card=>{await Promise.all(card.getAnimations().map(a=>a.finished));});
+      assert.deepEqual(await page.locator('.scene-nav a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['./','experiences','projects','writing','tech-blog','life'],`${route}: navigation order`);
       assert.equal(await page.locator('[aria-current="page"]').getAttribute('href'),route||'./',`${route}: active destination`);
       if(route)assert.equal(await page.locator('script[type="module"][src^="scenes/"]').getAttribute('src'),`scenes/${sceneNames[route]}.js`,`${route}: assigned landscape`);
       const layout=await page.evaluate(()=>({
@@ -50,7 +50,7 @@ async function pixels(page) {
       if(viewport.width<=650) {
         assert.equal(layout.scroll,0,`${route}: mobile starts at the top`);
         assert.ok(layout.stage/viewport.height>=.30&&layout.stage/viewport.height<=.41,`${route}: mobile hero height ${layout.stage/viewport.height}`);
-        if(route && route!=='bookshelf') {
+        if(route && route!=='life') {
           assert.equal(await page.locator('.paper-content').isVisible(),true,`${route}: paper content is visible`);
           assert.equal(await page.locator('.paper-content').evaluate(content=>content.parentElement===document.body),true,`${route}: paper content is inline`);
         }

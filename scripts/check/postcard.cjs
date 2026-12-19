@@ -72,7 +72,7 @@ fs.mkdirSync(output, {recursive:true});
         assert.equal(await card.isVisible(),true);
         assert.equal(await page.locator('#put-away').evaluate(el=>el===document.activeElement),true);
       }
-      await page.goto(base+'/bookshelf');
+      await page.goto(base+'/life');
       const shelf = page.locator('.books');
       const exit = shelf.getByRole('button',{name:/^Exit, Voice, and Loyalty by /});
       const brains = shelf.getByRole('button',{name:/^A Thousand Brains by /});
@@ -80,7 +80,7 @@ fs.mkdirSync(output, {recursive:true});
       const brainsHash = '#a-thousand-brains';
       const note = page.locator('#book-note');
       async function checkSelection(hash) {
-        await page.waitForURL(base+'/bookshelf'+hash);
+        await page.waitForURL(base+'/life'+hash);
         const selected = shelf.locator('[aria-pressed=true]');
         assert.equal(await selected.count(),hash ? 1 : 0);
         assert.equal(await note.isVisible(),Boolean(hash));
@@ -120,7 +120,7 @@ fs.mkdirSync(output, {recursive:true});
       await exit.click();
       await checkSelection('');
       await page.goto('about:blank');
-      await page.goto(base+'/bookshelf'+exitHash);
+      await page.goto(base+'/life'+exitHash);
       await checkSelection(exitHash);
       if(width===390) {
         assert.deepEqual(errors,[]);
