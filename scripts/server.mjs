@@ -8,7 +8,8 @@ const server = createServer(async (req,res) => {
     const pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
     if (pathname === '/about' || pathname === '/about.html') {res.writeHead(302, {Location:'/?about=1'}).end();return;}
     if (pathname === '/experience' || pathname === '/experience.html') {res.writeHead(308, {Location:'/experiences'}).end();return;}
-    const route = pathname === '/' ? '/index.html' : /^\/(projects|experiences|writing|tech-blog|bookshelf)$/.test(pathname) ? pathname + '.html' : pathname;
+    if (pathname === '/bookshelf' || pathname === '/bookshelf.html') {res.writeHead(308, {Location:'/life'}).end();return;}
+    const route = pathname === '/' ? '/index.html' : /^\/(projects|experiences|writing|tech-blog|life)$/.test(pathname) ? pathname + '.html' : pathname;
     const file = resolve(root, '.' + route);
     if (!file.startsWith(root + sep) || file.slice(root.length + 1).split(sep).some(part => part.startsWith("."))) {res.writeHead(403).end();return;}
     const content = await readFile(file);

@@ -166,6 +166,7 @@ shelf.addEventListener('transitionend', event => {
 });
 new ResizeObserver(centerSelection).observe(shelf);
 selectBook();
+if (shelf.querySelector('[aria-pressed=true]')) shelf.closest('.bookshelf').scrollIntoView();
 
 for (const button of [previous, next]) {
   const direction = button === next ? 1 : -1;

@@ -8,7 +8,7 @@ const pageScenes = {
   'projects.html': 'great-sand-dunes',
   'writing.html': 'sleeping-bear',
   'tech-blog.html': 'beaumont',
-  'bookshelf.html': 'banff'
+  'life.html': 'banff'
 };
 const scenes = [['great-sand-dunes','guide.webp',12],['hawaii-volcanoes','guide.jpg',5],['banff','guide.webp',7],['sleeping-bear','guide.webp',12],['beaumont','guide.webp',9]];
 const root = new URL('../', import.meta.url);
@@ -51,7 +51,7 @@ for (const name of [live.atlas,...live.foreground.map(group=>group.atlas),'cloud
 }
 for (const page of [...Object.keys(pageScenes),'credits.html']) {
   const html = await readFile(new URL(page,root),'utf8');
-  if (page === 'bookshelf.html') {
+  if (page === 'life.html') {
     const images = html.replace(/<!--[\s\S]*?-->/g, '').match(/<img\b[^>]*>/g) ?? [];
     for (const part of ['trail-post', 'trail-pika-body', 'trail-pika-head']) {
       const image = images.find(tag => tag.includes('class="' + part + '"'));
@@ -64,7 +64,7 @@ for (const page of [...Object.keys(pageScenes),'credits.html']) {
   const scene = pageScenes[page];
   if (scene) {
     assert.ok(html.includes(`src="scenes/${scene}.js"`),`${page}: correct scene`);
-    assert.deepEqual([...html.matchAll(/data-cloud-link[^>]*>([^<]+)</g)].map(match=>match[1]),['home','experience','projects','yashstack','tech blog','bookshelf'],`${page}: destination order`);
+    assert.deepEqual([...html.matchAll(/data-cloud-link[^>]*>([^<]+)</g)].map(match=>match[1]),['home','experience','projects','yashstack','tech blog','life'],`${page}: destination order`);
     assert.equal([...html.matchAll(/data-cloud-link/g)].length,6,`${page}: six destinations`);
     assert.equal([...html.matchAll(/aria-current="page"/g)].length,1,`${page}: one current destination`);
   }
@@ -73,7 +73,7 @@ for (const page of [...Object.keys(pageScenes),'credits.html']) {
     let target = reference.split(/[?#]/)[0];
     if (target==='yashOS/' || target==='/yashOS/') continue;
     if (target==='./') target='index.html';
-    if (/^(projects|experiences|writing|tech-blog|bookshelf)$/.test(target)) target+='.html';
+    if (/^(projects|experiences|writing|tech-blog|life)$/.test(target)) target+='.html';
     await access(new URL(target.replace(/^\//,''),root));
   }
 }

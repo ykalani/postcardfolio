@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#527f89">
-  <meta name="description" content="Browse Yash Kalani’s books, reading notes, and research papers on AI and interpretability.">
-  <title>Bookshelf · Yash Kalani</title>
+  <meta name="description" content="Browse Yash Kalani’s photos with friends, books, reading notes, and research papers on AI and interpretability.">
+  <title>Life · Yash Kalani</title>
   <script>try{if(sessionStorage.getItem('postcard-cloud-arrival')===location.pathname){document.documentElement.classList.add('cloud-arrival');window.cloudFallback=setTimeout(()=>document.documentElement.classList.remove('cloud-arrival'),3000)}}catch{}</script>
   <link rel="preload" as="image" href="assets/banff/painting-v7.webp" fetchpriority="high">
   <link rel="stylesheet" href="ui/base.css">
@@ -27,7 +27,7 @@
 </head>
 <body>
   <main aria-label="Lake Louise, painted and alive">
-    <h1 class="sr-only" tabindex="-1">Bookshelf — Lake Louise</h1>
+    <h1 class="sr-only" tabindex="-1">Life — Lake Louise</h1>
     <p class="sr-only">A brush painting of sunlit Banff peaks, turquoise lake reflections, shoreline conifers, and canoes. Animation follows your reduced motion preference.</p>
     <canvas id="landscape" aria-hidden="true"></canvas>
     <canvas id="motion" aria-hidden="true"></canvas>
@@ -50,9 +50,21 @@
   <div class="postcard-stage">
     <article class="postcard postcard-about" id="postcard" aria-labelledby="postcard-name">
       <div class="about-profiles">
-        <section class="bookshelf" aria-label="Bookshelf">
+        <h2 id="postcard-name">Life</h2>
+        <section aria-labelledby="friends-title">
+          <h3 id="friends-title">Friends</h3>
+          <div class="friends">
+            <button type="button" aria-controls="photo-viewer" aria-haspopup="dialog" data-photo-title="Friends"><img src="assets/friends/1.jpg" alt="Two friends posing under a sketch at night"></button>
+            <button type="button" aria-controls="photo-viewer" aria-haspopup="dialog" data-photo-title="Friends"><img src="assets/friends/2.jpg" alt="Friends arm in arm on a city street"></button>
+            <button type="button" aria-controls="photo-viewer" aria-haspopup="dialog" data-photo-title="Friends"><img src="assets/friends/3.jpg" alt="Three friends taking a selfie by a window"></button>
+            <button type="button" aria-controls="photo-viewer" aria-haspopup="dialog" data-photo-title="Friends"><img src="assets/friends/4.jpg" alt="Friends smiling in a crowded kitchen"></button>
+            <button type="button" aria-controls="photo-viewer" aria-haspopup="dialog" data-photo-title="Friends"><img src="assets/friends/5.jpg" alt="Friends on a couch with a feathered hat"></button>
+            <button type="button" aria-controls="photo-viewer" aria-haspopup="dialog" data-photo-title="Friends"><img src="assets/friends/6.jpg" alt="Two friends flashing peace signs in the library"></button>
+          </div>
+        </section>
+        <section id="bookshelf" class="bookshelf" aria-label="Bookshelf">
           <div class="shelf-heading">
-            <h2 id="postcard-name">Bookshelf</h2>
+            <h2>Bookshelf</h2>
             <button type="button" aria-label="Previous books">&lsaquo;</button>
             <button type="button" aria-label="Next books">&rsaquo;</button>
           </div>
@@ -104,7 +116,7 @@
       </div>
       <button type="button" class="postcard-close" id="put-away" aria-label="Close postcard" aria-controls="postcard">×</button>
     </article>
-    <button type="button" class="postcard-return" id="show-postcard" hidden aria-label="Open bookshelf" aria-controls="postcard">
+    <button type="button" class="postcard-return" id="show-postcard" hidden aria-label="Open Life" aria-controls="postcard">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
     </button>
   </div>
@@ -130,6 +142,6 @@
       <button type="button">Next →</button>
     </footer>
   </dialog>
-  <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link>home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link>yashstack</a><a href="tech-blog" data-cloud-link>tech blog</a><a href="bookshelf" data-cloud-link aria-current="page">bookshelf</a></nav>
+  <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link>home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link>yashstack</a><a href="tech-blog" data-cloud-link>tech blog</a><a href="life" data-cloud-link aria-current="page">life</a></nav>
 </body>
 </html>
