@@ -14,12 +14,12 @@
   <style>
     #tower-map { position:absolute; pointer-events:none; color:#304c44 }
     #tower-map::before { content:""; position:absolute; inset:0; clip-path:var(--outline); pointer-events:auto }
-    #tower-map img {
+    #tower-map svg {
       position:absolute; left:100%; top:44%; transform:translateY(-50%);
-      width:40px; height:40px; padding:3px; object-fit:cover; border-radius:50%; pointer-events:auto;
+      width:40px; height:40px; padding:9px; border-radius:50%; pointer-events:auto;
       background:#faf5e8 var(--paper-texture); box-shadow:1px 3px 7px #18362a55
     }
-    #tower-map:is(:hover,:focus-visible) img { outline:2px solid #304c44; outline-offset:2px }
+    #tower-map:is(:hover,:focus-visible) svg { outline:2px solid #304c44; outline-offset:2px }
     #tower-map:focus-visible { outline:none }
 
     #paper-title {scroll-margin-top:72px}
@@ -48,6 +48,7 @@
   <script src="ui/mobile.js" defer></script>
   <link rel="stylesheet" href="ui/engineering.css">
   <script src="ui/tech-blog.js" defer></script>
+  <script src="ui/photo.js" defer></script>
   <script src="ui/engineering.js" defer></script>
   <link rel="stylesheet" href="ui/walkman.css">
   <script defer src="ui/walkman.js"></script>
@@ -59,13 +60,18 @@
     <canvas id="landscape" aria-hidden="true"></canvas>
     <canvas id="motion" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
-    <a id="tower-map" hidden href="assets/beaumont/game-day.jpg" aria-haspopup="dialog" aria-label="Show game day photo">
-      <img src="assets/beaumont/game-day.jpg" alt="Two friends in Spartan green making a heart with their hands">
+    <a id="tower-map" hidden href="https://www.instagram.com/p/DBtcVTbu8To/?evlk=cHo5Zndxb3FlMHJs"
+       target="_blank" rel="noopener noreferrer" aria-label="Beaumont Tower on Instagram (opens in a new tab)">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="6"/>
+        <circle cx="12" cy="12" r="4.7"/>
+        <circle cx="17.7" cy="6.3" r="1.3" fill="currentColor" stroke="none"/>
+      </svg>
     </a>
-    <div class="scene-location-card">
-      <img src="assets/beaumont/fallback-v9.webp" alt="" decoding="async">
+    <button type="button" class="scene-photo-stamp" aria-controls="photo-viewer" aria-haspopup="dialog" aria-label="Show game day photo">
+      <img src="assets/beaumont/game-day.jpg" width="834" height="984" alt="Two friends in Spartan green making a heart with their hands" decoding="async">
       <span class="painting-caption"><span>Beaumont Tower, Michigan</span><span>Michigan State University</span></span>
-    </div>
+    </button>
   </main>
   <button type="button" class="content-slip" aria-controls="paper-sheet" aria-expanded="false" aria-haspopup="dialog">
     <span>tech blog</span>
@@ -458,6 +464,6 @@ place in painting  (  84,  647)   212 × 94</code></pre>
     </div>
   </dialog>
   <nav class="scene-nav" aria-label="Portfolio"><a href="./" data-cloud-link>home</a><a href="experiences" data-cloud-link>experience</a><a href="projects" data-cloud-link>projects</a><a href="writing" data-cloud-link>yashstack</a><a href="tech-blog" data-cloud-link aria-current="page">tech blog</a><a href="life" data-cloud-link>life</a></nav>
-  <dialog id="photo-viewer" aria-label="Enlarged screenshot"><button type="button" aria-label="Close">&times;</button><img alt=""></dialog>
+  <dialog id="photo-viewer" aria-label="Game day photo"><button type="button" aria-label="Close">&times;</button></dialog>
 </body>
 </html>

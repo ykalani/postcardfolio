@@ -1,11 +1,11 @@
 ﻿(() => {
   const viewer = document.querySelector('#photo-viewer');
   const image = viewer.querySelector('img');
-  for (const link of document.querySelectorAll('.capture a, #tower-map')) {
+  for (const link of document.querySelectorAll('.capture a')) {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      viewer.setAttribute('aria-label', link.id === 'tower-map' ? 'Game day photo' : 'Enlarged screenshot');
+      viewer.setAttribute('aria-label', 'Enlarged screenshot');
       image.src = link.href;
       image.alt = link.querySelector('img').alt;
       image.classList.remove('full');
@@ -13,11 +13,8 @@
       viewer.scrollTo(0,0);
     });
   }
-  viewer.querySelector('button').onclick = () => viewer.close();
-  viewer.onclick = event => {
-    if (event.target === viewer) viewer.close();
-    if (event.target === image) image.classList.toggle('full');
-  };
+  viewer.addEventListener('close', () => image.classList.remove('full'));
+  image.addEventListener('click', () => image.classList.toggle('full'));
   window.addEventListener('hashchange', () => viewer.close());
 
   // One delayed callback after a gap of N seconds, starting from 25:00.
