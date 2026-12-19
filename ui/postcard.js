@@ -8,7 +8,7 @@
     card.getAnimations().forEach(animation => animation.cancel());
     card.animate([
       {transform: 'translate(-110vw,10vh) rotate(-8deg)'},
-      {transform: 'translate(0,0) rotate(-2deg)'}
+      {transform: getComputedStyle(card).transform}
     ], {duration: 1700, easing: 'cubic-bezier(.22,.7,.25,1)', fill: 'both'});
   }
   const ready = () => {

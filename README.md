@@ -20,7 +20,7 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 - On Experience, Projects, and yashstack, select the photo stamp to enlarge it while the paper is open. Close the photo or press Escape to return to the same reading position. [Photo controls](ui/photo.js) keep the stamp accessible inside the open paper.
 - The [Broad Datathon entry](projects.html#broad-datathon) links to a public case-study PDF. Original competition files and datasets are not published.
 - Select the profile photo on the home postcard to enlarge it in the same viewer used for scene photos.
-- The home postcard opens with Yash’s introduction, résumé PDF, LinkedIn and GitHub. Select More links to flip it over.
+- The home postcard pairs Yash’s greeting and introduction with ruled lines for the résumé PDF, LinkedIn and GitHub. The links stack below the introduction on phones. Select More links to flip it over.
 - `/about` and `/links` both open the back of the home postcard with all profile links at `/?about=1`; they are not separate content pages. Production routing is defined in [vercel.json](vercel.json). The local server is a development approximation.
 - Finder and Shulker’s interactive article examples run locally in [ui/engineering.js](ui/engineering.js). They do not call a model or access the reader’s filesystem.
 - yashstack and tech blog share the article list and reading view in [ui/tech-blog.js](ui/tech-blog.js), with styling in [ui/paper.css](ui/paper.css). The page HTML owns the posts. Give each post a stable ID, title, and date. Verify the index, direct links, and return link. Site edits do not publish to Substack or update Notion.
