@@ -20,10 +20,10 @@ fs.mkdirSync(output, {recursive:true});
         assert.equal(await card.isVisible(),true,`${route || 'home'}: postcard opens in front`);
         assert.equal(await card.locator('h2').innerText(),'Yash Kalani');
         assert.equal(await card.locator('.postcard-stamp img').count(),1);
-        assert.equal(await card.locator('.about-bio').count(),0);
+        assert.equal(await card.locator('.about-bio').isVisible(),!route);
         assert.equal(await page.locator('.content-slip').count(),0);
         if (route === 'about') assert.equal(await card.locator('.about-links a').count(),15);
-        else assert.equal(await card.locator('p').count(),0,'Home has no biography');
+        else assert.equal(await card.locator('.main-links a:visible').count(),3);
         assert.equal(await page.isVisible('#profiles'),route === 'about');
         assert.equal(await page.isVisible('#memory'),true);
         assert.equal(await page.isVisible('#falls'),width!==390);
@@ -134,6 +134,6 @@ fs.mkdirSync(output, {recursive:true});
       assert.deepEqual(errors,[]);
       await page.close();
     }
-    console.log(JSON.stringify({passed:true,output,checks:'Home and About postcards, 15 profiles without biography, foreground controls, desktop/mobile fit, motion screenshots, hide/show, focus, bookshelf notes, history, deep links and navigation'}));
+    console.log(JSON.stringify({passed:true,output,checks:'Home and About postcards, front biography and 15 profiles, foreground controls, desktop/mobile fit, motion screenshots, hide/show, focus, bookshelf notes, history, deep links and navigation'}));
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

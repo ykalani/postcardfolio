@@ -41,7 +41,7 @@
     profiles.hidden = !back;
     card.classList.toggle('postcard-about', back);
     flip.setAttribute('aria-expanded', String(back));
-    flip.textContent = back ? '\u2190 Flip to front' : 'Flip to About \u2192';
+    flip.textContent = back ? '\u2190 Flip to front' : 'More links \u2192';
   }
   setSide(new URLSearchParams(location.search).has('about'));
   flip.addEventListener('click', () => {

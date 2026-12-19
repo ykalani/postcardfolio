@@ -21,7 +21,7 @@ fs.mkdirSync(output, {recursive:true});
       assert.equal(await card.isVisible(),true, 'About opens by default');
       assert.equal(await folded.isVisible(),false);
       await card.evaluate(async card => {await Promise.all(card.getAnimations().map(a => a.finished));});
-      assert.equal(await card.locator('.about-bio p').count(),3);
+      assert.equal(await card.locator('.about-bio').isVisible(),false);
       const links = page.locator('.about-links a');
       assert.equal(await links.count(),15);
       assert.equal(new Set(await links.evaluateAll(links => links.map(a=>a.href))).size,15);
