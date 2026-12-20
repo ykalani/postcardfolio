@@ -17,6 +17,8 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 
 ### Routes and publishing
 
+- The secondary deployment serves the standalone photo at /rooh-afza.jpg without a navigation link.
+
 - On Experience, Projects, and yashstack, select the photo stamp to enlarge it while the paper is open. Close the photo or press Escape to return to the same reading position. [Photo controls](ui/photo.js) keep the stamp accessible inside the open paper.
 - The [Broad Datathon entry](projects.html#broad-datathon) links to a public case-study PDF. Original competition files and datasets are not published.
 - Select the corner stamp on the tech blog to enlarge the game day photo. Beaumont Tower links to Instagram.
