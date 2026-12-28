@@ -77,4 +77,14 @@ for (const page of [...Object.keys(pageScenes),'credits.html']) {
     await access(new URL(target.replace(/^\//,''),root));
   }
 }
+const routing = JSON.parse(await readFile(new URL('vercel.json', root), 'utf8'));
+const unknownPageRedirect = routing.redirects.find(rule => rule.destination === 'https://yash.kalani.name/');
+assert.equal(unknownPageRedirect.permanent, false, 'Unknown-page redirect is temporary');
+const unknownPage = new RegExp('^' + unknownPageRedirect.source + '$');
+for (const url of ['/not-a-real-page', '/random/nested/path', '/missing.html', '/life/missing']) {
+  assert.ok(unknownPage.test(url), url + ': returns to homepage');
+}
+for (const url of ['/', '/index.html', '/about', '/links', '/life/', '/research', '/research.html', '/vault', '/yashOS/', '/yashOS/apps/example', '/api/forge', '/api/now-playing', '/assets/missing.png', '/ui/base.css', '/scenes/research-ocean.js', '/postcardfolio/writing', '/.well-known/security.txt', '/favicon.ico']) {
+  assert.ok(!unknownPage.test(url), url + ': preserved or ordinary 404');
+}
 console.log('Passed: script syntax, six landscape pages, credits, guides/caches, Yosemite atlases, navigation and local resources.');

@@ -16,7 +16,8 @@
     {"source":"/about","destination":"/?about=1","permanent":false},
     {"source":"/links","destination":"/?about=1","permanent":false},
     {"source":"/experience","destination":"/experiences","permanent":true},
-    {"source":"/experience.html","destination":"/experiences","permanent":true}
+    {"source":"/experience.html","destination":"/experiences","permanent":true},
+    {"source":"/((?!(?:index|experiences|projects|writing|tech-blog|life|credits|about|links|experience|bookshelf|research|vault)(?:\\.html)?/?$|(?:api|assets|ui|scenes|landscapes|yashOS|yashos|postcardfolio|\\.well-known)(?:/|$)|.*\\.(?!html/?$)[^/]+/?$).+)","destination":"https://yash.kalani.name/","permanent":false}
   ],
   "headers": [
     {

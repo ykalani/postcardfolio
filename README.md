@@ -19,6 +19,7 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 
 Use SVG, CSS shapes, or painted assets for interface icons so mobile browsers preserve their intended appearance. See [icon consistency across devices](AGENTS.md#icon-consistency-across-devices).
 
+- Unrecognized visitor page paths temporarily redirect to the homepage. Valid pages, reserved service paths, and static-file requests are excluded by [vercel.json](vercel.json); local development redirects to its local homepage.
 - On Experience, Projects, and yashstack, select the photo stamp to enlarge it while the paper is open. Close the photo or press Escape to return to the same reading position. [Photo controls](ui/photo.js) keep the stamp accessible inside the open paper.
 - The [Broad Datathon entry](projects.html#broad-datathon) links to a public case-study PDF. Original competition files and datasets are not published.
 - Select the corner stamp on the tech blog to enlarge the game day photo. Beaumont Tower links to Instagram.
