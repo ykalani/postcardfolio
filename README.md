@@ -49,6 +49,8 @@ Replace [the résumé PDF](assets/Yash_Kalani_Resume-AI.pdf) in place and redepl
 
 [Life](https://yash.kalani.name/life) opens with Friends. Select a photo to enlarge it. Bookshelf and research papers follow below. Old `/bookshelf` links redirect to `/life` and keep book fragments.
 
+Below Research papers, tap the turntable or use Spotify’s controls to play or pause Faves. In Podcasts, use the arrows or menu to choose a show and press play in its embedded player. Both sections include direct Spotify links. See [player controls](ui/vinyl.js).
+
 ## Editing bookshelf reading notes
 
 Edit the `books` array in [ui/bookshelf.js](ui/bookshelf.js). Each entry needs a `title` and an `author`. Array order sets the shelf order, and the title determines the book’s URL fragment.
