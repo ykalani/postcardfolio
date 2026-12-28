@@ -15,10 +15,13 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 | `/tech-blog` | tech blog ([tech-blog.html](tech-blog.html)) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
 | `/life` | [life.html](life.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
 
+| `/research` | [research.html](research.html) | ASCII ocean | [jellyfish.js](research/jellyfish.js) |
+
 ### Routes and publishing
 
 Use SVG, CSS shapes, or painted assets for interface icons so mobile browsers preserve their intended appearance. See [icon consistency across devices](AGENTS.md#icon-consistency-across-devices).
 
+- [Research](https://yash.kalani.name/research) is a standalone ASCII-ocean experiment index. Select the jellyfish, ray or school of fish to inspect a planned experiment; pause motion or use the keyboard. Research is not linked from the six landscape tabs.
 - Unrecognized visitor page paths temporarily redirect to the homepage. Valid pages, reserved service paths, and static-file requests are excluded by [vercel.json](vercel.json); local development redirects to its local homepage.
 - On Experience, Projects, and yashstack, select the photo stamp to enlarge it while the paper is open. Close the photo or press Escape to return to the same reading position. [Photo controls](ui/photo.js) keep the stamp accessible inside the open paper.
 - The [Broad Datathon entry](projects.html#broad-datathon) links to a public case-study PDF. Original competition files and datasets are not published.
