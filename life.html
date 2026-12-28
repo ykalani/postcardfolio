@@ -131,25 +131,24 @@
         </section>
         <section class="listening" aria-labelledby="podcasts">
           <h2 id="podcasts">Podcasts</h2>
-          <div class="stereo">
-          <div class="tuner">
-          <button type="button" aria-label="Previous show" data-step="-1">◀◀</button>
-          <label><span id="station">PODCAST · 01 / 05</span>
-          <select id="show" aria-label="Choose a podcast">
-            <option value="7Fj0XEuUQLUqoMZQdsLXqp">Acquired</option>
-            <option value="4JH4tybY1zX6e5hjCwU6gF">Dwarkesh Podcast</option>
-            <option value="2IHbGJJMpiFoz5YrvRfTFw">Cheeky Pint</option>
-            <option value="4FYpq3lSeQMAhqNI81O0Cn">Planet Money</option>
-            <option value="6E709HRH7XaiZrMfgtNCun">How I Built This with Guy Raz</option>
-          </select>
-          </label>
-          <button type="button" aria-label="Next show" data-step="1">▶▶</button>
-          </div>
-          <iframe id="podcast" title="Acquired" width="100%" height="352" loading="lazy"
+          <div class="phone">
+            <div class="library">
+              <strong>My Shows</strong>
+              <button aria-label="Scroll shows left" data-scroll="-1">‹</button>
+              <button aria-label="Scroll shows right" data-scroll="1">›</button>
+            </div>
+            <div class="covers" role="group" aria-label="Choose a podcast">
+                <button data-show="7Fj0XEuUQLUqoMZQdsLXqp" aria-pressed="true"><img src="https://i.scdn.co/image/ab67656300005f1ff9bd7049cea88c23693d1d1d" alt="" loading="lazy">Acquired</button>
+                <button data-show="4JH4tybY1zX6e5hjCwU6gF" aria-pressed="false"><img src="https://i.scdn.co/image/ab67656300005f1fec6420b46053b5d1786dbe05" alt="" loading="lazy">Dwarkesh Podcast</button>
+                <button data-show="2IHbGJJMpiFoz5YrvRfTFw" aria-pressed="false"><img src="https://i.scdn.co/image/ab67656300005f1f4e17c9ab103213a1e8cb5235" alt="" loading="lazy">Cheeky Pint</button>
+                <button data-show="4FYpq3lSeQMAhqNI81O0Cn" aria-pressed="false"><img src="https://i.scdn.co/image/ab67656300005f1fba50e2aeaa4c75e693ad3617" alt="" loading="lazy">Planet Money</button>
+                <button data-show="6E709HRH7XaiZrMfgtNCun" aria-pressed="false"><img src="https://i.scdn.co/image/ab67656300005f1fb947352dd1a77de5ad5ec2e8" alt="" loading="lazy">How I Built This</button>
+            </div>
+            <iframe id="podcast" title="Acquired" width="100%" height="352" loading="lazy"
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             src="https://open.spotify.com/embed/show/7Fj0XEuUQLUqoMZQdsLXqp?utm_source=generator"></iframe>
+            <a id="show-link" href="https://open.spotify.com/show/7Fj0XEuUQLUqoMZQdsLXqp">Open show on Spotify ↗</a>
           </div>
-          <a id="show-link" href="https://open.spotify.com/show/7Fj0XEuUQLUqoMZQdsLXqp">Open show on Spotify ↗</a>
         </section>
       </div>
       <button type="button" class="postcard-close" id="put-away" aria-label="Close postcard" aria-controls="postcard">×</button>
