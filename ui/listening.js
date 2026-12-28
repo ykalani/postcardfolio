@@ -21,7 +21,7 @@ window.onSpotifyIframeApiReady = api => {
       const playing = !data.isPaused && !data.isBuffering;
       position = data.position / 1000;
       duration = data.duration / 1000;
-      document.querySelector('#transport').textContent = playing ? '▶' : 'Ⅱ';
+      document.querySelector('#transport path').setAttribute('d', playing ? 'M3 1v12l11-6z' : 'M3 1h4v12H3zM10 1h4v12h-4z');
       deck.setAttribute('aria-label', playing ? 'Pause Faves' : 'Play Faves');
     });
   });

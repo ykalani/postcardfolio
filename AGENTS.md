@@ -18,6 +18,10 @@ Deploy the integrated commit first to the Vercel project `portfolio` and verify 
 
 Read [ART_DIRECTION.md](ART_DIRECTION.md) before making visual changes. All additions must match the project's established brush-painted style, including animated effects.
 
+### Icon consistency across devices
+
+Apply this rule to every route and component by default, including mobile layouts, generated content, and changing control states. Never let platform emoji replace a design choice. Draw interface icons such as arrows, playback controls, and status indicators with SVG, CSS shapes, or project artwork. Avoid emoji-capable text glyphs, HTML character references, and font fallback for icons. Keep accessible names on controls and hide decorative artwork from assistive technology. Preserve intentional emoji in authored prose. Check changed icons on desktop and mobile, including active and inactive states.
+
 After changing any files in this repository, run the relevant checks, commit the changes, and deploy to Vercel production by default. Do not ask for confirmation unless the user explicitly requests a different workflow.
 
 Use Playwright for browser automation, visual previews, and browser testing.
