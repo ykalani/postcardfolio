@@ -49,7 +49,7 @@ Replace [the résumé PDF](assets/Yash_Kalani_Resume-AI.pdf) in place and redepl
 
 [Life](https://yash.kalani.name/life) opens with Friends. Select a photo to enlarge it. Bookshelf and research papers follow below. Old `/bookshelf` links redirect to `/life` and keep book fragments.
 
-Below Research papers, tap the turntable or use Spotify’s controls to play or pause Faves. In Podcasts, use the arrows or menu to choose a show and press play in its embedded player. Both sections include direct Spotify links. See [player controls](ui/vinyl.js).
+Below Research papers, use MENU to expand Faves, the lower button to play or pause, the sides to seek ten seconds, and the center to open Spotify. In Podcasts, use the arrows or menu to choose a show and press play in its embedded player. Both sections include direct Spotify links. See [player controls](ui/listening.js).
 
 ## Editing bookshelf reading notes
 

@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="ui/mobile.css">
   <script src="ui/mobile.js" defer></script>
   <link rel="stylesheet" href="ui/walkman.css">
-  <script defer src="ui/vinyl.js"></script>
+  <script defer src="ui/listening.js"></script>
 </head>
 <body>
   <main aria-label="Lake Louise, painted and alive">
@@ -115,38 +115,19 @@
         </section>
         <section class="listening" aria-labelledby="music">
           <h2 id="music">Music</h2>
-          <button id="deck" disabled aria-label="Play Faves">
-            <svg viewBox="0 0 300 202" aria-hidden="true">
-              <path fill="#743e31" d="M4 12 294 9 296 194 8 199Z"/>
-              <path fill="#bf7045" d="M2 6 295 3 294 185 5 190Z"/>
-              <path fill="#e49a5c" d="M6 9 288 5 246 11 113 12 54 17 7 15ZM193 138l90-6-33 5 39 1-95 6ZM18 181l167-5-62 6Z"/>
-              <circle cx="108" cy="99" r="89" fill="#552f29"/>
-              <g class="disc">
-                <circle cx="108" cy="95" r="87" fill="#192633"/>
-                <path fill="#344956" d="M37 53Q56 21 95 14L91 31 96 19 101 65 88 69 64 36 79 65ZM131 116l53 13q-17 34-54 44l-13-48 20 32Z"/>
-                <g fill="none" stroke="#758782" stroke-width="1.6" stroke-dasharray="72 14 30 84">
-                  <circle cx="108" cy="95" r="79"/>
-                  <circle cx="108" cy="95" r="72"/>
-                  <circle cx="108" cy="95" r="56"/>
-                </g>
-                <circle cx="108" cy="95" r="30" fill="#e36843"/>
-                <path fill="#ffd791" d="M82 87q21-40 51-2l-17-6 9 8-19-6-11 5 3-6Z"/>
-                <text x="108" y="112" text-anchor="middle" font-family="Georgia" font-style="italic" fill="#fff2cb">Faves</text>
-                <circle cx="108" cy="95" r="4" fill="#192633"/>
-              </g>
-              <circle cx="249" cy="37" r="22" fill="#313738"/>
-              <g class="arm">
-                <path stroke="#654635" stroke-width="12" fill="none" d="M253 26 244 106 221 134"/>
-                <path stroke="#ebd9ae" stroke-width="8" fill="none" d="M251 22 241 102 217 131"/>
-                <path fill="#23333a" d="M227 109l14 12-23 26-15-11Z"/>
-              </g>
-              <circle cx="259" cy="161" r="17" fill="#f8d79b"/>
-              <path class="play" fill="#343334" d="M254 152v18l14-9Z"/>
-              <path class="pause" stroke="#343334" stroke-width="4" d="M255 153v16m8-16v16"/>
-            </svg>
-          </button>
-          <div id="faves"></div>
-          <a href="https://open.spotify.com/playlist/5PnsnV1pKqpReK9MFCIgLF">Open Faves on Spotify ↗</a>
+          <div class="ipod">
+            <div class="lcd">
+              <div class="status"><span aria-hidden="true" id="transport">Ⅱ</span> Faves <i aria-hidden="true"></i></div>
+              <div id="faves"></div>
+            </div>
+            <div class="wheel">
+              <button id="menu" aria-expanded="false" aria-label="Show track list">MENU</button>
+              <button data-jump="-10" title="Back 10 seconds" aria-label="Back 10 seconds">◀◀</button>
+              <a href="https://open.spotify.com/playlist/5PnsnV1pKqpReK9MFCIgLF" title="Open Faves on Spotify" aria-label="Open Faves on Spotify"></a>
+              <button data-jump="10" title="Forward 10 seconds" aria-label="Forward 10 seconds">▶▶</button>
+              <button id="deck" disabled aria-label="Play Faves">▶Ⅱ</button>
+            </div>
+          </div>
         </section>
         <section class="listening" aria-labelledby="podcasts">
           <h2 id="podcasts">Podcasts</h2>
