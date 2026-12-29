@@ -2,7 +2,7 @@
   const view = document.getElementById("jellyfish");
   const button = document.getElementById("motion");
   const output = view.getContext("2d");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)"), hover = matchMedia("(hover: hover)");
   const source = document.createElement("canvas"), backing = document.createElement("canvas");
   const g = source.getContext("2d", { willReadFrequently: true });
   const bg = backing.getContext("2d");
@@ -396,28 +396,30 @@
   }
 
   const creatures=[
-    {id:"ray",paint:ray,w:460,h:306,share:.249,speed:.17,phase:1.5},
-    {id:"jelly",paint:jelly,w:407,h:557,share:.503,speed:.12,phase:-1.14},
-    {id:"school",paint:school,w:466,h:250,share:.248,speed:.20,phase:2.4},
+    {id:"ray",paint:ray,w:460,h:306,share:.249,speed:.17,phase:1.5,labelAt:.80},
+    {id:"jelly",paint:jelly,w:407,h:557,share:.503,speed:.12,phase:-1.14,labelAt:.91},
+    {id:"school",paint:school,w:466,h:250,share:.248,speed:.20,phase:2.4,labelAt:.96},
   ];
   for(let a of creatures)a.target=document.querySelector('[data-creature="'+a.id+'"]');
   function place(){
-    const margin=Math.min(76,height*.095), label=26, water=height-margin*(portrait?1.62:1.7);
+    const margin=Math.min(76,height*.095), label=38, water=height-margin*(portrait?1.40:1.55);
     const lanes=portrait?[width,width,width]:[width*.302,width*.395,width*.303];
     const available=water-3*label;
     let top=margin, left=0;
     for(const [i,a] of creatures.entries()){
       const lane=lanes[i], span=portrait?available*a.share+label:water;
-      const minW=portrait?Math.min(width-4,164):Math.min(lane-4,164);
+      const minW=Math.min(lane-4,230);
       const shapeW=a.w*(portrait&&a.id==="ray"?1.18:1);
       const scale=Math.min(lane*(portrait?.94:.97)/shapeW,(span-label)*(portrait?.96:.89)/a.h);
       const bw=Math.max(minW,shapeW*scale), bh=a.h*scale+label;
       const drift=a.phase+travel*a.speed;
-      const x=(portrait?0:left)+(lane-bw)*(.5+.28*sin(drift));
+      const x=(portrait?0:left)+(lane-bw)*(.5+(portrait?.13:.24)*sin(drift));
       const baseline=portrait?.5:[.26,.43,.68][i];
       const y=top+(span-bh)*(baseline+.12*sin(drift-1.1));
-      Object.assign(a,{x,y,bw,bh,scale});
+      const labelTop=Math.max(0,Math.min(bh-label,a.h*scale*a.labelAt));
+      Object.assign(a,{x,y,bw,bh,scale,labelTop});
       Object.assign(a.target.style,{left:x+"px",top:y+"px",width:bw+"px",height:bh+"px"});
+      a.target.style.setProperty("--label-top",labelTop+"px");
       if(portrait)top+=span;else left+=lane;
     }
   }
@@ -438,8 +440,8 @@
     a.fillStyle=backgroundInk;a.fillRect(0,0,c.width,c.height);
     a.textAlign="center";a.textBaseline="middle";
     for(let hue=0;hue<inks.length;hue++)for(let t=0;t<tones;t++){
-      const v=.48+.52*t/(tones-1), [r,g,b]=inks[hue];
-      a.font=(t>=6?"bold ":"")+Math.round(cellH*dpr*1.04)+"px 'Courier New', monospace";
+      const v=.46+.54*(t/(tones-1))**.85, [r,g,b]=inks[hue];
+      a.font=(t>=5?"bold ":"")+Math.round(cellH*dpr*1.04)+"px 'Courier New', monospace";
       a.fillStyle="rgb("+Math.round(r*v)+","+Math.round(g*v)+","+Math.round(b*v)+")";
       for(let k=1;k<chars.length;k++)a.fillText(chars[k],k*sw+sw/2,(hue*tones+t)*sh+sh/2);
     }
@@ -481,9 +483,9 @@
           gr=(pixels[p+1]+pixels[p+5]+pixels[q+1]+pixels[q+5])*.25;
         const average=.26*r+.60*gr+.14*b;
         const peak=Math.max(luminanceAt(pixels,p),luminanceAt(pixels,p+4),luminanceAt(pixels,q),luminanceAt(pixels,q+4));
-        const luminance=average*.69+peak*.31;
-        const grain=grainMap[row*cols+col], bias=(grain-.5)*.11;
-        const density=clamp((luminance-23)/178+bias,0,1);
+        const luminance=average*.58+peak*.42;
+        const grain=grainMap[row*cols+col], bias=(grain-.5)*.067;
+        const density=clamp((luminance-27)/165+bias,0,1);
         let glyph=Math.floor(density*(ramp.length-1));
         if(glyph===0 || density<.19&&grain>Math.min(.94,density*3.18))continue;
         const left=pixels[p+1]+pixels[q+1],right=pixels[p+5]+pixels[q+5];
@@ -519,12 +521,13 @@
       shade.addColorStop(1,"rgba(5,13,15,0)");
       g.fillStyle=shade;g.fillRect(-1,-1,2,2);g.restore();
     }
-    const school=creatures.find(a=>a.id==="school");
-    quietWater(school.x+school.bw/2,school.y+(school.bh-26)/2,
-      school.bw*.79,school.bh*.67,portrait?.88:.66);
     for(const a of creatures){
-      quietWater(a.x+a.bw/2,a.y+a.bh-13,
-        Math.min(a.bw*.55,138),29,.84);
+      const shapeH=a.h*a.scale;
+      // Keep the specimen's larger letterforms legible against receding habitat.
+      quietWater(a.x+a.bw/2,a.y+shapeH/2,a.bw*.76,shapeH*.68,
+        a.id==="school"?(portrait?.88:.72):(portrait?.63:.52));
+      quietWater(a.x+a.bw/2,a.y+a.labelTop+15,
+        Math.min(a.bw*.55,142),32,.84);
     }
     for(let a of creatures){
       g.save();g.translate(a.x+a.bw/2,a.y+a.h*a.scale/2);g.scale(a.scale*(portrait&&a.id==="ray"?1.18:1),a.scale);
@@ -536,14 +539,18 @@
     ({width,height}=view.getBoundingClientRect());
     portrait=width<height*1.04; dpr=Math.min(2,window.devicePixelRatio||1);
     view.width=Math.round(width*dpr);view.height=Math.round(height*dpr);
-    cols=Math.max(1,Math.floor(width/(portrait?4.2:4.8)));rows=Math.max(1,Math.floor(height/(portrait?6.7:7.6)));
+    cols=Math.max(1,Math.floor(width/(portrait?5.6:6.4)));rows=Math.max(1,Math.floor(height/(portrait?9:10.2)));
     cellW=width/cols;cellH=height/rows;
     source.width=backing.width=cols*2;source.height=backing.height=rows*2;
     createAtlas();background();draw();
   }
   function tick(now){
     const dt=last===null?0:Math.min(.10,(now-last)/1000);
-    time+=dt;if(!document.body.dataset.inspect)travel+=dt;last=now;
+    time+=dt;
+    // Keep the hit region stationary while a visitor aims, tabs, or reads a note.
+    const aiming=creatures.some(a=>a.target.matches(":focus-visible")||
+      (hover.matches&&a.target.matches(":hover")));
+    if(!document.body.dataset.inspect&&!aiming)travel+=dt;last=now;
     // Typography is rasterised in coherent frames; 30fps is ample for slow drifting sea life.
     if(painted===null||now-painted>=31){draw();painted=now;}
     frame=requestAnimationFrame(tick);
