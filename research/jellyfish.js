@@ -1,483 +1,561 @@
 (() => {
-  const canvas = document.getElementById("jellyfish");
+  const view = document.getElementById("jellyfish");
   const button = document.getElementById("motion");
-  const ctx = canvas.getContext("2d");
+  const output = view.getContext("2d");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const { sin, cos, PI, sqrt } = Math;
-  const texture = (x, y) => { const n = sin(x * 127.1 + y * 311.7) * 43758.5453123; return n - Math.floor(n); };
-  const bands = new Map();
-  let width, height, size;
-  let travel = 0;
-  let time = 0;
-  let last = null;
-  let frame;
-  let playing = !reduced.matches;
+  const source = document.createElement("canvas"), backing = document.createElement("canvas");
+  const g = source.getContext("2d", { willReadFrequently: true });
+  const bg = backing.getContext("2d");
+  const { sin, cos, PI, sqrt, exp, abs } = Math;
+  const noise = (x, y = 0) => { const n = sin(x * 127.1 + y * 311.7) * 43758.5453123; return n - Math.floor(n); };
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  let width, height, cols, rows, cellW, cellH, portrait, dpr, atlas;
+  let time = 0, travel = 0, frame, last = null, painted = null, playing = !reduced.matches;
 
-  // Reserve space for the contours first. Fade the passing strand as it
-  // approaches another glyph, without snapping the motion to a text grid.
-  function mark(x, y, char, ink) {
-    const row = Math.floor(y / size);
-    for (let r = row - 1; r <= row + 1; r++) {
-      const band = bands.get(r);
-      if (!band) continue;
-      for (const other of band) {
-        const gap = Math.max(Math.abs(x - other.x) / 0.64, Math.abs(y - other.y)) / size;
-        if (gap < .72) ink *= 1 - Math.min(.85, (.72 - gap) * 3.2, other.ink * 2);
-      }
-    }
-    if (ink < 0.06) return;
-    if (!bands.has(row)) bands.set(row, []);
-    bands.get(row).push({ x, y, ink });
-    ctx.globalAlpha = Math.min(1, ink * 1.22);
-    ctx.fillStyle = ink > .85 ? "#f5e0ac" : ink > .48 ? "#d5bd88" : "#a5b596";
-    ctx.fillText(char, x, y);
+  function path(ctx, color, draw, fill = false, strokeWidth = 1) {
+    ctx.beginPath(); draw(ctx); ctx[fill ? "fillStyle" : "strokeStyle"] = color;
+    if (fill) ctx.fill(); else { ctx.lineWidth = strokeWidth; ctx.stroke(); }
   }
-
-  function bell(radius, height, pulse) {
-    // The front folds read as a continuous scalloped edge. A paler row
-    // behind them shows through the dome.
-    const half = Math.round(178 / (size * 0.61));
-    for (const side of [1, -1]) {
-      for (let i = -half; i <= half; i++) {
-        const u = i / half;
-        const a = side * Math.acos(u);
-        const fold = sin(13 * a + 0.45 * pulse);
-        const y = 28 * sin(a) + 6 * fold;
-        mark(radius * u, y, fold > 0.45 ? "o" : fold < -0.45 ? "*" : "+",
-          side === 1 ? 0.98 : 0.48);
-        if (side === 1) mark(radius * u, y - size, i % 2 ? "=" : "~", 0.68);
-      }
-    }
-
-    const arc = Math.round(PI * 145 / size);
-    for (let i = 1; i < arc; i++) {
-      const a = PI * i / arc;
-      const edge = Math.abs(cos(a)) < 0.38 ? "-" : cos(a) > 0 ? "\\" : "/";
-      mark(radius * cos(a), -height * sin(a), i % 3 ? edge : "*", 0.95);
-    }
-
-    // Each row follows a latitude on the dome. Its letters stay attached
-    // to the same patch of tissue as the rim contracts.
-    const rows = Math.round(205 / size);
-    for (let row = 1; row < rows; row++) {
-      const v = row / rows;
-      const spread = sqrt(1 - (1 - v) ** 2);
-      const count = Math.round(half * spread);
-      for (let i = 1 - count; i < count; i++) {
-        const u = i / count;
-        const depth = sqrt(1 - u * u);
-        const rib = cos(15 * Math.asin(u) + v * 1.6);
-        const grain = sin(row * 84 + i * 73) * cos(row * 41 - i * 7);
-        const x = radius * spread * u;
-        const y = (v - 1) * height + 28 * v * depth + 4 * v * rib;
-        const tone = 0.42 * (1 - v) ** 2 + 0.63 * rib ** 10 + 0.32 * u ** 6 + 0.15 * grain + 0.14 * sin(v * 35 + u * 9);
-        if (tone < 0) continue;
-        mark(x, y, ".:;~+*oO#%@"[Math.min(10, Math.floor(tone * 10))], Math.min(0.94, 0.42 + tone));
-      }
-    }
+  function ellipse(ctx, x, y, rx, ry, color, angle = 0) {
+    path(ctx, color, p => p.ellipse(x,y,rx,ry,angle,0,2*PI), true);
   }
+  function gradient(ctx, x1,y1,x2,y2, ...stops) {
+    const fill=ctx.createLinearGradient(x1,y1,x2,y2);
+    stops.forEach(([offset,color])=>fill.addColorStop(offset,color));
+    return fill;
+  }
+  const colors = {
+    foam: "#b5d1ab", water: "#5c9794", algae: "#39746d", distant: "#23545e",
+    reef: "#756b4c", earth: "#514f40", cream: "#fff1bc", ochre: "#be9160",
+  };
 
-  function trails(radius, phase) {
-    for (let i = 0; i < 29; i++) {
-      const root = (i - 14) / 15;
-      const ribbon = i > 7 && i < 21 && i % 3 === 0;
-      const length = 380 - 110 * root ** 2 + 49 * cos(i * 3.6) - (ribbon ? 58 : 0);
-      const seed = i * 2.4;
-      let previousX = radius * root;
-      for (let step = 0; step * size < length; step++) {
-        const d = step * size;
-        const f = d / length;
-        // The stroke travels down each strand, lagging behind the bell.
-        const wave = phase - d / 59 + seed;
-        const current = 40 * sin(d / 74 - time * 0.64) + 21 * cos(wave);
-        const x = root * (radius - 42 * f) + current * sin(f * 2.1)
-          + 8 * sin(2 * wave) + 6 * sin(seed + d / 17 - time * 0.9);
-        const y = d + 12 * sin(seed) + 4 * sin(wave);
-        const ink = (1 - f ** 6) * (0.75 + 0.18 * cos(wave));
-        if (ribbon) {
-          const twist = wave * 2 + 0.4 * sin(d / 13);
-          const width = 24 * (1 - f) * cos(twist);
-          mark(x + width, y + 8 * sin(twist), "*", ink);
-          mark(x - width, y - 8 * sin(twist), "o", ink);
-          mark(x, y, step % 3 ? ":" : "#", ink * 0.9);
-        } else {
-          const dx = (x - previousX) / size;
-          const stroke = dx > 0.28 ? "\\" : dx < -0.28 ? "/" : "|";
-          mark(x, y, (step + i) % 2 ? ":" : stroke, ink);
-          previousX = x;
+  // Depth is painted in distinct pigment planes; directional hatching defines contours.
+  // Every stroke is ultimately converted into typography, not shown as vector artwork.
+  function background() {
+    bg.setTransform(source.width/width,0,0,source.height/height,0,0);
+    bg.fillStyle=gradient(bg,0,0,0,height,[0,"#14272b"],[.2,"#0d1c21"],[.62,"#071216"],[1,"#11241f"]);
+    bg.fillRect(0,0,width,height);
+    const horizon=height*(portrait?.86:.79);
+    for(let layer=0;layer<3;layer++){
+      const tone=["#163b43","#1b4043","#304849"][layer];
+      const floor=horizon+layer*height*.055;
+      path(bg,tone,p=>{
+        p.moveTo(0,height);p.lineTo(0,floor-height*(.28+layer*.035));
+        for(let x=0;x<=width;x+=width/80){
+          const u=x/width, edge=abs(u-.5)*2;
+          const ridge=height*(.11*cos(u*17+layer*2)+.04*sin(u*39-layer*3)+.015*cos(u*91+layer));
+          const y=floor-height*(.23+layer*.045)*edge**2.3+ridge;
+          p.lineTo(x,y);
         }
+        p.lineTo(width,height);p.closePath();
+      },true);
+      // Fluted stone terraces follow the same geology as the silhouette.
+      for(let k=0;k<15;k++){
+        path(bg,layer===2?"#435e51":"#2e5659",p=>{
+          for(let j=0;j<=100;j++){
+            const u=j/100, x=u*width, edge=abs(u-.5)*2;
+            const ridge=height*(.11*cos(u*17+layer*2)+.04*sin(u*39-layer*3)+.015*cos(u*91+layer));
+            const y=floor-height*(.23+layer*.045)*edge**2.3+ridge+height*(k*.012+.014*sin(u*13+k*.33));
+            if(j===0||noise(j,k+layer*13)<.13)p.moveTo(x,y);else p.lineTo(x,y);
+          }
+        },false,1.2+noise(k,layer)*2.5);
       }
     }
+    // Overhanging rock shelves at different depths, framing the water without a false border.
+    for(let side of [-1,1]){
+      const ox=side<0?0:width, sign=side<0?1:-1;
+      const reach=width*(portrait?.12:.19);
+      for(let i=0;i<5;i++){
+        const y0=height*((portrait?.60:.46)+i*.115), w=reach*(.35+.65*noise(i,side));
+        path(bg,["#173e42","#1c4849","#28524f","#365c55","#415b46"][i],p=>{
+          p.moveTo(ox,y0-height*.22);p.bezierCurveTo(ox+sign*w*.95,y0-height*.07,ox+sign*w*.18,y0-height*.13,ox+sign*w,y0);
+          p.lineTo(ox+sign*w*.83,y0+height*.032);p.lineTo(ox+sign*w*.56,y0+height*.035);p.lineTo(ox+sign*w*.37,height);p.lineTo(ox,height);p.closePath();
+        },true);
+        for(let n=0;n<7;n++)path(bg,"#69816a",p=>{
+          const y=y0+height*(n*.012+.004);
+          p.moveTo(ox,y-.032*height);p.quadraticCurveTo(ox+sign*w*.47,y+5*sin(n),ox+sign*w*.81*(1-n*.075),y-.005*height);
+        },false,2);
+      }
+    }
+    // A broken stippled field reads as suspended marine sediment, not stars.
+    for(let i=0;i<Math.floor(width*height/440);i++){
+      const x=noise(i,11)*width,y=noise(i,18)*height;
+      const depth=noise(i,71);
+      const opacity=.13+.22*depth;
+      bg.globalAlpha=opacity;
+      ellipse(bg,x,y,1+1.5*depth,1+2.5*depth,depth>.72?colors.foam:colors.water);
+    }
+    bg.globalAlpha=1;
+  }
+
+  function light() {
+    // Light shafts drift together across the chamber, emanating from a rippled surface.
+    g.save();g.globalCompositeOperation="screen";
+
+    for(let i=0;i<5;i++){
+      const x=width*(.14+i*.108+.14*noise(i,18))+sin(time*.17+i*.79)*width*.025;
+      const thickness=width*(.018+noise(i,5)*.041);
+      const y0=height*.045, y1=height*(.55+.18*noise(i,9)), spread=thickness*3.6;
+      path(g,gradient(g,0,y0,0,y1,[0,"rgba(104,174,151,.44)"],[.42,"rgba(58,116,112,.16)"],[1,"rgba(13,36,43,0)"]),p=>{
+        p.moveTo(x-thickness,y0);p.lineTo(x+thickness,y0);
+        p.lineTo(x+spread-width*.17,y1);p.lineTo(x-spread-width*.17,y1);p.closePath();
+      }, true);
+    }
+    // Fine wave fronts, like contour engravings of the sea surface.
+    for(let row=0;row<12;row++){
+      const amp=height*(.006+row*.001), y=height*(.048+row*.013);
+      path(g,row%4===0?"rgba(151,196,170,.33)":"rgba(94,153,148,.23)",p=>{
+        for(let j=0;j<=160;j++){
+          const x=width*j/160, u=x/width;
+          const yy=y+amp*(sin(u*24-row*.49+time*.36)+.7*cos(u*53+row*.63-time*.32));
+          if(j===0||noise(j,row+22)<.18)p.moveTo(x,yy);else p.lineTo(x,yy);
+        }
+      },false,row%4===0?2.8:1.65);
+    }
+    g.restore();
+    // Backlit particles float upward in groups, their smaller siblings in the distant water.
+    for(let i=0;i<(portrait?36:85);i++){
+      const x0=noise(i,121)*width,y0=height*(.1+.84*noise(i,129));
+      const y=(y0+height-(time*(3+4*noise(i,144)))%height)%height, radius=1.2+noise(i,17)**5*4.3;
+      if(y<55)continue;
+      const x=x0+10*sin(time*.35+i+y*.015);
+      if(radius>2.6)path(g,"rgba(162,199,171,.40)",p=>p.arc(x,y,radius,0,PI*2),false,1.35);
+      else ellipse(g,x,y,radius,radius, "rgba(174,210,183,.39)");
+    }
+    // A scattered school of tiny distant silhouettes travels in a coordinated arc.
+    const cluster=portrait?7:24;
+    for(let i=0;i<cluster;i++){
+      const u=noise(i,763);
+      const x=(.66*width+width*.30*u+time*6+width)%(width*1.15)-width*.06;
+      const y=height*(.3+.11*sin(u*PI*1.7)+.13*noise(i,31));
+      g.save();g.translate(x,y);g.scale(.18+.16*noise(i,1),.18+.16*noise(i,1));g.rotate(-.22);
+      fishBody(i, time*1.2, true);
+      g.restore();
+    }
+  }
+
+  function fishBody(index, phase, distant=false) {
+    const bright=distant?"#4d8281":"#e1dcc1";
+    const shadow=distant?"#254e58":"#66988d", edge=distant?"#739892":"#f7e8b6";
+    const tail=12*sin(phase*2.5+index*2);
+    // Faultless fish silhouettes first: forked tail, tapered caudal peduncle, dorsal and pectoral fins.
+    path(g,shadow,p=>{
+      p.moveTo(-38,0);p.bezierCurveTo(-49,-6,-55,-18+tail,-74,-23+tail);
+      p.lineTo(-64,0+tail*.7);p.lineTo(-75,22+tail);p.quadraticCurveTo(-54,22+tail,-39,5);p.closePath();
+    }, true);
+    path(g,bright,p=>{
+      p.moveTo(-38,-1);p.quadraticCurveTo(-55,-11+tail,-73,-22+tail);
+      p.moveTo(-38,3);p.quadraticCurveTo(-59,14+tail,-73,21+tail);
+    },false,2.4);
+    path(g,shadow,p=>{
+      p.moveTo(-28,-12);p.quadraticCurveTo(-10,-32,14,-18);p.lineTo(0,-11);
+      p.moveTo(-12,13);p.quadraticCurveTo(-23,25,-38,14);p.closePath();
+    }, true);
+    const fishGradient=distant?gradient(g,0,-18,0,16,[0,"#26464b"],[.35,"#456966"],[1,"#24393d"]):gradient(g,0,-18,0,16,[0,shadow],[.23,"#c7cdb0"],[.42,bright],[.69,"#8aa68e"],[1,"#426c72"]);
+    path(g,fishGradient,p=>{
+      p.moveTo(-43,0);p.bezierCurveTo(-25,-16,4,-22,25,-12);p.quadraticCurveTo(38,-6,40,0);p.quadraticCurveTo(34,10,20,13);p.bezierCurveTo(0,19,-25,12,-43,0);p.closePath();
+    },true);
+    if(distant)return;
+    path(g,edge,p=>{p.moveTo(-41,0);p.bezierCurveTo(-22,-16,4,-21,25,-12);p.quadraticCurveTo(35,-7,39,0);},false,1.8);
+    // Scale and gill engravings are subtle enough to maintain the shape.
+    g.save();g.globalAlpha=.48;
+    for(let x=-26;x<17;x+=8)for(let y=-9;y<11;y+=7){
+      if(abs(y)<14*(1-abs(x/42)**1.4))path(g,"#35594e",p=>p.arc(x,y+(x%2?2:0),4,-PI/2,PI/2),false,1.3);
+    }
+    g.restore();
+    path(g,"#39594e",p=>{p.moveTo(19,-10);p.quadraticCurveTo(12,-2,18,11);},false,2);
+    path(g,"#b3ad78",p=>{p.moveTo(6,3);p.quadraticCurveTo(-8,-5,-13,13);p.lineTo(12,8);p.closePath();},true);
+    ellipse(g,28,-4,4.9,4.2,"#29454a");ellipse(g,28,-4,3.3,3.1,colors.cream);ellipse(g,28.5,-4,1.7,1.7,"#0a2023");
   }
 
   function jelly() {
-    const phase = time * 1.62;
-    const pulse = ((1 - cos(phase + 0.46 * sin(phase))) / 2) ** 2;
-    const radius = 178 - 32 * pulse;
-    ctx.translate(22 + 10 * sin(time * 0.56), -111 + 12 * cos(phase - 0.6));
-    ctx.rotate(0.18 + 0.08 * sin(time * 0.57));
-    bell(radius, 145 + 14 * pulse, pulse);
-    trails(radius, phase);
+    const beat=time*1.42, pulse=(.5+.5*sin(beat))**2;
+    const radius=173-17*pulse, crown=143+12*pulse;
+    g.translate(0,-113+6*sin(beat));g.rotate(.06+.07*sin(time*.46));
+    // Long trailing arms hang in distinct anatomical families. Back threads first.
+    for(let i=0;i<37;i++){
+      const u=(i-18)/19, length=300+98*noise(i,13)-99*abs(u)**1.5;
+      const root=radius*u*.91, seed=noise(i,18)*6.3;
+      const outer=abs(u)>.48;
+      path(g,gradient(g,0,0,0,length,[0,outer?"#f3d293":"#d5e8b8"],[.4,outer?"#c6a77a":"#9cbfa5"],[.76,outer?"rgba(187,159,109,.52)":"rgba(144,193,168,.5)"],[1,outer?"rgba(155,115,74,.09)":"rgba(78,154,145,.06)"]),p=>{
+        for(let j=0;j<=72;j++){
+          const f=j/72, t=f*length;
+          const x=root*(1-.16*f)+f**.8*(32*sin(seed+beat*.52-t/89)+19*cos(t/44+seed)+15*sin(beat*.32-t/64));
+          const y=t+12*sin(seed)*(1-f)+16*(1-u*u);
+          if(j===0)p.moveTo(x,y);else p.lineTo(x,y);
+        }
+      },false,outer?2.9+1.7*noise(i,9):2.5+1.8*noise(i,9));
+    }
+    // Four ribbon-like oral arms, twisted along the flow, have folded luminous edges.
+    for(let i=0;i<5;i++){
+      const u=(i-2)/2.6, length=264+45*noise(i,45), root=u*radius*.56;
+      const sides=[];
+      for(let s of [-1,1]){
+        const nodes=[];
+        for(let j=0;j<=60;j++){
+          const f=j/60, y=f*length+14, t=beat*.5-y/55+i*1.7;
+          const w=(24+9*cos(y/17+i))*(1-f)**.65;
+          const x=root+29*f*sin(y/66-beat*.56+i)+9*f*cos(y/14+beat)+s*w*cos(t);
+          nodes.push([x,y+7*sin(t+s)]);
+        }sides.push(nodes);
+      }
+      path(g,gradient(g,0,0,0,length,[0,"rgba(236,209,141,.87)"],[.36,"rgba(173,142,86,.78)"],[.75,"rgba(94,144,119,.68)"],[1,"rgba(93,132,112,0)"]),p=>{
+        [...sides[0],...sides[1].slice().reverse()].forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y));p.closePath();
+      },true);
+      for(let s of sides)path(g,gradient(g,0,0,0,length,[0,colors.cream],[.48,"rgba(223,188,125,.83)"],[1,"rgba(146,187,153,0)"]),p=>s.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y)),false,3.6);
+      for(let j=2;j<sides[0].length-1;j+=2)path(g,"rgba(85,96,71,.76)",p=>{
+        const a=sides[0][j],b=sides[1][j];p.moveTo(a[0],a[1]);p.quadraticCurveTo((a[0]+b[0])/2,a[1]+6,b[0],b[1]);
+      },false,1.6);
+    }
+    // The translucent dome is a sculpted bell with crown, visible gonads, canals, scalloped velum.
+    const edgePts=[];
+    for(let j=0;j<=64;j++){const u=j/32-1;edgePts.push([radius*u,24*sqrt(Math.max(0,1-u*u))+6*sin(j*PI/3)]);}
+    const domeGradient=g.createRadialGradient(-radius*.28,-crown*.64,6,0,-crown*.13,radius*1.12);
+    [[0,"#ffe5ac"],[.17,"#d1c290"],[.38,"#99baa0"],[.66,"#5e9a90"],[.9,"#294e58"],[1,"#25454e"]].forEach(([a,b])=>domeGradient.addColorStop(a,b));
+    function dome(p){
+      p.moveTo(-radius,0);p.bezierCurveTo(-radius*.99,-crown*.83,-radius*.37,-crown*1.04,0,-crown);
+      p.bezierCurveTo(radius*.48,-crown*1.05,radius*.99,-crown*.62,radius,0);
+      for(let j=edgePts.length-1;j>=0;j--)p.lineTo(...edgePts[j]);p.closePath();
+    }
+    path(g,domeGradient,dome,true);
+    g.save();g.beginPath();dome(g);g.clip();
+    // Curving ribs follow the meridians of the tissue rather than straight rows.
+    for(let k=-11;k<=11;k++){
+      const u=k/12, x=radius*u;
+      const a=(1-abs(u))**.55;
+      path(g,k%3===0?"rgba(248,238,194,.92)":"rgba(206,223,187,.57)",p=>{
+        p.moveTo(x*.11,-crown*.96);
+        p.bezierCurveTo(x*.38,-crown*.78,x*.87,-crown*.32,x,19*sqrt(1-u*u));
+      },false,k%3===0?3.8:2.2);
+      path(g,"rgba(28,64,68,.72)",p=>{
+        p.moveTo(x*.1-3,-crown*.97);
+        p.bezierCurveTo(x*.38-4,-crown*.78,x*.87-4,-crown*.32,x-4,20*sqrt(1-u*u));
+      },false,3);
+    }
+    for(let k=1;k<13;k++){
+      const t=k/13, spread=radius*sqrt(1-(1-t)**2);
+      path(g,k%4===0?"rgba(154,196,163,.5)":"rgba(54,101,94,.31)",p=>{
+        p.moveTo(-spread,-crown*(1-t));p.quadraticCurveTo(0,-crown*(1-t)+25*t,spread,-crown*(1-t));
+      },false,k%4===0?2.0:1.3);
+    }
+    // A sprinkling of conspicuous spots marks the upper crown, with light strongest to the left.
+    for(let i=0;i<130;i++){
+      const u=noise(i,56)*2-1,v=noise(i,61);
+      const x=radius*u*sqrt(1-v*v),y=-crown*v;
+      const tone=noise(i,64);
+      ellipse(g,x,y,1.1+tone*2.3,1.5+tone, tone>.72?"rgba(248,238,183,.72)":"rgba(63,121,106,.5)");
+    }
+    // Moon-jelly organs: four distinct horseshoe lobes trace the stomach under the translucent bell.
+    for(let i=0;i<4;i++){
+      const angle=PI*.5*i+PI*.25;
+      const x=cos(angle)*42,y=-35+sin(angle)*24;
+      g.save();g.translate(x,y);g.rotate(angle*.42);
+      path(g,"rgba(223,186,116,.88)",p=>p.ellipse(0,0,20,12,0,.1,PI*1.82),false,5.8);
+      path(g,"rgba(250,222,151,.65)",p=>p.ellipse(0,0,15,9,0,.1,PI*1.7),false,2);
+      g.restore();
+    }
+    g.restore();
+    path(g,"#fff0c5",p=>{
+      p.moveTo(-radius,0);p.bezierCurveTo(-radius*.99,-crown*.83,-radius*.37,-crown*1.04,0,-crown);
+      p.bezierCurveTo(radius*.48,-crown*1.05,radius*.99,-crown*.62,radius,0);
+    },false,5.1);
+    path(g,"#82b49e",p=>p.ellipse(0,2,radius,24,0,0,PI*2),false,2.2);
+    for(let k=0;k<3;k++)path(g,k===0?colors.cream:k===1?"#c1b07d":"#6a9986",p=>edgePts.forEach(([x,y],j)=>j?p.lineTo(x,y+k*5):p.moveTo(x,y+k*5)),false,k===0?5.5:2.1);
+    for(let i=0;i<edgePts.length;i+=2){const [x,y]=edgePts[i];ellipse(g,x,y+3,2.8,3.3,"#ead7a0");}
   }
 
   function ray() {
-    // A travelling wave along each fin lifts the tips after the shoulders.
-    const beat = time * 1.15;
-    ctx.rotate(-0.18 + 0.07 * sin(beat / 2));
-    const steps = Math.round(215 / (size * 0.61));
-    for (const side of [-1, 1]) {
-      for (let i = 0; i <= steps; i++) {
-        const u = i / steps;
-        const sweep = sin(beat - 2.4 * u + side * 0.27);
-        const x = side * 218 * u * (0.94 - 0.06 * sweep);
-        const lift = (48 * sweep + 16) * u ** 2;
-        const front = -87 + 57 * u - 48 * sin(PI * u) + lift;
-        const back = front + (161 + 52 * sin(PI * u * 2)) * (1 - u) ** 1.2;
-        const eye = Math.abs(i - steps * 0.16) < 0.5;
-        mark(x, front, eye ? "@" : i % 3 ? "=" : "+", 0.98);
-        mark(x, back, side < 0 ? "\\" : "/", 0.82);
-        for (let j = 1; front + j * size < back; j++) {
-          const y = front + j * size;
-          const stripe = cos(u * 25 + j * 0.8 + side * 0.4);
-          const spot = texture(i, j) > 0.86 && u > 0.15;
-          mark(x, y, spot ? "o" : stripe > 0.7 ? "%" : stripe > 0.25 ? "+" : stripe < -0.4 ? "." : ":",
-            spot ? 0.93 : 0.64 + stripe * 0.25);
-        }
+    const beat=time*1.1, flap=sin(beat), tilt=-.21+.06*sin(beat*.7);
+    g.rotate(tilt);g.translate(0,-13);
+    // Long whiplike tail hangs from the body's underside.
+    path(g,gradient(g,0,44,0,155,[0,"#c3b082"],[.5,"#729c88"],[1,"rgba(88,133,126,.14)"]),p=>{
+      p.moveTo(0,41);p.bezierCurveTo(13,99,-8+20*sin(beat),118,54+34*cos(beat*.67),153);
+      p.bezierCurveTo(83,168,128+18*sin(beat),144,163+30*sin(beat*.45),128);
+    },false,3.1);
+    for(let side of [-1,1]){
+      const front=[],back=[], n=60;
+      for(let i=0;i<=n;i++){
+        const u=i/n, lift=(31*sin(beat-u*2.5+side*.24)+19)*u**2, x=side*u*212*(1-.035*flap);
+        front.push([x,-53-35*sin(u*PI)+39*u+lift]);
+        back.push([x,-53-35*sin(u*PI)+39*u+lift+(112+30*sin(u*PI))*((1-u)**1.1)]);
       }
-      // Paired cephalic fins.
-      const tips = Math.round(46 / size);
-      for (let i = 1; i <= tips; i++) {
-        mark(side * (23 - i), -94 - size * i, side < 0 ? "(" : ")", 0.96);
+      function wing(p){front.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y));back.slice().reverse().forEach(([x,y])=>p.lineTo(x,y));p.closePath();}
+      const fill=gradient(g,0,-76,0,66,[0,"#e3e4b7"],[.2,"#a8c4a1"],[.53,"#608879"],[.78,"#30545a"],[1,"#a7c8a6"]);
+      path(g,fill,wing,true);
+      g.save();g.beginPath();wing(g);g.clip();
+      // Swept fin rays and stippled leopard markings: the individual ray's own anatomy.
+      for(let k=1;k<=19;k++){
+        const i=Math.round(k/20*n), [x,y]=front[i], e=back[Math.max(0,i-11)];
+        path(g,k%4===0?"rgba(206,202,141,.67)":"rgba(131,169,146,.48)",p=>{
+          p.moveTo(x,y);p.bezierCurveTo(x*.93,y+41,e[0]*1.12,e[1]-22,e[0],e[1]);
+        },false,k%4===0?2.7:1.45);
       }
+      for(let k=0;k<70;k++){
+        const i=Math.floor(noise(k,side+17)*n),u=noise(k,side+29);
+        const [x,y]=front[i],b=back[i][1],r=1.4+3.3*noise(k,side);
+        if (b-y<10)continue;
+        const py=y+u*(b-y);
+        ellipse(g,x,py,r,r*.68,"rgba(46,81,72,.8)");
+        path(g,"rgba(193,199,146,.52)",p=>p.ellipse(x,py,r+2,r*.68+1.5,0,0,PI*2),false,1.2);
+      }
+      g.restore();
+      path(g,"#fff1bf",p=>front.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y)),false,5.2);
+      path(g,"#b5ca9e",p=>back.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y)),false,2.8);
     }
-    for (let d = 0; d < 1; d += size / 185) {
-      const x = 129 * d ** 2 + 29 * d * sin(beat - 4 * d);
-      const y = 59 + 91 * sin(d * 1.8);
-      mark(x, y, d < 0.3 ? "|" : d < 0.57 ? "\\" : "~", 0.9 - 0.52 * d);
+    const bodyFill=gradient(g,-28,-45,26,-2,[0,"#d6dbb2"],[.55,"#659486"],[1,"#c9d6ad"]);
+    path(g,bodyFill,p=>{p.moveTo(-32,-69);p.bezierCurveTo(-54,-37,-33,25,0,73);p.bezierCurveTo(30,28,51,-39,32,-69);p.quadraticCurveTo(0,-82,-32,-69);p.closePath();},true);
+    for(let side of [-1,1]){
+      path(g,"#a3c0a1",p=>{p.moveTo(side*23,-58);p.quadraticCurveTo(side*51,-88,side*42,-123);p.quadraticCurveTo(side*18,-115,side*26,-87);p.closePath();},true);
+      path(g,"#ebddaf",p=>{p.moveTo(side*23,-58);p.quadraticCurveTo(side*51,-88,side*42,-123);},false,3.6);
+      ellipse(g,side*29,-60,5.5,4.4,"#1b343a");ellipse(g,side*28,-61,2,2,"#efe4b4");
+      for(let k=0;k<5;k++)path(g,"#264f4e",p=>{const y=-38+k*10;p.moveTo(side*12,y);p.quadraticCurveTo(side*26,y+10,side*30,y+3);},false,2.6);
+    }
+    path(g,"#d4d3a5",p=>{p.moveTo(0,-56);p.bezierCurveTo(-4,-20,6,28,0,68);},false,2.9);
+  }
+
+  const shoal=[[-.37,-.19,.74],[-.13,-.37,1.05],[.17,-.29,.71],[.40,-.12,.81],[-.28,.06,1.02],[.03,-.01,.88],[.29,.13,1.07],[-.43,.21,.54],[-.07,.32,.81],[.39,.34,.58],[.13,.40,.47],[-.47,-.40,.46]];
+  function school(){
+    for(let i of [7,11,4,0,8,1,2,10,6,9,5,3]){
+      const [u,v,scale]=shoal[i], phase=time*1.35+i*.58;
+      if(portrait&&[7,11,10,9].includes(i))continue;
+      g.save();g.translate(u*390+13*sin(phase*.7),v*240+8*cos(phase*.9));g.rotate(-.2+.2*cos(phase*.4+i));
+      g.scale(scale*(portrait?1.37:1)*(.83+.30*noise(i,31)),scale*(portrait?1.26:1)*(.94+.32*noise(i,16)));fishBody(i,phase);g.restore();
     }
   }
 
-  // Articulated shoal: curved silhouettes, scale rows, eyes and forked tails.
-  const fish = [
-    [-140,-74,.62], [12,-80,1], [153,-45,.72], [-82,-11,.88],
-    [83,8,.84], [-160,70,.65], [-26,70,1], [166,83,.54],
-    [-177,-12,.38], [122,-97,.36], [31,122,.47], [195,-2,.4]
+  // A rooted botanical foreground. Each organism has its own habit rather than shared noise.
+  function seaFan(ctx, x, y, span, seed, phase, color, tip) {
+    ctx.save();ctx.translate(x,y);ctx.rotate(.05*sin(phase+seed));
+    function branch(px,py,a,length,depth,id) {
+      const qx=px+sin(a)*length,qy=py-cos(a)*length;
+      path(ctx,depth===0?tip:color,p=>{p.moveTo(px,py);p.quadraticCurveTo(px+sin(a-.16)*length*.5,py-cos(a)*length*.55,qx,qy);},false,1+depth*.83);
+      if(depth===0){
+        ellipse(ctx,qx,qy,1.5,2.1,tip);return;
+      }
+      const angle=.26+.12*noise(id,seed), len=length*(.64+.09*noise(id,seed+9));
+      branch(qx,qy,a-angle,len,depth-1,id*3+1);
+      branch(qx,qy,a+angle*.88,len*.96,depth-1,id*3+2);
+      if(depth>2)branch(qx,qy,a+.1*sin(id),len*.73,depth-1,id*3+3);
+    }
+    branch(0,0,0,span*.36,4,seed+1);ctx.restore();
+  }
+  function kelp(ctx,x,y,l,seed,tone) {
+    const lean=(noise(seed,3)-.5)*l*.7;
+    for(let strand=-1;strand<=1;strand++){
+      const length=l*(.72+.25*noise(seed,strand));
+      const sway=(f)=>lean*f+strand*l*.12*f+29*f*sin(f*4-time*.55+seed+strand);
+      path(ctx,tone,p=>{for(let j=0;j<=30;j++){const f=j/30;const px=x+sway(f),py=y-length*f;j?p.lineTo(px,py):p.moveTo(px,py);}},false,3.4);
+      for(let j=2;j<14;j++){
+        const f=j/15, py=y-length*f, px=x+sway(f);
+        const side=j%2?1:-1, wide=(1-f)*l*.13, lift=l*.09;
+        path(ctx,j%3===0?"#87a783":tone,p=>{
+          p.moveTo(px,py);p.bezierCurveTo(px+side*wide*.65,py-7,px+side*wide*1.2,py-lift*.1,px+side*wide,py-lift);
+          p.quadraticCurveTo(px+side*wide*.4,py-lift*.56,px,py);p.closePath();
+        },true);
+        path(ctx,"rgba(164,184,129,.55)",p=>{p.moveTo(px,py);p.quadraticCurveTo(px+side*wide*.6,py-lift*.2,px+side*wide,py-lift);},false,1.5);
+      }
+    }
+  }
+  function coral(ctx,x,y,scale,seed){
+    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+    for(let i=0;i<12;i++){
+      const angle=(noise(i,seed)-.5)*2.2,length=27+45*noise(i,seed+8), w=4+5*noise(i,seed+6);
+      const endX=sin(angle)*length,endY=-cos(angle)*length;
+      path(ctx,i%3===0?"#977c58":"#637c62",p=>{p.moveTo(0,0);p.quadraticCurveTo(endX*.2,endY*.8,endX,endY);},false,w);
+      for(let k=0;k<6;k++){const f=k/5, px=endX+cos(k)*4,py=endY+sin(k)*4;ellipse(ctx,px,py,2.3,2.7,i%3===0?"#b9a97b":"#9ab68c");}
+    }ctx.restore();
+  }
+  function shell(ctx,x,y,scale,seed){
+    ctx.save();ctx.translate(x,y);ctx.rotate((noise(seed,8)-.5)*.7);ctx.scale(scale,scale);
+    const fill=gradient(ctx,-32,0,27,0,[0,"#686e59"],[.25,"#9b9168"],[.49,"#d2b87c"],[1,"#6a8469"]);
+    path(ctx,fill,p=>{p.moveTo(0,0);p.bezierCurveTo(-52,-9,-49,-51,0,-51);p.bezierCurveTo(48,-48,49,-9,0,0);p.closePath();},true);
+    for(let k=-7;k<=7;k++){const a=k/8*PI*.48;path(ctx,"#e1c990",p=>{p.moveTo(0,0);p.quadraticCurveTo(sin(a)*31,-23,45*sin(a),-42*cos(a));},false,2);}
+    path(ctx,"#aaaf7b",p=>{p.moveTo(-39,-29);p.quadraticCurveTo(0,-52,39,-29);},false,2.4);ctx.restore();
+  }
+
+  function foreground() {
+    const floor=height*.97, s=portrait?.53:1;
+    for(let i=0;i<(portrait?10:21);i++){
+      const u=noise(i,100), x=u*width,y=floor-height*.08*noise(i,102);
+      const edge=abs(u-.5)*2;
+      const scale=(.65+.65*noise(i,180))*s;
+      if(i%5===0)seaFan(g,x,y,(70+110*edge)*s,i,time*.6,"#8a9c75","#d1c995");
+      else if(i%3===0)coral(g,x,y,scale,i);
+      else kelp(g,x,y,(70+142*edge)*scale,i,["#52785d","#416d61","#697e55"][i%3]);
+    }
+    // Two ornate, closer branches define the framing of the canyon.
+    for(let side of [-1,1]){
+      const x=side<0?width*.055:width*.945;
+      seaFan(g,x,height*.935, (portrait?72:175),side+12,time*.78,side<0?"#ae9369":"#6d9f85",side<0?"#e3c88e":"#abc6a0");
+      coral(g,x+side*-width*.05,height*.975,portrait?.73:1.28,side+22);
+    }
+    for(let i=0;i<(portrait?4:9);i++){
+      const x=width*(.09+.82*noise(i,681)), y=height*(.92+.068*noise(i,682));
+      shell(g,x,y,(.22+noise(i,683)*.49)*s,i);
+    }
+  }
+
+  const creatures=[
+    {id:"ray",paint:ray,w:460,h:306,share:.249,speed:.17,phase:1.5},
+    {id:"jelly",paint:jelly,w:407,h:557,share:.503,speed:.12,phase:-1.14},
+    {id:"school",paint:school,w:466,h:250,share:.248,speed:.20,phase:2.4},
   ];
-
-  function school() {
-    for (let i = 0; i < fish.length; i++) {
-      const [cx, cy, depth] = fish[i];
-      const phase = time * 3.3 + i * 4;
-      const x = cx + 12 * sin(phase * .36), y = cy + 9 * cos(phase * .45);
-      const length = 83 * depth, half = 22 * depth;
-      for (let a = -length / 2; a <= length / 2; a += size * .64) {
-        const u = a / (length / 2);
-        const body = half * sqrt(Math.max(0,1-u*u)) * (1+.24*u);
-        const bend = 5 * sin(phase + u*3) * (1-u)*.5;
-        for (let b = -body; b <= body; b += size * .88) {
-          const v = body ? b/body : 0;
-          const eye = u > .47 && u < .8 && Math.abs(b+half*.25) < size*.65;
-          const edge = Math.abs(v) > .75;
-          const grain = texture(Math.round(a/size),Math.round(b/size));
-          mark(x+a,y+b+bend,eye?"@":edge?(v>0?"_":"-"):grain>.66?")":grain>.3?":":".",
-            eye?.99:edge?.88:.52+.36*grain);
-        }
-      }
-      for(let a=0;a<22*depth;a+=size*.65) {
-        const b=a*.65+3*sin(phase-a*.15);
-        mark(x-length/2-a,y-b,">",.84);
-        mark(x-length/2-a,y+b,"<",.84);
-      }
-      for(let a=0;a<half;a+=size*.8) {
-        mark(x-a,y-half-a*.48,"/",.76);
-        mark(x+a*.5,y+half+a*.35,"\\",.68);
-      }
-    }
-  }
-  // Give each animal a separate stretch of water, with room to drift and
-  // a strip below the drawing for the corresponding HTML button's label.
-  const creatures = [
-    { id: "ray", paint: ray, w: 480, h: 330, share: 0.28, speed: 0.29, phase: 1 },
-    { id: "jelly", paint: jelly, w: 500, h: 625, share: 0.47, speed: 0.19, phase: -1.35 },
-    { id: "school", paint: school, w: 460, h: 305, share: 0.25, speed: 0.39, phase: 2.4 },
-  ];
-  for (const animal of creatures) {
-    animal.target = document.querySelector('[data-creature="' + animal.id + '"]');
-  }
-
-  function place() {
-    const portrait = width < height * 1.04;
-    const margin = Math.min(64, height * 0.11);
-    const water = height - 2 * margin;
-    const lanes = portrait ? [width,width,width] : [width*.30,width*.40,width*.30];
-    const label = 26;
-    const available = water - 3 * label;
-    let top = margin;
-    for (const [i, animal] of creatures.entries()) {
-      const { w, h, target } = animal;
-      const lane = lanes[i];
-      const span = portrait ? available * animal.share + label : water;
-      const scale = Math.min(lane * 0.98 / w, (span - label) * (portrait ? 0.95 : 0.95) / h);
-      const drift = travel * animal.speed + animal.phase;
-      const bw = Math.min(lane - 4, Math.max(164, w * scale));
-      const bh = h * scale + label;
-      const x = (portrait ? 0 : lanes.slice(0,i).reduce((a,b)=>a+b,0)) + (lane - bw) *
-        (0.5 + 0.38 * sin(drift));
-      const y = top + (span - bh) * (0.5 + 0.35 * sin(drift - 1.8)) - (animal.id === "school" ? Math.min(25, height * .028) : 0);
-      Object.assign(animal, { x, y, bw, bh, scale });
-      if (target) {
-        target.style.left = x + "px";
-        target.style.top = y + "px";
-        target.style.width = bw + "px";
-        target.style.height = bh + "px";
-      }
-      if (portrait) top += span;
+  for(let a of creatures)a.target=document.querySelector('[data-creature="'+a.id+'"]');
+  function place(){
+    const margin=Math.min(76,height*.095), label=26, water=height-margin*(portrait?1.62:1.7);
+    const lanes=portrait?[width,width,width]:[width*.302,width*.395,width*.303];
+    const available=water-3*label;
+    let top=margin, left=0;
+    for(const [i,a] of creatures.entries()){
+      const lane=lanes[i], span=portrait?available*a.share+label:water;
+      const minW=portrait?Math.min(width-4,164):Math.min(lane-4,164);
+      const shapeW=a.w*(portrait&&a.id==="ray"?1.18:1);
+      const scale=Math.min(lane*(portrait?.94:.97)/shapeW,(span-label)*(portrait?.96:.89)/a.h);
+      const bw=Math.max(minW,shapeW*scale), bh=a.h*scale+label;
+      const drift=a.phase+travel*a.speed;
+      const x=(portrait?0:left)+(lane-bw)*(.5+.28*sin(drift));
+      const baseline=portrait?.5:[.26,.43,.68][i];
+      const y=top+(span-bh)*(baseline+.12*sin(drift-1.1));
+      Object.assign(a,{x,y,bw,bh,scale});
+      Object.assign(a.target.style,{left:x+"px",top:y+"px",width:bw+"px",height:bh+"px"});
+      if(portrait)top+=span;else left+=lane;
     }
   }
 
-  // A deep, engraved seascape. Stippled water and reef stay behind the
-  // specimens, with independent near and distant current motion.
-  const reef = document.createElement("canvas");
-  const rc = reef.getContext("2d");
-
-  function makeReef() {
-    reef.width = Math.round(width);
-    reef.height = Math.round(height);
-    rc.textAlign = "center";
-    rc.textBaseline = "middle";
-    const step = width < 600 ? 7 : 8;
-    rc.font = (step+2) + "px monospace";
-    for(let y=step; y<height; y+=step) {
-      for(let x=step*.5; x<width; x+=step*.77) {
-        const u=x/width, v=y/height;
-        const edge = Math.abs(u-.5)*2;
-        const floor = (width<600?.93:.88) + .035*sin(u*18) + .025*cos(u*37) - .13*edge**4;
-        const grain=texture(x,y);
-        const slope=v-floor;
-        const shaft = Math.max(0,cos(u*16+v*4.6))**9 * Math.max(0,1-v*1.2);
-        const ridge = .5+.5*cos(slope*103 + sin(u*58)*1.8);
-        let opacity=0, glyph=".";
-        if(slope>0) {
-          opacity=.19+.25*grain+.22*ridge;
-          glyph=".:;,~+*#"[Math.floor((grain*.58+ridge*.4)*8)];
-        } else if(grain<.105+shaft*.18) {
-          opacity=.09+.40*shaft+.18*grain+edge*.05;
-          glyph=grain<.025?"*":grain<.07?":":".";
-        }
-        if(opacity) {
-          rc.fillStyle=slope>0?"#a38962":"#829b98";
-          rc.globalAlpha=opacity;
-          rc.fillText(glyph,x,y);
-        }
-      }
+  // Quantised ink palette and ASCII glyph atlas. The illustration never paints raw vector
+  // pixels to the visible canvas: it samples the source and prints aligned glyphs only.
+  const ramp=" .,:;=+*oO#%@";
+  const extra="/\\|_-";
+  const chars=ramp+extra;
+  const inks=[[83,151,156],[137,203,180],[194,210,148],[240,184,115],[255,239,192]];
+  const tones=10;
+  const backgroundInk="#080e10";
+  let grainMap, screenImage, screen, blank;
+  function createAtlas(){
+    const c=document.createElement("canvas"), a=c.getContext("2d",{willReadFrequently:true});
+    const sw=Math.ceil(cellW*dpr), sh=Math.ceil(cellH*dpr);
+    c.width=sw*chars.length;c.height=sh*inks.length*tones;
+    a.fillStyle=backgroundInk;a.fillRect(0,0,c.width,c.height);
+    a.textAlign="center";a.textBaseline="middle";
+    for(let hue=0;hue<inks.length;hue++)for(let t=0;t<tones;t++){
+      const v=.48+.52*t/(tones-1), [r,g,b]=inks[hue];
+      a.font=(t>=6?"bold ":"")+Math.round(cellH*dpr*1.04)+"px 'Courier New', monospace";
+      a.fillStyle="rgb("+Math.round(r*v)+","+Math.round(g*v)+","+Math.round(b*v)+")";
+      for(let k=1;k<chars.length;k++)a.fillText(chars[k],k*sw+sw/2,(hue*tones+t)*sh+sh/2);
     }
+    // Precomposite the glyphs once. Printing into a packed RGBA buffer is
+    // much cheaper than asking Canvas to blend tens of thousands of sprites.
+    const image=a.getImageData(0,0,c.width,c.height);
+    const glyphs=new Uint32Array(image.data.buffer);
+    const stamps=[];
+    for(let t=0;t<inks.length*tones;t++)for(let k=0;k<chars.length;k++){
+      const tile=new Uint32Array(sw*sh);
+      for(let y=0;y<sh;y++){
+        const start=(t*sh+y)*c.width+k*sw;
+        tile.set(glyphs.subarray(start,start+sw),y*sw);
+      }
+      stamps.push(tile);
+    }
+    const xBounds=new Int32Array(cols+1), yBounds=new Int32Array(rows+1);
+    for(let i=0;i<=cols;i++)xBounds[i]=Math.round(i*view.width/cols);
+    for(let i=0;i<=rows;i++)yBounds[i]=Math.round(i*view.height/rows);
+    atlas={stamps,sw,sh,xBounds,yBounds};
+    blank=glyphs[0];
+    screenImage=output.createImageData(view.width,view.height);
+    screen=new Uint32Array(screenImage.data.buffer);
+    grainMap=new Float32Array(cols*rows);
+    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++)
+      grainMap[row*cols+col]=noise(col,row);
   }
-
-  function currents() {
-    ctx.globalAlpha=1;
-    ctx.drawImage(reef,0,0,width,height);
-    ctx.font = '10px monospace';
-    ctx.fillStyle = "#728f80";
-    // Undulating striations open into loops instead of regular straight rows.
-    const count = Math.ceil(height / 46);
-    for (let row = 0; row <= count; row++) {
-      const depth = .5+.5*sin(row*17);
-      const spacing=9+depth*5;
-      const steps=Math.ceil(width/spacing)+3;
-      for(let i=0;i<steps;i++){
-        const x=(i*spacing+time*(3+depth*10))%(steps*spacing)-spacing;
-        const a=x/145+row*1.3-time*.14;
-        const y=row*height/count+sin(a)*46+cos(x/63-row*.18)*17;
-        const grain=texture(i,row);
-        if(grain<.3) continue;
-        let ink=(.15+.2*depth)*(.65+.35*cos(a+row));
-        for(const animal of creatures) {
-          const dx=Math.abs(x-animal.x-animal.bw/2)-animal.bw/2;
-          const dy=Math.abs(y-animal.y-animal.bh/2)-animal.bh/2;
-          ink*=Math.max(.2,Math.min(1,(Math.max(dx,dy)+30)/65));
-        }
-        if(ink<.035)continue;
-        ctx.globalAlpha=ink;
-        ctx.fillText(grain>.96?"o":grain>.79?"~":grain>.55?"-":".",x,y);
+  const luminanceAt=(pixels,i)=>.26*pixels[i]+.60*pixels[i+1]+.14*pixels[i+2];
+  function typeset(){
+    const pixels=g.getImageData(0,0,source.width,source.height).data, stride=source.width*4;
+    screen.fill(blank);
+    const {stamps,sw,xBounds,yBounds}=atlas, pitch=view.width;
+    for(let row=0;row<rows;row++){
+      const y0=yBounds[row],yLen=yBounds[row+1]-y0;
+      for(let col=0;col<cols;col++){
+        const p=(row*2*source.width+col*2)*4, q=p+stride;
+        const r=(pixels[p]+pixels[p+4]+pixels[q]+pixels[q+4])*.25,
+          b=(pixels[p+2]+pixels[p+6]+pixels[q+2]+pixels[q+6])*.25,
+          gr=(pixels[p+1]+pixels[p+5]+pixels[q+1]+pixels[q+5])*.25;
+        const average=.26*r+.60*gr+.14*b;
+        const peak=Math.max(luminanceAt(pixels,p),luminanceAt(pixels,p+4),luminanceAt(pixels,q),luminanceAt(pixels,q+4));
+        const luminance=average*.69+peak*.31;
+        const grain=grainMap[row*cols+col], bias=(grain-.5)*.11;
+        const density=clamp((luminance-23)/178+bias,0,1);
+        let glyph=Math.floor(density*(ramp.length-1));
+        if(glyph===0 || density<.19&&grain>Math.min(.94,density*3.18))continue;
+        const left=pixels[p+1]+pixels[q+1],right=pixels[p+5]+pixels[q+5];
+        const top=pixels[p+1]+pixels[p+5],bottom=pixels[q+1]+pixels[q+5];
+        const dx=left-right, dy=top-bottom, contour=abs(dx)+abs(dy);
+        if(glyph<10 && contour>52 && luminance>55 && grain<.77)
+          glyph=ramp.length+(abs(dx)>2*abs(dy)?2:abs(dy)>2*abs(dx)?4:dx*dy>0?1:0);
+        const hue=(density>.70||luminance>98&&contour>79)?4:r>gr*1.02?(r>gr*1.14?3:4):r>gr*.80?(b<gr*.88?2:1):gr>b*1.04?1:0;
+        const tone=clamp(Math.round((density**.52*.86+grain*.05+(luminance>85&&contour>65?.18:0))*9),0,9);
+        const stamp=stamps[(hue*tones+tone)*chars.length+glyph];
+        const x0=xBounds[col],xLen=xBounds[col+1]-x0;
+        let dst=y0*pitch+x0, src=0;
+        for(let y=0;y<yLen;y++,dst+=pitch,src+=sw)
+          for(let x=0;x<xLen;x++)screen[dst+x]=stamp[src+x];
       }
     }
-
-    // Surface caustics: fractured arches taper into the water like
-    // the reflected ceiling of a submerged grotto.
-    ctx.font='10px monospace';
-    ctx.fillStyle="#a0b9ac";
-    for(let row=0;row<7;row++){
-      for(let x=0;x<=width;x+=8){
-        const u=x/width;
-        const side=Math.abs(u-.5)*2;
-        const a=u*PI*7+row*.62-time*.12;
-        const y=height*(.078+row*.02)+sin(a)*36+cos(a*2.1)*12+side*row*4;
-        const grain=texture(x,row);
-        if(grain<.22 || y<65)continue;
-        ctx.globalAlpha=(.12+.22*side)*(1-row/9)*(.55+.45*grain);
-        ctx.fillText(grain>.85?"*":grain>.63?"~":cos(a)>.5?"/":"-",x,y);
-      }
-    }
-    // Fine rising bubble threads, spaced irregularly across the water.
-    for(let i=0;i<(width<600?7:15);i++){
-      const base=texture(i,56)*width;
-      for(let j=0;j<12;j++){
-        const y=height*(.14+.64*texture(i,57))-(time*(4+i%3)+j*19)%220;
-        if(y<72)continue;
-        const x=base+10*sin(j*.65+time*.4+i);
-        ctx.globalAlpha=.11+.17*texture(i,j+60);
-        ctx.fillText(j%5===0?"O":j%3===0?"o":".",x,y);
-      }
-    }
-    // Branching gorgonians and ribbons of kelp frame the foreground.
-    const stems=width<600?16:35;
-    for(let i=0;i<stems;i++){
-      const side=i%2?1:-1;
-      const spread=texture(i,7);
-      const rootX=width*(.5+side*(.5-.46*spread));
-      const edge=Math.abs(rootX/width-.5)*2;
-      const rootY=height*((width<600?1.02:.96)-.08*edge+.045*texture(i,4));
-      const length=height*(.04+.19*edge**3+.16*texture(i,8))*(width<600?.7:1);
-      const lean=(texture(i,3)-.5)*length*.7;
-      ctx.fillStyle=i%3?"#8b9c7d":"#b49a6e";
-      const branch=i%4===0;
-      for(let d=0;d<length;d+=7){
-        const f=d/length;
-        const px=rootX+lean*f+18*f*sin(f*5-time*.55+i);
-        const py=rootY-d;
-        const alpha=(.35+.35*edge)*(1-f*.5);
-        ctx.globalAlpha=alpha;
-        ctx.fillText(branch?"|":f>.6?"/":")",px,py);
-        if(branch&&d%21===0){
-          const wing=24*(1-f)*(.5+texture(i,d));
-          for(let b=5;b<wing;b+=6){
-            ctx.globalAlpha=alpha*.8;
-            ctx.fillText("/",px+b,py-b*.83);
-            ctx.fillText("\\",px-b,py-b*.83);
-            if(b>10){ctx.fillText(".",px+b+3,py-b*1.4);ctx.fillText(".",px-b-3,py-b*1.4);}
-          }
-        }else if(!branch&&d%14===0){
-          const side=sin(f*9+i)>0?1:-1;
-          for(let b=5;b<(1-f)*23;b+=6)
-            ctx.fillText(side===1?")":"(",px+side*b,py-b*.42);
-        }
-      }
-    }
-
-    // A pair of sea fans in the foreground. Radial paths fork into a delicate
-    // lattice of punctuation, rather than drawing a solid vector silhouette.
-    for(const side of [-1,1]) {
-      const ox=width*(side===-1?.075:.93), oy=height*(width<600?.99:.91);
-      const scale=Math.min(width/6,height*.15)/120;
-      ctx.fillStyle=side===-1?"#bc9b72":"#839d88";
-      for(let arm=0;arm<17;arm++){
-        const angle=(arm-8)*.135;
-        const length=108+23*cos(angle*3)+9*sin(arm*8);
-        for(let d=0;d<length;d+=6){
-          const f=d/length;
-          const a=angle+sin(time*.5+f*3)*.055*f;
-          const x=ox+sin(a)*d*scale, y=oy-cos(a)*d*scale;
-          ctx.globalAlpha=(.25+.21*f)*(1-.35*Math.abs(angle));
-          ctx.fillText(arm%2?":":"+",
-            x,y);
-          if(d>22&&d%18===0)for(let k=-1;k<=1;k+=2)for(let b=5;b<24*(1.1-f);b+=7){
-            ctx.globalAlpha=.26+.14*(1-f);
-            ctx.fillText(k===1?"/":"\\",x+k*b*scale,y-b*.62*scale);
-          }
-        }
-      }
-    }
-
-    // Shell whorls etched into the sand; their ribs catch the pale light.
-    for(let i=0;i<(width<600?2:5);i++){
-      const ox=width*(.11+.79*texture(i,87)), oy=height*(.91+.063*texture(i,88));
-      const radius=(12+24*texture(i,89))*Math.min(1,width/650);
-      ctx.font='9px monospace';
-      ctx.fillStyle="#d4b181";
-      for(let a=0;a<PI*4.5;a+=.15){
-        const r=radius*Math.exp((a-PI*4.5)*.17);
-        const x=ox+cos(a)*r, y=oy+sin(a)*r*.66;
-        ctx.globalAlpha=.35+.21*cos(a);
-        ctx.fillText(a%1.2>.6?":":")",x,y);
-      }
-    }
-    // Tiny distant medusae; each glows gently at a different depth.
-    const drifters=width<600?7:14;
-    ctx.font='9px monospace';
-    ctx.fillStyle="#acaf87";
-    for(let i=0;i<drifters;i++){
-      const x=(texture(i,21)*width+time*(2+texture(i,22)*3))%width;
-      const y=height*(.15+.63*texture(i,23))+11*sin(time*.45+i*3);
-      const opacity=.18+.21*texture(i,24);
-      ctx.globalAlpha=opacity;
-      ctx.fillText(".-^-.",x,y);
-      ctx.fillText("'~:'",x,y+7);
-      for(let j=0;j<3;j++)for(let k=1;k<5;k++)
-        ctx.fillText(k%2?":":";",x+(j-1)*8+3*sin(time*.7-k+i),y+7+k*7);
-    }
-    ctx.globalAlpha=1;
+    output.putImageData(screenImage,0,0);
   }
-  function draw() {
-    if (width < 100 || height < 180) return;
-    ctx.clearRect(0, 0, width, height);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#dece99";
+  function draw(){
+    if(width<100||height<180)return;
     place();
-    currents();
-    for (const animal of creatures) {
-      const { x, y, bw, scale, h, paint } = animal;
-      bands.clear();
-      // Limit the number of letters, not just their pixel size, on phones.
-      size = paint === school
-        ? Math.min(19, Math.max(8, 7.9 / scale))
-        : Math.min(26, Math.max(9, 8.2 / scale));
-      ctx.save();
-      ctx.translate(x + bw / 2, y + h * scale / 2);
-      ctx.scale(scale, scale);
-      ctx.font = `${size}px "DejaVu Sans Mono", monospace`;
-      paint();
-      ctx.restore();
+    g.setTransform(1,0,0,1,0,0);g.drawImage(backing,0,0);
+    g.setTransform(source.width/width,0,0,source.height/height,0,0);
+    light();
+    foreground();
+    // Open a quiet pocket of water behind the shoal and its labels so the
+    // foreground lettering and anatomy don't compete with a bright reef.
+    function quietWater(x,y,rx,ry,strength) {
+      g.save();g.translate(x,y);g.scale(rx,ry);
+      const shade=g.createRadialGradient(0,0,0,0,0,1);
+      shade.addColorStop(0,"rgba(5,13,15,"+strength+")");
+      shade.addColorStop(.52,"rgba(5,13,15,"+strength*.94+")");
+      shade.addColorStop(1,"rgba(5,13,15,0)");
+      g.fillStyle=shade;g.fillRect(-1,-1,2,2);g.restore();
     }
+    const school=creatures.find(a=>a.id==="school");
+    quietWater(school.x+school.bw/2,school.y+(school.bh-26)/2,
+      school.bw*.79,school.bh*.67,portrait?.88:.66);
+    for(const a of creatures){
+      quietWater(a.x+a.bw/2,a.y+a.bh-13,
+        Math.min(a.bw*.55,138),29,.84);
+    }
+    for(let a of creatures){
+      g.save();g.translate(a.x+a.bw/2,a.y+a.h*a.scale/2);g.scale(a.scale*(portrait&&a.id==="ray"?1.18:1),a.scale);
+      a.paint();g.restore();
+    }
+    typeset();
   }
-
-  function resize() {
-    ({ width, height } = canvas.getBoundingClientRect());
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    makeReef();
-    draw();
+  function resize(){
+    ({width,height}=view.getBoundingClientRect());
+    portrait=width<height*1.04; dpr=Math.min(2,window.devicePixelRatio||1);
+    view.width=Math.round(width*dpr);view.height=Math.round(height*dpr);
+    cols=Math.max(1,Math.floor(width/(portrait?4.2:4.8)));rows=Math.max(1,Math.floor(height/(portrait?6.7:7.6)));
+    cellW=width/cols;cellH=height/rows;
+    source.width=backing.width=cols*2;source.height=backing.height=rows*2;
+    createAtlas();background();draw();
   }
-
-  function tick(now) {
-    const delta = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
-    time += delta;
-    if (!document.body.dataset.inspect) travel += delta;
-    last = now;
-    draw();
-    frame = requestAnimationFrame(tick);
+  function tick(now){
+    const dt=last===null?0:Math.min(.10,(now-last)/1000);
+    time+=dt;if(!document.body.dataset.inspect)travel+=dt;last=now;
+    // Typography is rasterised in coherent frames; 30fps is ample for slow drifting sea life.
+    if(painted===null||now-painted>=31){draw();painted=now;}
+    frame=requestAnimationFrame(tick);
   }
-
-  function sync() {
-    cancelAnimationFrame(frame);
-    last = null;
-    button.textContent = playing ? "Pause motion" : "Play motion";
-    if (playing && !document.hidden) frame = requestAnimationFrame(tick);
+  function sync(){
+    cancelAnimationFrame(frame);last=painted=null;button.textContent=playing?"Pause motion":"Play motion";
+    if(playing&&!document.hidden)frame=requestAnimationFrame(tick);
   }
-
-  button.addEventListener("click", () => {
-    playing = !playing;
-    sync();
-  });
-  reduced.addEventListener("change", () => {
-    playing = !reduced.matches;
-    sync();
-  });
-  document.addEventListener("visibilitychange", sync);
-  window.addEventListener("resize", resize);
-  new ResizeObserver(resize).observe(canvas);
-  resize();
-  sync();
+  button.addEventListener("click",()=>{playing=!playing;sync();});
+  reduced.addEventListener("change",()=>{playing=!reduced.matches;sync();});
+  document.addEventListener("visibilitychange",sync);
+  window.addEventListener("resize",resize);
+  new ResizeObserver(resize).observe(view);
+  resize();sync();
 })();
