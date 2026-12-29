@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a151f">
+  <meta name="theme-color" content="#081621">
   <meta name="description" content="Explore three planned experiments in model interpretability through an interactive ASCII ocean.">
   <title>alignment research</title>
   <style>
     :root {
       color-scheme: dark;
-      background: #0a151f;
+      background: #081621;
       color: #dedad0;
       --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
       font: 100%/1.45 var(--mono);
@@ -22,10 +22,10 @@
     [hidden] { display: none !important; }
     main {
       position: relative;
-      min-height: max(360px, calc(100dvh - var(--bar-h)));
+      min-height: max(490px, calc(100dvh - var(--bar-h)));
     }
     @media (max-aspect-ratio: 1/1), (max-width: 620px) {
-      main { min-height: max(680px, calc(100dvh - var(--bar-h))); }
+      main { min-height: max(580px, calc(100dvh - var(--bar-h))); }
     }
     body[data-view="plain"] main {
       min-height: calc(100dvh - var(--bar-h));
@@ -51,7 +51,7 @@
       flex-wrap: wrap;
       gap: .55rem 1rem;
       padding: .65rem var(--edge);
-      background: #0a151f;
+      background: #081621;
       border-bottom: 1px solid #304957;
     }
 
@@ -70,7 +70,7 @@
       align-items: center;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 720px) {
       header { gap: .45rem; }
       h1 { flex-basis: 100%; }
     }
@@ -114,12 +114,39 @@
       background: #273a3b;
     }
 
+    body[data-view="ocean"] :is(canvas, [data-reef]) {
+      touch-action: pinch-zoom;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @media (max-height: 676px) {
+      body[data-view="ocean"] canvas { touch-action: pan-y pinch-zoom; }
+    }
+    canvas, main[data-brush="grow"] [data-reef] { cursor: crosshair; }
+    [data-reef] span { cursor: pointer; z-index: 1; }
+    .brushes { display: flex; align-items: center; gap: 2px; margin-right: 1rem; color: #94a9b5; font-size: .875rem; }
+    .brushes span { margin-right: .5rem; }
+    .brushes button { border-color: transparent; background: transparent; color: #97b5c3; }
+    .brushes button[aria-pressed="true"] { color: #9fe0d6; background: #102c36; border-color: #41616b; }
+    @media (max-width: 720px) {
+      .view-controls { width: 100%; gap: .3rem; }
+      .brushes { margin-right: auto; gap: 0; }
+      .view-controls button, .brushes { font-size: .8125rem; }
+      .view-controls button { padding-inline: .42rem; }
+      .brushes span { margin-right: .15rem; }
+    }
+    @media (max-width: 360px) {
+      .brushes span { display: none; }
+      [data-reef] span { font-size: .8rem; }
+      .view-controls button { padding-inline: .26rem; }
+    }
+    body[data-view="plain"] .brushes,
     body[data-view="plain"] canvas,
-    body[data-view="plain"] [data-creature],
+    body[data-view="plain"] [data-reef],
     body[data-view="plain"] #motion,
     body[data-view="plain"] .caption button { display: none; }
 
-    [data-creature] {
+    [data-reef] {
       position: absolute;
       display: flex;
       justify-content: center;
@@ -131,11 +158,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    [data-creature="ray"] { --pigment: #baf6e8; --outline: #65aebe; }
-    [data-creature="jelly"] { --pigment: #e8d6ff; --outline: #a19acb; }
-    [data-creature="school"] { --pigment: #ffdeaf; --outline: #c69a73; }
+    [data-reef="fan"] { --pigment: #baf6e8; --outline: #65aebe; }
+    [data-reef="sponge"] { --pigment: #e8d6ff; --outline: #a19acb; }
+    [data-reef="coral"] { --pigment: #ffdeaf; --outline: #c69a73; }
 
-    [data-creature] span {
+    [data-reef] span {
       position: absolute;
       top: var(--label-top, 50%);
       left: 50%;
@@ -146,24 +173,13 @@
       min-height: 34px;
       padding: .3em .65em;
       white-space: nowrap;
-      background: #0d181b;
-      border: 1px solid var(--outline, #8eae9d);
+      background: #081621;
+      border-block: 1px solid color-mix(in srgb, var(--outline) 65%, #081621);
       color: var(--pigment, #fff1ce);
-      box-shadow: 0 2px 10px #0a151f;
+      box-shadow: 0 2px 10px #081621;
     }
 
-    /* A short engraving-style callout points into the specimen; no hover needed. */
-    [data-creature] span::before {
-      content: "";
-      position: absolute;
-      bottom: 100%;
-      left: 50%;
-      width: 1px;
-      height: 12px;
-      background: var(--outline, #b6bc9b);
-    }
-
-    [data-creature] span::after {
+    [data-reef] span::after {
       content: "";
       width: .43em;
       height: .43em;
@@ -172,7 +188,7 @@
       transform: rotate(45deg);
     }
 
-    [data-creature]:is(:hover, :active, :focus-visible, [aria-expanded="true"]) span {
+    [data-reef]:is(:hover, :active, :focus-visible, [aria-expanded="true"]) span {
       color: var(--pigment);
       border-color: currentColor;
       background: #203043;
@@ -196,19 +212,19 @@
     }
 
     section button:focus-visible { outline-offset: -2px; }
-    [data-creature]:focus-visible { outline: 1px dashed #a6b8a5; outline-offset: 1px; }
-    [data-creature]:focus-visible span { outline: 2px solid var(--pigment); outline-offset: 4px; }
+    [data-reef]:focus-visible { outline: 1px dashed #a6b8a5; outline-offset: 1px; }
+    [data-reef]:focus-visible span { outline: 2px solid var(--pigment); outline-offset: 4px; }
 
     section {
       position: fixed;
-      z-index: 1;
+      z-index: 2;
       bottom: var(--edge);
       left: var(--edge);
       width: min(23rem, 100% - 2 * var(--edge));
       max-height: calc(100dvh - var(--bar-h) - 2 * var(--edge));
       padding: 0 1rem 1rem;
       overflow: auto;
-      background: #0a151f;
+      background: #081621;
       border-left: 1px solid #777468;
       font: .9375rem/1.45 "Helvetica Neue", Arial, sans-serif;
       overflow-wrap: anywhere;
@@ -263,14 +279,19 @@
   <header>
     <h1>alignment research</h1>
     <div class="view-controls" role="group" aria-label="Research view controls">
+      <div class="brushes" role="group" aria-label="Drag on the ocean">
+        <span>drag</span>
+        <button type="button" data-brush="cut" aria-pressed="true" title="Drag to cut through the letters">cut</button>
+        <button type="button" data-brush="grow" aria-pressed="false" title="Drag to grow a strand of letters">grow</button>
+      </div>
       <button id="motion" type="button" aria-controls="jellyfish">Pause motion</button>
       <button id="view-toggle" type="button" aria-controls="research" hidden>Ocean view</button>
     </div>
   </header>
   <main id="research">
-    <canvas id="jellyfish" role="img" aria-label="An ASCII ocean with a jellyfish, a ray and a school of fish"></canvas>
+    <canvas id="jellyfish" role="img" aria-label="A ray, jellyfish, turtle and fish swim above three ASCII coral reefs"></canvas>
 
-    <button data-creature="ray" aria-label="Ray, feature steering" aria-expanded="false" aria-controls="steering">
+    <button data-reef="fan" aria-label="Feature steering, sea fan" aria-expanded="false" aria-controls="steering">
       <span>feature steering</span>
     </button>
     <section id="steering" aria-labelledby="steering-question">
@@ -281,7 +302,7 @@
       <a href="https://arxiv.org/abs/2309.08600" title="Sparse Autoencoders Find Highly Interpretable Features in Language Models">Cunningham et al. (2023)</a>
     </section>
 
-    <button data-creature="jelly" aria-label="Jellyfish, activation patching" aria-expanded="false" aria-controls="patching">
+    <button data-reef="sponge" aria-label="Activation patching, tube sponges" aria-expanded="false" aria-controls="patching">
       <span>activation patching</span>
     </button>
     <section id="patching" aria-labelledby="patching-question">
@@ -292,7 +313,7 @@
       <a href="https://arxiv.org/abs/2202.05262" title="Locating and Editing Factual Associations in GPT">Meng et al. (2022)</a>
     </section>
 
-    <button data-creature="school" aria-label="School of fish, attention heads" aria-expanded="false" aria-controls="attention">
+    <button data-reef="coral" aria-label="Attention heads, staghorn coral" aria-expanded="false" aria-controls="attention">
       <span>attention heads</span>
     </button>
     <section id="attention" aria-labelledby="attention-question">
@@ -307,7 +328,7 @@
     const ocean = document.getElementById("jellyfish");
     const viewToggle = document.getElementById("view-toggle");
     const header = document.querySelector("header");
-    const targets = [...document.querySelectorAll("[data-creature]")];
+    const targets = [...document.querySelectorAll("[data-reef]")];
     let active = null;
 
     // Reuse the same three semantic sections in both the ocean and plain view.
@@ -340,7 +361,7 @@
       positionNote();
     }
 
-    // Keep the note on the opposite side of the animal, including after rotation.
+    // Keep the note on the opposite side of the reef, including after rotation.
     function positionNote() {
       if (!active) return;
       const bounds = active.getBoundingClientRect();
@@ -353,7 +374,7 @@
       if (document.body.dataset.view !== "ocean" || active === target) return;
       if (active) dismiss(false);
       active = target;
-      document.body.dataset.inspect = target.dataset.creature;
+      document.body.dataset.inspect = target.dataset.reef;
       target.setAttribute("aria-expanded", "true");
       target.nextElementSibling.hidden = false;
       positionNote();
