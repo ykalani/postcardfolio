@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111210">
+  <meta name="theme-color" content="#0a151f">
   <meta name="description" content="Explore three planned experiments in model interpretability through an interactive ASCII ocean.">
   <title>alignment research</title>
   <style>
     :root {
       color-scheme: dark;
-      background: #111210;
+      background: #0a151f;
       color: #ede9dc;
       --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
       font: 100%/1.45 var(--mono);
@@ -45,7 +45,7 @@
       font-size: clamp(1rem, 4.6vw, 1.375rem);
       font-weight: normal;
       letter-spacing: -.045em;
-      text-shadow: 0 0 5px #080e10, 0 0 10px #080e10;
+      text-shadow: 0 0 5px #0a151f, 0 0 10px #0a151f;
     }
 
     button {
@@ -76,6 +76,10 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    [data-creature="ray"] { --pigment: #baf6e8; --outline: #65aebe; }
+    [data-creature="jelly"] { --pigment: #e8d6ff; --outline: #a19acb; }
+    [data-creature="school"] { --pigment: #ffdeaf; --outline: #c69a73; }
+
     [data-creature] span {
       position: absolute;
       top: var(--label-top, 50%);
@@ -88,9 +92,9 @@
       padding: .3em .65em;
       white-space: nowrap;
       background: #0d181b;
-      border: 1px solid #8eae9d;
-      color: #fff1ce;
-      box-shadow: 0 2px 10px #080e10;
+      border: 1px solid var(--outline, #8eae9d);
+      color: var(--pigment, #fff1ce);
+      box-shadow: 0 2px 10px #0a151f;
     }
 
     /* A short engraving-style callout points into the specimen; no hover needed. */
@@ -101,7 +105,7 @@
       left: 50%;
       width: 1px;
       height: 12px;
-      background: #b6bc9b;
+      background: var(--outline, #b6bc9b);
     }
 
     [data-creature] span::after {
@@ -116,7 +120,7 @@
     [data-creature]:is(:hover, :active, :focus-visible, [aria-expanded="true"]) span {
       color: #fff8e5;
       border-color: currentColor;
-      background: #1d302e;
+      background: #203043;
     }
 
     #motion, section button, a {
@@ -150,7 +154,7 @@
       max-height: calc(100% - var(--edge) - var(--top) - 3.5rem);
       padding: 0 1rem 1rem;
       overflow: auto;
-      background: #111210f7;
+      background: #0a151ff7;
       border-left: 1px solid #777468;
       font: .9375rem/1.45 "Helvetica Neue", Arial, sans-serif;
       overflow-wrap: anywhere;
