@@ -10,18 +10,28 @@
     :root {
       color-scheme: dark;
       background: #0a151f;
-      color: #ede9dc;
+      color: #dedad0;
       --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
       font: 100%/1.45 var(--mono);
       --edge: clamp(1rem, 3.5vw, 4rem);
-      --top: clamp(.5rem, 2vh, 2rem);
+      --bar-h: 74px;
     }
 
     * { box-sizing: border-box; }
     body, h1, h2, p { margin: 0; }
-    main { position: relative; min-height: max(360px, 100dvh); }
+    [hidden] { display: none !important; }
+    main {
+      position: relative;
+      min-height: max(360px, calc(100dvh - var(--bar-h)));
+    }
     @media (max-aspect-ratio: 1/1), (max-width: 620px) {
-      main { min-height: max(680px, 100dvh); }
+      main { min-height: max(680px, calc(100dvh - var(--bar-h))); }
+    }
+    body[data-view="plain"] main {
+      min-height: calc(100dvh - var(--bar-h));
+      max-width: 48rem;
+      margin-inline: auto;
+      padding: clamp(1.5rem, 4vw, 3rem) var(--edge);
     }
 
     canvas {
@@ -32,20 +42,37 @@
     }
 
     header {
-      position: absolute;
-      inset: var(--top) var(--edge) auto;
-      z-index: 2;
+      position: sticky;
+      top: 0;
+      z-index: 3;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: .5rem;
+      flex-wrap: wrap;
+      gap: .55rem 1rem;
+      padding: .65rem var(--edge);
+      background: #0a151f;
+      border-bottom: 1px solid #304957;
     }
 
     h1 {
-      font-size: clamp(1rem, 4.6vw, 1.375rem);
-      font-weight: normal;
-      letter-spacing: -.045em;
-      text-shadow: 0 0 5px #0a151f, 0 0 10px #0a151f;
+      font-size: clamp(1.15rem, 4.6vw, 1.5rem);
+      font-weight: 600;
+      letter-spacing: -.035em;
+      color: #dedad0;
+      line-height: 1.25;
+    }
+
+    .view-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      align-items: center;
+    }
+
+    @media (max-width: 520px) {
+      header { gap: .45rem; }
+      h1 { flex-basis: 100%; }
     }
 
     button {
@@ -57,12 +84,40 @@
       cursor: pointer;
     }
 
-    #motion, section button {
+    .view-controls button, section button {
       min-height: 44px;
       min-width: 44px;
+      padding: .4rem .65rem;
+      border: 1px solid #668b97;
+      color: #b8ded9;
+      background: #132733;
       font-size: .875rem;
       text-transform: lowercase;
     }
+
+    .view-controls button:is(:hover, :active, :focus-visible),
+    section button:is(:hover, :active, :focus-visible) {
+      color: #cbe6da;
+      background: #1b3a43;
+      border-color: #a8cec4;
+    }
+
+    #view-toggle {
+      color: #d6c49b;
+      border-color: #897c60;
+      background: #1a292d;
+    }
+
+    #view-toggle:is(:hover, :active, :focus-visible) {
+      color: #ebd7a4;
+      border-color: #c8ac7b;
+      background: #273a3b;
+    }
+
+    body[data-view="plain"] canvas,
+    body[data-view="plain"] [data-creature],
+    body[data-view="plain"] #motion,
+    body[data-view="plain"] .caption button { display: none; }
 
     [data-creature] {
       position: absolute;
@@ -118,21 +173,20 @@
     }
 
     [data-creature]:is(:hover, :active, :focus-visible, [aria-expanded="true"]) span {
-      color: #fff8e5;
+      color: var(--pigment);
       border-color: currentColor;
       background: #203043;
     }
 
-    #motion, section button, a {
-      color: #ede9dc;
+    section a {
+      color: #b8ded9;
       text-decoration: underline;
-      text-decoration-color: #65635a;
+      text-decoration-color: #688f91;
       text-underline-offset: .3em;
     }
 
-    :is(#motion, section button):is(:hover, :focus-visible),
-    a:is(:hover, :focus-visible) {
-      color: #ede9dc;
+    section a:is(:hover, :focus-visible) {
+      color: #cbe6da;
       text-decoration-color: currentColor;
     }
 
@@ -143,7 +197,7 @@
 
     section button:focus-visible { outline-offset: -2px; }
     [data-creature]:focus-visible { outline: 1px dashed #a6b8a5; outline-offset: 1px; }
-    [data-creature]:focus-visible span { outline: 2px solid #fff8e5; outline-offset: 4px; }
+    [data-creature]:focus-visible span { outline: 2px solid var(--pigment); outline-offset: 4px; }
 
     section {
       position: fixed;
@@ -151,45 +205,76 @@
       bottom: var(--edge);
       left: var(--edge);
       width: min(23rem, 100% - 2 * var(--edge));
-      max-height: calc(100% - var(--edge) - var(--top) - 3.5rem);
+      max-height: calc(100dvh - var(--bar-h) - 2 * var(--edge));
       padding: 0 1rem 1rem;
       overflow: auto;
-      background: #0a151ff7;
+      background: #0a151f;
       border-left: 1px solid #777468;
       font: .9375rem/1.45 "Helvetica Neue", Arial, sans-serif;
       overflow-wrap: anywhere;
     }
 
     section.right { left: auto; right: var(--edge); }
-    section.above { bottom: auto; top: calc(var(--top) + 3.5rem); }
+    section.above { bottom: auto; top: calc(var(--bar-h) + var(--edge)); }
 
     .caption {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: .5rem;
-      font: .75rem/1.4 var(--mono);
+      padding-block: .5rem;
+      font: .8125rem/1.4 var(--mono);
       color: #bcb9ae;
     }
 
     h2 { font-size: 1.125rem; line-height: 1.3; font-weight: normal; }
     section p { margin: .75rem 0; color: #d3d0c5; }
     a { display: inline-block; padding-block: .5rem; font-size: .875rem; }
+
+    .topic { display: none; }
+    body[data-view="plain"] section {
+      position: static;
+      width: 100%;
+      max-height: none;
+      padding: 1.75rem 0;
+      border: 0;
+      border-bottom: 1px solid #304957;
+      font: 1rem/1.65 "Helvetica Neue", Arial, sans-serif;
+      background: transparent;
+      overflow: visible;
+    }
+    body[data-view="plain"] section:first-of-type { padding-top: .25rem; }
+    body[data-view="plain"] section:last-of-type { border-bottom: 0; }
+    body[data-view="plain"] .caption {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      column-gap: 1rem;
+      padding-top: 0;
+    }
+    body[data-view="plain"] .topic { display: inline; font-size: .9375rem; font-weight: 600; }
+    #steering .topic { color: #a0d8ce; }
+    #patching .topic { color: #cfb9e7; }
+    #attention .topic { color: #deb98a; }
+    body[data-view="plain"] h2 { font-size: clamp(1.2rem, 4vw, 1.5rem); color: #dedad0; }
+    body[data-view="plain"] section a { min-height: 44px; overflow-wrap: anywhere; }
   </style>
 </head>
-<body data-inspect="">
-  <main>
-    <canvas id="jellyfish" role="img" aria-label="An ASCII ocean with a jellyfish, a ray and a school of fish"></canvas>
-    <header>
-      <h1>alignment research</h1>
+<body data-inspect="" data-view="plain">
+  <header>
+    <h1>alignment research</h1>
+    <div class="view-controls" role="group" aria-label="Research view controls">
       <button id="motion" type="button" aria-controls="jellyfish">Pause motion</button>
-    </header>
+      <button id="view-toggle" type="button" aria-controls="research" hidden>Ocean view</button>
+    </div>
+  </header>
+  <main id="research">
+    <canvas id="jellyfish" role="img" aria-label="An ASCII ocean with a jellyfish, a ray and a school of fish"></canvas>
 
     <button data-creature="ray" aria-label="Ray, feature steering" aria-expanded="false" aria-controls="steering">
       <span>feature steering</span>
     </button>
-    <section id="steering" aria-labelledby="steering-question" hidden>
-      <div class="caption">planned experiment <button type="button">close</button></div>
+    <section id="steering" aria-labelledby="steering-question">
+      <div class="caption"><span class="topic">feature steering</span> planned experiment <button type="button">close</button></div>
       <h2 id="steering-question">Can one sparse autoencoder feature steer a reply toward a topic?</h2>
       <p>Find a feature active in music passages. Add its decoder direction at several strengths on held-out prompts.</p>
       <p>Track music mentions and next-token loss. Compare with no steering and a random direction of equal length.</p>
@@ -199,8 +284,8 @@
     <button data-creature="jelly" aria-label="Jellyfish, activation patching" aria-expanded="false" aria-controls="patching">
       <span>activation patching</span>
     </button>
-    <section id="patching" aria-labelledby="patching-question" hidden>
-      <div class="caption">planned experiment <button type="button">close</button></div>
+    <section id="patching" aria-labelledby="patching-question">
+      <div class="caption"><span class="topic">activation patching</span> planned experiment <button type="button">close</button></div>
       <h2 id="patching-question">Where can a single activation restore a fact?</h2>
       <p>Add noise to the subject of a factual prompt. Restore the clean hidden state at one token and layer at a time.</p>
       <p>Measure how much the correct token’s probability recovers compared with no patch and an unrelated patch.</p>
@@ -210,8 +295,8 @@
     <button data-creature="school" aria-label="School of fish, attention heads" aria-expanded="false" aria-controls="attention">
       <span>attention heads</span>
     </button>
-    <section id="attention" aria-labelledby="attention-question" hidden>
-      <div class="caption">planned experiment <button type="button">close</button></div>
+    <section id="attention" aria-labelledby="attention-question">
+      <div class="caption"><span class="topic">attention heads</span> planned experiment <button type="button">close</button></div>
       <h2 id="attention-question">Which attention heads help GPT-2 small name the recipient?</h2>
       <p>Try “Bob and Max went out. Max gave a book to …” Replace one head’s final output with its mean across control prompts.</p>
       <p>Track the logit gap between Bob and Max. Compare with the intact model and the same intervention on a random head in that layer.</p>
@@ -220,7 +305,40 @@
   </main>
   <script>
     const ocean = document.getElementById("jellyfish");
+    const viewToggle = document.getElementById("view-toggle");
+    const header = document.querySelector("header");
+    const targets = [...document.querySelectorAll("[data-creature]")];
     let active = null;
+
+    // Reuse the same three semantic sections in both the ocean and plain view.
+    function setView(view, writeURL = false) {
+      if (active) dismiss(false);
+      const plain = view === "plain";
+      document.body.dataset.view = view;
+      for (const target of targets) {
+        target.setAttribute("aria-expanded", "false");
+        target.nextElementSibling.hidden = !plain;
+      }
+      viewToggle.textContent = plain ? "Ocean view" : "Plain view";
+      if (writeURL) {
+        const url = new URL(location.href);
+        if (plain) url.searchParams.set("view", "plain");
+        else url.searchParams.delete("view");
+        // History and Back/Forward restore the same view without a reload.
+        try { history.pushState(null, "", url); } catch (_) { /* file preview */ }
+      }
+      updateHeader();
+      document.dispatchEvent(new Event("research:viewchange"));
+    }
+
+    function viewFromURL() {
+      return new URLSearchParams(location.search).get("view") === "plain" ? "plain" : "ocean";
+    }
+
+    function updateHeader() {
+      document.documentElement.style.setProperty("--bar-h", header.getBoundingClientRect().height + "px");
+      positionNote();
+    }
 
     // Keep the note on the opposite side of the animal, including after rotation.
     function positionNote() {
@@ -232,7 +350,7 @@
     }
 
     function inspect(target) {
-      if (active === target) return;
+      if (document.body.dataset.view !== "ocean" || active === target) return;
       if (active) dismiss(false);
       active = target;
       document.body.dataset.inspect = target.dataset.creature;
@@ -250,7 +368,7 @@
       document.body.dataset.inspect = "";
     }
 
-    for (const target of document.querySelectorAll("[data-creature]")) {
+    for (const target of targets) {
       const close = target.nextElementSibling.querySelector("button");
       target.addEventListener("click", () => {
         inspect(target);
@@ -263,11 +381,19 @@
       if (event.key === "Escape") dismiss();
     });
     ocean.addEventListener("click", () => dismiss(false));
-    window.addEventListener("resize", () => requestAnimationFrame(positionNote));
+    window.addEventListener("resize", () => requestAnimationFrame(updateHeader));
+    new ResizeObserver(updateHeader).observe(header);
+    viewToggle.hidden = false;
+    viewToggle.addEventListener("click", () => {
+      setView(document.body.dataset.view === "plain" ? "ocean" : "plain", true);
+    });
+    window.addEventListener("popstate", () => setView(viewFromURL()));
+    setView(viewFromURL());
 
     // /research without a trailing slash resolves a relative URL at the site root.
     const renderer = document.createElement("script");
     renderer.src = location.protocol === "file:" ? "./research/jellyfish.js" : "/research/jellyfish.js";
+    renderer.addEventListener("error", () => { setView("plain"); viewToggle.hidden = true; });
     document.body.append(renderer);
   </script>
 </body>
