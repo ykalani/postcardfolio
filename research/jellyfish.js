@@ -134,9 +134,45 @@
     }
   }
 
+  // Independent, distant life gives the scene visible currents beyond the three specimens.
+  // These marks are rendered into the same glyph field, never into interactive hit regions.
+  function currents() {
+    const groups=portrait?2:3;
+    for(let i=0;i<groups;i++){
+      const anchor=width*(portrait?[.11,.89][i]:[.29,.68,.93][i]), rise=height*.77;
+      for(let j=0;j<7;j++){
+        const progress=(time*(.041+.008*i)+j*.143+noise(i,907)*.25)%1;
+        const y=height*.94-progress*rise;
+        const radius=(4.8+noise(j,i+904)*3.8)*(1+.18*progress);
+        const x=anchor+sin(progress*PI*3+time*.52+i)*width*.023+(noise(j,i+803)-.5)*width*.034;
+        // Rise from fixed reef vents, drift with the tide, and fade into surface light.
+        const opacity=.26+.30*sin(progress*PI);
+        path(g,"rgba(112,191,208,"+opacity+")",p=>p.arc(x,y,radius,-.2,1.72*PI),false,2.1);
+        if(j%3===0)
+          ellipse(g,x-radius*.43,y-radius*.58,1.5,1.8,"rgba(146,203,213,"+opacity*.67+")");
+      }
+    }
+    for(let band=0;band<2;band++){
+      const direction=band===0?1:-1;
+      const count=portrait?3:6;
+      const range=width+210;
+      const offset=(time*(portrait?8:14)*(1+band*.17)+range*(.23+band*.33))%range;
+      for(let i=0;i<count;i++){
+        const spacing=portrait?30:46;
+        const along=(offset-i*spacing+range)%range-105;
+        const x=direction===1?along:width-along;
+        const y=height*(band===0?.29:.67)+sin(time*.47-i*.48+band)*height*.029+(noise(i,band+457)-.5)*height*.035;
+        const size=(portrait?.34:.41)+noise(i,band+450)*.1;
+        g.save();g.translate(x,y);g.scale(direction*size,size);
+        g.rotate(.10*sin(time*.5+i));
+        fishBody(i+band*9,time*1.6,true);g.restore();
+      }
+    }
+  }
+
   function fishBody(index, phase, distant=false) {
-    const bright=distant?"#4d8281":"#f4bd96";
-    const shadow=distant?"#254e58":"#b67d75", edge=distant?"#739892":"#ffe1a7";
+    const bright=distant?"#6295a4":"#f4bd96";
+    const shadow=distant?"#315663":"#b67d75", edge=distant?"#739892":"#ffe1a7";
     const tail=12*sin(phase*2.5+index*2);
     // Faultless fish silhouettes first: forked tail, tapered caudal peduncle, dorsal and pectoral fins.
     path(g,shadow,p=>{
@@ -151,7 +187,7 @@
       p.moveTo(-28,-12);p.quadraticCurveTo(-10,-32,14,-18);p.lineTo(0,-11);
       p.moveTo(-12,13);p.quadraticCurveTo(-23,25,-38,14);p.closePath();
     }, true);
-    const fishGradient=distant?gradient(g,0,-18,0,16,[0,"#26464b"],[.35,"#456966"],[1,"#24393d"]):gradient(g,0,-18,0,16,[0,shadow],[.23,"#efb29b"],[.42,bright],[.69,"#d68c77"],[1,"#8b535b"]);
+    const fishGradient=distant?gradient(g,0,-18,0,16,[0,"#315261"],[.35,"#527983"],[1,"#2d4755"]):gradient(g,0,-18,0,16,[0,shadow],[.23,"#efb29b"],[.42,bright],[.69,"#d68c77"],[1,"#8b535b"]);
     path(g,fishGradient,p=>{
       p.moveTo(-43,0);p.bezierCurveTo(-25,-16,4,-22,25,-12);p.quadraticCurveTo(38,-6,40,0);p.quadraticCurveTo(34,10,20,13);p.bezierCurveTo(0,19,-25,12,-43,0);p.closePath();
     },true);
@@ -438,11 +474,11 @@
     [245,158,139], // coral
     [192,178,246], // lavender
     [242,184,225], // rose
-    [250,242,235], // near-white light
-    // Specular pigment tints: retain hue on the brightest anatomical ridges.
-    [178,224,250], [191,248,250], [216,255,238],
-    [228,241,199], [255,231,177], [255,211,191],
-    [237,222,255], [255,226,242], [255,250,245],
+    [177,187,213], // muted silver-lilac, not white
+    // Bright ridges are colored pigment rather than overexposed white.
+    [132,187,229], [138,222,233], [176,237,214],
+    [193,222,157], [244,208,139], [248,174,144],
+    [207,186,244], [241,188,225], [194,203,228],
   ];
   const paleOffset=9;
   const tones=10;
@@ -455,7 +491,7 @@
     a.fillStyle=backgroundInk;a.fillRect(0,0,c.width,c.height);
     a.textAlign="center";a.textBaseline="middle";
     for(let hue=0;hue<inks.length;hue++)for(let t=0;t<tones;t++){
-      const base=hue>=paleOffset?.67:.53;
+      const base=hue>=paleOffset?.60:.53;
       const v=base+(1-base)*(t/(tones-1))**.85, [r,g,b]=inks[hue];
       a.font=(t>=5?"bold ":"")+Math.round(cellH*dpr*1.04)+"px 'Courier New', monospace";
       a.fillStyle="rgb("+Math.round(r*v)+","+Math.round(g*v)+","+Math.round(b*v)+")";
@@ -529,11 +565,12 @@
     output.putImageData(screenImage,0,0);
   }
   function draw(){
-    if(width<100||height<180)return;
+    if(!atlas||!isOcean()||width<100||height<180)return;
     place();
     g.setTransform(1,0,0,1,0,0);g.drawImage(backing,0,0);
     g.setTransform(source.width/width,0,0,source.height/height,0,0);
     light();
+    currents();
     foreground();
     // Open a quiet pocket of water behind the shoal and its labels so the
     // foreground lettering and anatomy don't compete with a bright reef.
@@ -559,9 +596,15 @@
     }
     typeset();
   }
+  const isOcean=()=>document.body.dataset.view!=="plain";
   function resize(){
-    ({width,height}=view.getBoundingClientRect());
-    portrait=width<height*1.04; dpr=Math.min(2,window.devicePixelRatio||1);
+    if(!isOcean())return;
+    const bounds=view.getBoundingClientRect(), nextDpr=Math.min(2,window.devicePixelRatio||1);
+    // The plain reading view hides the canvas. Never allocate or paint a zero-size canvas.
+    if(bounds.width<100||bounds.height<180)return;
+    if(atlas&&width===bounds.width&&height===bounds.height&&dpr===nextDpr)return;
+    ({width,height}=bounds);
+    portrait=width<height*1.04; dpr=nextDpr;
     view.width=Math.round(width*dpr);view.height=Math.round(height*dpr);
     cols=Math.max(1,Math.floor(width/(portrait?5.6:6.4)));rows=Math.max(1,Math.floor(height/(portrait?9:10.2)));
     cellW=width/cols;cellH=height/rows;
@@ -569,6 +612,7 @@
     createAtlas();background();draw();
   }
   function tick(now){
+    if(!isOcean()||!playing||document.hidden)return;
     const dt=last===null?0:Math.min(.10,(now-last)/1000);
     time+=dt;
     // Keep the hit region stationary while a visitor aims, tabs, or reads a note.
@@ -581,11 +625,15 @@
   }
   function sync(){
     cancelAnimationFrame(frame);last=painted=null;button.textContent=playing?"Pause motion":"Play motion";
-    if(playing&&!document.hidden)frame=requestAnimationFrame(tick);
+    if(playing&&isOcean()&&!document.hidden)frame=requestAnimationFrame(tick);
   }
   button.addEventListener("click",()=>{playing=!playing;sync();});
   reduced.addEventListener("change",()=>{playing=!reduced.matches;sync();});
   document.addEventListener("visibilitychange",sync);
+  document.addEventListener("research:viewchange",()=>{
+    if(isOcean())resize();
+    sync();
+  });
   window.addEventListener("resize",resize);
   new ResizeObserver(resize).observe(view);
   resize();sync();
