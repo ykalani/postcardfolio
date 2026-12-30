@@ -42,6 +42,8 @@ Photo attribution lives in [credits.html](credits.html). Olympic has no active r
 
 ## Shared files
 
+The six landscape pages display the decoded painting as a CSS background aligned with the motion canvas. Research draws transparent glyphs directly from its character atlas before adding the light wash.
+
 - [ui/](ui/) pairs styles and behavior by feature. Start with `base.css` for layout and navigation, `cloud-transition` for page transitions, `postcard` for Home and Life, and `paper` for the other four pages.
 - [scenes/scene-painter.js](scenes/scene-painter.js) loads paintings and motion layers for every route except Yosemite, which has its own loader. [brush-painting.js](scenes/brush-painting.js) provides shared painting tools.
 - [landscapes/](landscapes/) contains design notes by renderer name. [assets/](assets/) uses the same names, with Yosemite files prefixed `yosemite-` directly under `assets/`. See [LANDSCAPE_PLAYBOOK.md](LANDSCAPE_PLAYBOOK.md) for the painting workflow.

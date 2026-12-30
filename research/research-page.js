@@ -765,8 +765,7 @@
   }
   // Rasterize each character once per ink and pixel density.
   const atlas=document.createElement("canvas");
-  let tileW, tileH, buffer, pixels, paper;
-  const stamps=[];
+  let tileW, tileH;
   const radiance=inks.map((c,i)=>[1,3,5].map(start=>parseInt(c.slice(start,start+2),16)*(.017*(i%6)**1.55)));
   function typeset() {
     tileW=Math.ceil(cw*dpr*1.6);
@@ -774,8 +773,6 @@
     atlas.width=tileW*96;
     atlas.height=tileH*inks.length;
     const pen=atlas.getContext("2d");
-    pen.fillStyle="#000000";
-    pen.fillRect(0,0,atlas.width,atlas.height);
     pen.textAlign="center";
     pen.textBaseline="middle";
     inks.forEach((ink,j)=>{
@@ -784,20 +781,6 @@
       for(let i=0;i<96;i++)
         pen.fillText(String.fromCharCode(i+32),(i+.5)*tileW,(j+.5)*tileH);
     });
-    // Omit blank pixels so adjacent strokes and scattered letters can overlap.
-    const image=pen.getImageData(0,0,atlas.width,atlas.height);
-    const data=new Uint32Array(image.data.buffer);
-    paper=data[0];
-    for(let shade=0;shade<inks.length;shade++) for(let c=32;c<128;c++) {
-      const dots=[];
-      for(let j=0;j<tileH;j++) for(let k=0;k<tileW;k++) {
-        const rgba=data[(shade*tileH+j)*atlas.width+(c-32)*tileW+k];
-        if(rgba!==paper)dots.push(j*view.width+k,rgba);
-      }
-      stamps[shade*128+c]=new Uint32Array(dots);
-    }
-    buffer=ctx.createImageData(view.width,view.height);
-    pixels=new Uint32Array(buffer.data.buffer);
   }
   function draw() {
     grid.fill(0);
@@ -811,8 +794,8 @@
     additions();
     const energy=emission;
     energy.fill(0);
-    const pitch=buffer.width;
-    pixels.fill(paper);
+    ctx.fillStyle="#000";
+    ctx.fillRect(0,0,view.width,view.height);
     for(let i=0;i<grid.length;i++) {
       const id=grid[i];
       if(!id)continue;
@@ -824,19 +807,10 @@
         const [r,g,b]=radiance[ink];
         energy[dest]=r;energy[dest+1]=g;energy[dest+2]=b;energy[dest+3]=255;
       }
-      const dots=stamps[ink*128+(id&127)];
-      const left=round(x*dpr-tileW/2),top=round(y*dpr-tileH/2);
-      const base=top*pitch+left;
-      if(left>=0 && left+tileW<=pitch) {
-        for(let k=0;k<dots.length;k+=2)pixels[base+dots[k]]=dots[k+1];
-      } else {
-        for(let k=0;k<dots.length;k+=2) {
-          const col=left+dots[k]%pitch;
-          if(col>=0 && col<pitch)pixels[base+dots[k]]=dots[k+1];
-        }
-      }
+      const glyph=(id&127)-32;
+      if(glyph>0)ctx.drawImage(atlas,glyph*tileW,ink*tileH,tileW,tileH,
+        round(x*dpr-tileW/2),round(y*dpr-tileH/2),tileW,tileH);
     }
-    ctx.putImageData(buffer,0,0);
     illuminate();
   }
 

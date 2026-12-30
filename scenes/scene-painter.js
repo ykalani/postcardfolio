@@ -13,13 +13,14 @@ export async function startScene(options) {
   const liveVersion = options.liveVersion ?? 1;
   const terrain = document.querySelector('#landscape');
   const motion = document.querySelector('#motion');
-  const context = terrain.getContext('2d', {alpha: false});
+  const context = terrain.getContext('2d');
   const air = motion.getContext('2d');
   const painting = document.createElement('canvas');
   const source = document.createElement('canvas');
   painting.width = source.width = W;
   painting.height = source.height = H;
   const brush = painting.getContext('2d', {alpha: false});
+  let displayImage;
   let state, pixels, ready = false, prepared = false, scale, ox, oy;
   let seed = 4176, elapsed = 0, previous = 0, lastDraw = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,8 +51,12 @@ export async function startScene(options) {
       canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
       canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    context.fillStyle = options.background || '#38483f'; context.fillRect(0, 0, width, height);
-    if (ready) context.drawImage(painting, ox, oy, W * scale, H * scale);
+    if (displayImage) {
+      terrain.parentElement.style.background = `url("${displayImage.src}") ${ox}px ${oy}px / ${W*scale}px ${H*scale}px no-repeat`;
+    } else {
+      context.fillStyle = options.background || '#38483f'; context.fillRect(0, 0, width, height);
+      if (ready) context.drawImage(painting, ox, oy, W * scale, H * scale);
+    }
     draw();
   }
 
@@ -151,8 +156,9 @@ export async function startScene(options) {
   try {
     if (authoring) {await loadGuide();await paint();}
     else {
-      try {brush.drawImage(await imageAt(options.cache),0,0,W,H);}
-      catch {brush.drawImage(await imageAt(new URL(liveVersion === 1 ? 'fallback.webp' : `fallback-v${liveVersion}.webp`,new URL(options.cache,location.href)).href),0,0,W,H);}
+      try {displayImage=await imageAt(options.cache);}
+      catch {displayImage=await imageAt(new URL(liveVersion === 1 ? 'fallback.webp' : `fallback-v${liveVersion}.webp`,new URL(options.cache,location.href)).href);}
+      brush.drawImage(displayImage,0,0,W,H);
       ready=true;fit();document.documentElement.dataset.sceneReady='true';
       // Show finished art before fetching its prebuilt masks and painted cutouts.
       await new Promise(requestAnimationFrame);

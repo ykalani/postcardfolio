@@ -1,5 +1,5 @@
 (() => {
-  const canvas=document.querySelector('#landscape'),ctx=canvas.getContext('2d',{alpha:false});
+  const canvas=document.querySelector('#landscape'),ctx=canvas.getContext('2d');
   const motion=document.querySelector('#motion'),air=motion.getContext('2d');
   const W=1600,H=1000,source=document.createElement('canvas');source.width=W;source.height=H;
   let sample;
@@ -86,6 +86,7 @@
   }
   new ResizeObserver(placeFallsLabel).observe(postcard);
   new MutationObserver(placeFallsLabel).observe(postcard, {attributes:true, attributeFilter:['hidden']});
+  let displayImage;
   function fit(){
     const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=document.querySelector('main').clientHeight;
     scale=Math.max(w/W,h/H);ox=Math.min(0,Math.max(w-W*scale,w*.5-W*scale*(w<=650?.585:.5)));oy=(h-H*scale)*.5;
@@ -100,9 +101,11 @@
       c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
     }
     air.clearRect(0,0,w,h);
-    ctx.fillStyle='#b0c7ca';ctx.fillRect(0,0,w,h);
+    ctx.clearRect(0,0,w,h);
     if(ready){
-      ctx.drawImage(painting,ox,oy,W*scale,H*scale);
+      if(displayImage) {
+        canvas.parentElement.style.background = `url("${displayImage.src}") ${ox}px ${oy}px / ${W*scale}px ${H*scale}px no-repeat`;
+      } else ctx.drawImage(painting,ox,oy,W*scale,H*scale);
       if(forestShade)ctx.drawImage(forestShade,ox,oy,W*scale,H*scale);
       if(foreground)ctx.drawImage(foreground,ox,oy,W*scale,H*scale);
       if(liveReady){air.save();air.translate(ox,oy);air.scale(scale,scale);
@@ -435,7 +438,7 @@
     });
   }
   function showPainting(img){
-    p.drawImage(img,0,0,W,H);ready=true;fit();
+    displayImage=img; p.drawImage(img,0,0,W,H);ready=true;fit();
     document.documentElement.dataset.sceneReady='true';
     performance.mark('scene-visible');
   }
