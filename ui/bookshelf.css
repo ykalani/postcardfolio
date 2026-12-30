@@ -102,15 +102,20 @@ body:has(#paper-viewer[open]){overflow:hidden}
 
 .ipod {width:min(100%,332px);box-sizing:border-box;margin:auto;padding:16px 14px 20px;background:#d8d9d2;border:2px solid #90928b;border-radius:28px;box-shadow:inset 3px 3px #faf8ed,inset -3px -3px #b5b7b1,1px 4px #797b75,2px 7px 8px #4d392638}
 .lcd {border:5px solid #252925;border-radius:10px;overflow:hidden;background:#485958}
-.status {display:flex;align-items:center;justify-content:space-between;padding:4px 9px;background:#e6e8de;color:#263439;font:bold 14px Arial}
-.status i {width:17px;height:7px;border:1px solid #384847;background:#82a45f;box-shadow:inset 0 0 0 1px white,4px 0 0 -2px #384847}
-#transport {width:19px;color:#326397}
+.status {display:grid;grid-template-columns:17px 1fr 17px;align-items:center;padding:0 9px;background:#e6e8de;color:#263439;font:bold 14px Arial}
+.faves-title {grid-column:2;display:flex;align-items:center;justify-content:center;gap:3px}
+.faves-title .spotify-mark {display:inline-grid;place-items:center;width:44px;height:44px;text-decoration:none;border-radius:50%}
+.spotify-mark:focus-visible {outline:2px solid #325962;outline-offset:-3px}
+.status i {grid-column:3;width:17px;height:7px;border:1px solid #384847;background:#82a45f;box-shadow:inset 0 0 0 1px white,4px 0 0 -2px #384847}
 .listening button svg {display:block;margin:auto}
-.ipod iframe,#faves {height:152px;margin:0;border-radius:0}
-.ipod.expanded iframe {height:352px}
+.faves-list {max-height: min(290px,48vh);overflow-y:auto;overscroll-behavior-y:contain;margin:0;padding:4px 8px 5px 31px;background:#e7ebe2;color:#263439;font:14px/1.25 Arial,sans-serif;scrollbar-width:thin;scrollbar-color:#92a396 transparent}
+.faves-list li {padding:7px 7px 6px 0;border-bottom:1px solid #c9d2c6;overflow-wrap:anywhere}
+.faves-list li:last-child {border-bottom:0}
+.faves-list li::marker {font-size:11px;color:#51665c}
+.faves-list small {display:block;color:#4b6057;font:12px/1.25 Arial,sans-serif;margin-top:3px}
 .wheel {display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:72%;aspect-ratio:1;margin:19px auto 0;border-radius:50%;background:#faf9f2;box-shadow:0 -1px 2px #969892,0 1px white}
-.wheel button,.wheel a {border:0;border-radius:50%;background:none;color:#727770;font:bold 14px Arial;cursor:pointer;padding:0;grid-row:2}
+.wheel button {border:0;border-radius:50%;background:none;color:#727770;font:bold 14px Arial;cursor:pointer;padding:0;grid-row:2}
 .wheel #menu {grid-area:1/2}
-.wheel #deck {grid-area:3/2}
-.wheel a {background:#d6d7d0;box-shadow:inset 0 1px 3px #999c96,0 1px white}
-.wheel :is(button,a):active {background:#c4c7c0}
+.wheel .wheel-end {grid-area:3/2}
+.wheel-center {grid-area:2/2;border-radius:50%;background:#d6d7d0;box-shadow:inset 0 1px 3px #999c96,0 1px white}
+.wheel button:active {background:#c4c7c0}
