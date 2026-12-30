@@ -77,7 +77,11 @@ for (const page of [...Object.keys(pageScenes),'credits.html','research.html']) 
     await access(new URL(target.replace(/^\//,''),root));
   }
 }
-await access(new URL('research/jellyfish.js', root));
+const researchHTML = await readFile(new URL('research.html', root), 'utf8');
+const rendererPaths = researchHTML.match(/renderer\.src = location\.protocol === "file:" \? "\.\/([^"]+)" : "\/([^"]+)";/);
+assert.ok(rendererPaths, 'Research renderer paths are declared');
+assert.equal(rendererPaths[1], rendererPaths[2], 'Local and deployed research renderer paths match');
+await access(new URL(rendererPaths[1], root));
 const routing = JSON.parse(await readFile(new URL('vercel.json', root), 'utf8'));
 const unknownPageRedirect = routing.redirects.find(rule => rule.destination === 'https://yash.kalani.name/');
 assert.equal(unknownPageRedirect.permanent, false, 'Unknown-page redirect is temporary');

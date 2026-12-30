@@ -15,7 +15,7 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 | `/tech-blog` | tech blog ([tech-blog.html](tech-blog.html)) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
 | `/life` | [life.html](life.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
 
-| `/research` | [research.html](research.html) | ASCII ocean | [jellyfish.js](research/jellyfish.js) |
+| `/research` | [research.html](research.html) | ASCII ocean | [research-page.js](research/research-page.js) |
 
 ### Routes and publishing
 

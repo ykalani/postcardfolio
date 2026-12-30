@@ -397,7 +397,7 @@
 
     // /research without a trailing slash resolves a relative URL at the site root.
     const renderer = document.createElement("script");
-    renderer.src = location.protocol === "file:" ? "./research/jellyfish.js" : "/research/jellyfish.js";
+    renderer.src = location.protocol === "file:" ? "./research/research-page.js" : "/research/research-page.js";
     renderer.addEventListener("error", () => { setView("plain"); viewToggle.hidden = true; });
     document.body.append(renderer);
   </script>
