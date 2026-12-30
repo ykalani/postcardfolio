@@ -115,32 +115,21 @@
     }
 
     body[data-view="ocean"] :is(canvas, [data-reef]) {
-      touch-action: pinch-zoom;
+      touch-action: pan-y pinch-zoom;
       user-select: none;
       -webkit-user-select: none;
     }
-    @media (max-height: 676px) {
-      body[data-view="ocean"] canvas { touch-action: pan-y pinch-zoom; }
-    }
-    canvas, main[data-brush="grow"] [data-reef] { cursor: crosshair; }
+    canvas { cursor: pointer; }
     [data-reef] span { cursor: pointer; z-index: 1; }
-    .brushes { display: flex; align-items: center; gap: 2px; margin-right: 1rem; color: #94a9b5; font-size: .875rem; }
-    .brushes span { margin-right: .5rem; }
-    .brushes button { border-color: transparent; background: transparent; color: #97b5c3; }
-    .brushes button[aria-pressed="true"] { color: #9fe0d6; background: #102c36; border-color: #41616b; }
     @media (max-width: 720px) {
       .view-controls { width: 100%; gap: .3rem; }
-      .brushes { margin-right: auto; gap: 0; }
-      .view-controls button, .brushes { font-size: .8125rem; }
+      .view-controls button { font-size: .8125rem; }
       .view-controls button { padding-inline: .42rem; }
-      .brushes span { margin-right: .15rem; }
     }
     @media (max-width: 360px) {
-      .brushes span { display: none; }
       [data-reef] span { font-size: .8rem; }
       .view-controls button { padding-inline: .26rem; }
     }
-    body[data-view="plain"] .brushes,
     body[data-view="plain"] canvas,
     body[data-view="plain"] [data-reef],
     body[data-view="plain"] #motion,
@@ -279,11 +268,6 @@
   <header>
     <h1>alignment research</h1>
     <div class="view-controls" role="group" aria-label="Research view controls">
-      <div class="brushes" role="group" aria-label="Drag on the ocean">
-        <span>drag</span>
-        <button type="button" data-brush="cut" aria-pressed="true" title="Drag to cut through the letters">cut</button>
-        <button type="button" data-brush="grow" aria-pressed="false" title="Drag to grow a strand of letters">grow</button>
-      </div>
       <button id="motion" type="button" aria-controls="jellyfish">Pause motion</button>
       <button id="view-toggle" type="button" aria-controls="research" hidden>Ocean view</button>
     </div>

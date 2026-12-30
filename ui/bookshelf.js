@@ -53,33 +53,8 @@ viewer.addEventListener('click', event => {
 });
 
 const books = [
-  // Optional fields: read, rating and notes are display strings. Remove sample for your own review.
-  {
-    title: 'Exit, Voice, and Loyalty',
-    author: 'Alberto Hirschman',
-    sample: true,
-    read: 'December 29, 2025',
-    rating: '7/10',
-    notes: 'Useful commentary on the effective mechanisms of repair for organizations. Exit is the primary instrument of change in free market competition, while voice is the tool of politics. Loyalty influences a group members pre-disposition to express dissatisfaction through exit or voice. Important ideas for institutional design, but would have been better off as a short essay.'
-  },
-  { title: 'Endurance', author: 'Alfred Lansing' },
-  { title: 'Chip War', author: 'Chris Miller' },
-  { title: 'A Thousand Brains', author: 'Jeff Hawkins' },
-  { title: 'Antifragile', author: 'Nassim Nicholas Taleb' },
-  { title: 'Flowers for Algernon', author: 'Daniel Keyes' },
-  { title: 'Atomic Habits', author: 'James Clear' },
-  { title: 'Childhood’s End', author: 'Arthur C. Clarke' },
-  { title: 'A Brief History of Time', author: 'Stephen Hawking' },
-  { title: 'Give and Take', author: 'Adam Grant' },
-  { title: 'Ego Is the Enemy', author: 'Ryan Holiday' },
-  { title: '7 Powers', author: 'Hamilton Helmer' },
-  { title: 'Finite and Infinite Games', author: 'James P. Carse' },
-  { title: 'High Output Management', author: 'Andrew Grove' },
-  { title: 'Immune', author: 'Philipp Dettmer' },
-  { title: 'Basic Economics', author: 'Thomas Sowell' },
-  { title: 'Good to Great', author: 'Jim Collins' },
-  { title: 'Getting Things Done', author: 'David Allen' },
-  { title: 'Blitzscaling', author: 'Reid Hoffman & Chris Yeh' }
+  { title: 'Leonardo da Vinci', author: 'Walter Isaacson', status: 'Listening' },
+  { title: 'Einstein: His Life and His Universe', author: 'Walter Isaacson', status: 'Finished' }
 ];
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -110,8 +85,9 @@ for (const {title, author} of books) {
 const bookButtons = Array.from(shelf.querySelectorAll('button'));
 const bookend = document.createElement('span');
 bookend.className = 'bookend';
-bookend.textContent = 'Currently reading';
-bookButtons[2]?.after(bookend);
+const activeIndex = books.findLastIndex(book => ['Reading', 'Listening'].includes(book.status));
+bookend.textContent = books.some(book => book.status === 'Reading') ? 'Currently reading' : 'Currently listening';
+if (activeIndex >= 0) bookButtons[activeIndex].after(bookend);
 
 const [previous, next] = document.querySelectorAll('.shelf-heading button');
 function updateArrows() {
@@ -125,7 +101,7 @@ function showNote(book) {
   document.querySelector('#book-sample').hidden = !book.sample;
   document.querySelector('#book-title').textContent = book.title;
   document.querySelector('#book-author').textContent = 'By: ' + book.author;
-  document.querySelector('#book-read').textContent = book.read ? ' - Read: ' + book.read : '';
+  document.querySelector('#book-read').textContent = book.read ? ' - Read: ' + book.read : book.status ? ' - ' + book.status : '';
   document.querySelector('#book-rating').textContent = book.rating ? ' - Rating: ' + book.rating : '';
   document.querySelector('#book-notes').textContent = book.notes || '';
 }

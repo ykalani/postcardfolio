@@ -21,7 +21,7 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 
 Use SVG, CSS shapes, or painted assets for interface icons so mobile browsers preserve their intended appearance. See [icon consistency across devices](AGENTS.md#icon-consistency-across-devices).
 
-- [Research](https://yash.kalani.name/research) is a standalone ASCII-ocean experiment index. Select a sea fan, tube sponge, staghorn coral or its label to inspect the corresponding planned experiment. Tab and press Enter or Space to open a note and Escape to return to its button. Drag with Cut to part the characters, or choose Grow and draw a swaying strand. Tap open water to release a fish. Cuts heal over a few seconds and new strands fade after 24 seconds of animation. Pause freezes the scene and still allows drawing. Use the visible Plain view control (or [/research?view=plain](https://yash.kalani.name/research?view=plain)) to read every experiment and source without the animated artwork; Ocean view returns to the scene. Research is not linked from the six landscape tabs.
+- [Research](https://yash.kalani.name/research) is a standalone ASCII-ocean experiment index. Select a sea fan, tube sponge, staghorn coral or its label to inspect the corresponding planned experiment. Tab and press Enter or Space to open a note and Escape to return to its button. Tap open water to release a fish. Pause freezes the scene. Use the visible Plain view control (or [/research?view=plain](https://yash.kalani.name/research?view=plain)) to read every experiment and source without the animated artwork; Ocean view returns to the scene. Research is not linked from the six landscape tabs.
 - Unrecognized visitor page paths temporarily redirect to the homepage. Valid pages, reserved service paths, and static-file requests are excluded by [vercel.json](vercel.json); local development redirects to its local homepage.
 - On Experience, Projects, and yashstack, select the photo stamp to enlarge it while the paper is open. Close the photo or press Escape to return to the same reading position. [Photo controls](ui/photo.js) keep the stamp accessible inside the open paper.
 - The [Broad Datathon entry](projects.html#broad-datathon) links to a public case-study PDF. Original competition files and datasets are not published.
@@ -59,9 +59,9 @@ Below Research papers, use MENU to expand Faves, the lower button to play or pau
 
 ## Editing bookshelf reading notes
 
-Edit the `books` array in [ui/bookshelf.js](ui/bookshelf.js). Each entry needs a `title` and an `author`. Array order sets the shelf order, and the title determines the book’s URL fragment.
+Edit the `books` array in [ui/bookshelf.js](ui/bookshelf.js). Use only confirmed books; each entry needs a `title` and an `author`. Array order sets the shelf order, and the title determines the book’s URL fragment.
 
-Add `read` (date), `rating` (such as `'7/10'`) and `notes` (review) as plain-text strings. Omit any fields you don’t want displayed. Use `sample: true` to label an example review. Remove that flag when replacing the example with your own notes.
+Add `status` (Reading, Listening, or Finished), `read` (date), `rating` (such as `'7/10'`) and `notes` (review) as plain-text strings. Omit any fields you don’t want displayed. Use `sample: true` to label an example review. Remove that flag when replacing the example with your own notes.
 
 ## Research papers
 

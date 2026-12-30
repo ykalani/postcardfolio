@@ -8,7 +8,7 @@
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const noise = (x, y = 0) => { const n = sin(x * 127.1 + y * 311.7) * 43758.545; return n - floor(n); };
   const ocean = () => document.body.dataset.view === "ocean";
-  let offsetX, offsetY, W, H, cw, ch, cols, rows, portrait, dpr, grid, cuts;
+  let offsetX, offsetY, W, H, cw, ch, cols, rows, portrait, dpr, grid;
   let time = 0, drift = 0, frame, last, playing = !reduced.matches;
   const reefs = ["fan", "sponge", "coral"].map((id, i) => ({
     button: document.querySelector('[data-reef="' + id + '"]'), ink: 1 + i
@@ -240,7 +240,7 @@
   const lamp=lightMap.getContext("2d",{alpha:false});
   const pointer={x:-1000,y:-1000,time:-100};
   main.addEventListener("pointermove",e=>{
-    if(!playing||!ocean()||document.body.dataset.inspect)return;
+    if(!playing||!ocean()||e.buttons||document.body.dataset.inspect)return;
     [pointer.x,pointer.y]=point(e);
     pointer.time=time;
   });
@@ -728,114 +728,34 @@
     }
   }
 
-  // Dragging scatters the actual letters. A stationary tap still selects the note.
-  let drag=null, mode="cut", suppressClick=false;
-  const threads=[], visitors=[];
-  const tools=[...document.querySelectorAll("[data-brush]")];
-  for(const tool of tools) tool.addEventListener("click",()=>{
-    mode=tool.dataset.brush;
-    for(const btn of tools) btn.setAttribute("aria-pressed",btn===tool);
-    main.dataset.brush=mode;
-  });
+  // A stationary tap releases a fish. Dragging leaves the reef untouched.
+  let tap=null;
+  const visitors=[];
   function point(e) {
     const box=view.getBoundingClientRect();
     return [(e.clientX-box.left)/cw-.5,(e.clientY-box.top)/ch-.5];
   }
-  function stroke(x,y) {
-    const radius=portrait?27:46;
-    if(mode==="grow") {
-      const {anchor,nodes}=drag.thread;
-      const last=nodes.at(-1);
-      if(last && Math.hypot(x-anchor.x-last.x,y-anchor.y-last.y)<.67) return;
-      nodes.push({x:x-anchor.x,y:y-anchor.y});
-      if(nodes.length>480)nodes.shift();
-      drag.thread.born=time;
-      return;
-    }
-    const rx=Math.ceil(radius/cw),ry=Math.ceil(radius/ch);
-    for(let j=Math.max(0,round(y)-ry);j<=Math.min(rows-1,round(y)+ry);j++) {
-      for(let i=Math.max(0,round(x)-rx);i<=Math.min(cols-1,round(x)+rx);i++) {
-        const dx=(i-x)*cw,dy=(j-y)*ch,dist=Math.hypot(dx,dy);
-        if(dist>=radius) continue;
-        const idx=j*cols+i;
-        // Only the closest sample determines which side of the stroke a letter moves to.
-        if(!cuts[idx] || cuts[idx].dist>dist || time-cuts[idx].born>.55) {
-          const angle=Math.atan2(dy,dx)+(noise(i,j)-.5)*.85;
-          const speed=(radius-dist+2)*(.92+noise(j,i)*.78);
-          cuts[idx]={born:time,dist,dx:speed*cos(angle),dy:speed*sin(angle)};
-        }
-      }
-    }
-    for(const {nodes,anchor} of threads) for(const n of nodes) {
-      if(Math.hypot((anchor.x+n.x-x)*cw,(anchor.y+n.y-y)*ch)<radius*.7)n.cut=true;
-    }
-  }
-  main.addEventListener("pointerdown",e=>{
-    if(!ocean()||!e.isPrimary||e.button!==0||e.target.closest("section"))return;
-    suppressClick=false;
-    if(e.target.closest("[data-reef] span")||document.body.dataset.inspect)return;
+  view.addEventListener("pointerdown",e=>{
+    if(!ocean()||!e.isPrimary||e.button!==0||document.body.dataset.inspect)return;
+    tap={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  view.addEventListener("pointermove",e=>{
+    if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=7)tap=null;
+  });
+  view.addEventListener("pointerup",e=>{
+    if(!tap||tap.id!==e.pointerId)return;
+    const still=Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<7;
+    tap=null;
+    if(!still)return;
     const [x,y]=point(e);
-    const anchor=reefs.find(a=>a.button===e.target) || animals.find(a=>abs(x-a.x)<a.w/2 && y>a.y && y<a.y+a.h) || {x:0,y:0,ink:y>rows-11?4:1};
-    drag={id:e.pointerId,x,y,active:false,thread:{anchor,nodes:[],born:time}};
-    e.target.setPointerCapture(e.pointerId);
-  });
-  function move(e) {
-    if(!drag||e.pointerId!==drag.id)return;
-    const [x,y]=point(e), dx=x-drag.x,dy=y-drag.y;
-    if(!drag.active) {
-      if(Math.hypot(dx*cw,dy*ch)<7)return;
-      drag.active=true;
-      if(mode==="grow") {
-        threads.push(drag.thread);
-        if(threads.length>24)threads.shift();
-      }
-    }
-    const steps=Math.ceil(Math.hypot(dx,dy)*1.35);
-    if(!steps)return;
-    for(let i=0;i<=steps;i++)stroke(drag.x+dx*i/steps,drag.y+dy*i/steps);
-    drag.x=x;drag.y=y;
+    visitors.push({x:clamp(x,3,cols-4),y,born:time});
+    if(visitors.length>16)visitors.shift();
     if(!playing)draw();
-  }
-  main.addEventListener("pointermove",move);
-  main.addEventListener("pointerup",e=>{
-    if(!drag||e.pointerId!==drag.id)return;
-    move(e);
-    suppressClick=drag.active;
-    if(!drag.active&&e.target===view) {
-      visitors.push({x:clamp(drag.x,3,cols-4),y:drag.y,born:time});
-      if(visitors.length>16)visitors.shift();
-      if(!playing)draw();
-    }
-    drag=null;
   });
-  main.addEventListener("pointercancel",()=>{drag=null;});
-  main.addEventListener("click",e=>{
-    if(suppressClick && e.detail) {
-      e.stopPropagation();
-      e.preventDefault();
-      suppressClick=false;
-    }
-  },true);
+  view.addEventListener("pointercancel",()=>{tap=null;});
+  view.addEventListener("pointerleave",()=>{tap=null;});
 
   function additions() {
-    for(const {nodes,anchor,born} of threads) {
-      const age=time-born;
-      if(age>24)continue;
-      nodes.forEach(({x,y,cut},i)=>{
-        if(cut)return;
-        const sway=Math.min(i/12,1)*sin(age*1.7-i*.23)*Math.min(1,age);
-        const value=5-Math.max(0,age-19);
-        const px=anchor.x+x+sway,py=anchor.y+y;
-        const next=nodes[i+1]||nodes[i-1]||nodes[i];
-        const angle=Math.atan2(next.y-y,next.x-x);
-        const curl=2.4*sin(i*.29-age*1.3);
-        const ox=cos(angle+PI/2)*curl,oy=sin(angle+PI/2)*curl*.68;
-        put(px+ox,py+oy,i%4===0?"o":":",anchor.ink,value-1);
-        put(px-ox,py-oy,i%4===0?"*":".",anchor.ink,value-1);
-        put(px,py,"o+*:+"[i%5],anchor.ink,value);
-        if(i===nodes.length-1)put(px,py,"@",anchor.ink,5);
-      });
-    }
     for(const v of visitors) {
       const age=time-v.born, right=v.x<cols/2;
       const x=v.x+(right?1:-1)*age*3.3, y=v.y+1.5*sin(age*2)-age*.5;
@@ -894,19 +814,11 @@
     const pitch=buffer.width;
     pixels.fill(paper);
     for(let i=0;i<grid.length;i++) {
-      const id=grid[i], cut=cuts[i];
-      if(cut&&time-cut.born>=3.4)cuts[i]=null;
+      const id=grid[i];
       if(!id)continue;
       let x=(i%cols+.5+offsetX[i])*cw,y=(floor(i/cols)+.5+offsetY[i])*ch;
-      let ink=id>>7;
-      if(cuts[i]) {
-        const age=time-cut.born;
-        const amount=(.93+.07*Math.min(1,age*5))*(1-clamp((age-1.1)/2.3,0,1)**2)**2;
-        x+=cut.dx*amount;
-        y+=(cut.dy-age*7)*amount;
-        if(ink%6<5)ink+=round(amount);
-      }
-      // Scattered light comes from the moved letter so the gap stays dark.
+      const ink=id>>7;
+      // Light follows each visible glyph.
       if(ink%6>1 && x>=0 && y>=0 && x<W && y<H) {
         const dest=(floor(y/ch)*cols+floor(x/cw))*4;
         const [r,g,b]=radiance[ink];
@@ -969,9 +881,8 @@
     grid=new Uint16Array(cols*rows);
     offsetX=new Float32Array(grid.length);
     offsetY=new Float32Array(grid.length);
-    cuts=new Array(grid.length);
-    threads.length=visitors.length=0;
-    drag=null;
+    visitors.length=0;
+    tap=null;
     anchors();
     draw();
   }
@@ -980,7 +891,7 @@
     if(!last||now-last>=32) {
       const dt=last?Math.min(.1,(now-last)/1000):0;
       time+=dt;
-      if(!drag&&!document.body.dataset.inspect)drift+=dt;
+      if(!document.body.dataset.inspect)drift+=dt;
       last=now;
       draw();
     }
@@ -995,7 +906,7 @@
   motion.addEventListener("click",()=>{playing=!playing;sync();});
   reduced.addEventListener("change",()=>{playing=!reduced.matches;sync();});
   document.addEventListener("visibilitychange",sync);
-  document.addEventListener("research:viewchange",()=>{drag=null;resize();sync();});
+  document.addEventListener("research:viewchange",()=>{tap=null;resize();sync();});
   new ResizeObserver(resize).observe(view);
   window.addEventListener("resize",resize);
   resize();sync();
