@@ -59,7 +59,7 @@ Below Research papers, use MENU to expand Faves, the lower button to play or pau
 
 ## Editing bookshelf reading notes
 
-Edit the `books` array in [ui/bookshelf.js](ui/bookshelf.js). Use only confirmed books; each entry needs a `title` and an `author`. Array order sets the shelf order, and the title determines the book’s URL fragment.
+Edit the `books` array in [ui/bookshelf.js](ui/bookshelf.js). Use only confirmed books (from the reading list or personal collection); each entry needs a `title` and an `author`. Array order sets the shelf order, and the title determines the book’s URL fragment.
 
 Add `status` (Reading, Listening, or Finished), `read` (date), `rating` (such as `'7/10'`) and `notes` (review) as plain-text strings. Omit any fields you don’t want displayed. Use `sample: true` to label an example review. Remove that flag when replacing the example with your own notes.
 

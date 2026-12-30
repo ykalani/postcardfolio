@@ -54,7 +54,25 @@ viewer.addEventListener('click', event => {
 
 const books = [
   { title: 'Leonardo da Vinci', author: 'Walter Isaacson', status: 'Listening' },
-  { title: 'Einstein: His Life and His Universe', author: 'Walter Isaacson', status: 'Finished' }
+  { title: 'Einstein: His Life and His Universe', author: 'Walter Isaacson', status: 'Finished' },
+  { title: "Atomic Habits", author: "James Clear" },
+  { title: "Flowers for Algernon", author: "Daniel Keyes" },
+  { title: "How to Win Friends and Influence People", author: "Dale Carnegie" },
+  { title: "King, Warrior, Magician, Lover", author: "Robert Moore & Douglas Gillette" },
+  { title: "Several Short Sentences About Writing", author: "Verlyn Klinkenborg" },
+  { title: "The 48 Laws of Power", author: "Robert Greene" },
+  { title: "The Almanack of Naval Ravikant", author: "Eric Jorgenson" },
+  { title: "The Compound Effect", author: "Darren Hardy" },
+  { title: "The Essays of Warren Buffett", author: "Warren E. Buffett (edited by Lawrence A. Cunningham)" },
+  { title: "The Lessons of History", author: "Will & Ariel Durant" },
+  { title: "The Power of Now", author: "Eckhart Tolle" },
+  { title: "The Start-Up of You", author: "Reid Hoffman & Ben Casnocha" },
+  { title: "The War of Art", author: "Steven Pressfield" },
+  { title: "The Winged Gospel", author: "Joseph J. Corn" },
+  { title: "Think and Grow Rich", author: "Napoleon Hill" },
+  { title: "Thinking as a Science", author: "Henry Hazlitt" },
+  { title: "Thinking in Bets", author: "Annie Duke" },
+  { title: "When We Cease to Understand the World", author: "Benjamin Labatut" }
 ];
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
