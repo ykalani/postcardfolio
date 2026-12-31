@@ -25,6 +25,7 @@
 .shelf-heading button:disabled{opacity:.3;cursor:default}
 .books{position:relative;display:flex;align-items:end;gap:2px;overflow-x:auto;scrollbar-width:none;padding:8px 2px 0;border-bottom:5px solid #956443;margin-bottom:7px}
 .postcard-stage{grid-template-columns:minmax(0,1fr)}
+#postcard{transform:none}
 .books{--spine:40px;--open:155px;padding-top:18px}
 .books button{--ink:#325962;position:relative;flex:none;width:var(--spine);height:182px;padding:0;color:#fff4cf;perspective:900px}
 .books button:nth-of-type(5n+2){--ink:#994a34;height:174px}
