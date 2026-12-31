@@ -57,7 +57,7 @@ Replace [the résumé PDF](assets/Yash_Kalani_Resume-AI.pdf) in place and redepl
 
 [Life](https://yash.kalani.name/life) opens with Friends on a straight, unrotated postcard. Select a photo to enlarge it. Bookshelf and research papers follow below. Old `/bookshelf` links redirect to `/life` and keep book fragments.
 
-Below Research papers, Faves shows the playlist's song titles and artists in order. Scroll the iPod screen or use the wheel to move through the list; the Spotify logo beside Faves opens the playlist. In Podcasts, swipe through My Shows or use the arrows. Tap a cover, then press play in the phone. Both sections include direct Spotify links. See [player controls](ui/listening.js).
+Below Research papers, Faves shows the playlist's song titles and artists in order. Scroll the iPod screen or use the wheel to move through the list; tap a song to open one official Spotify preview player, or close it to stop playback. The Spotify logo beside Faves opens the playlist. Spotify controls playback and availability. In Podcasts, swipe through My Shows or use the arrows. Tap a cover, then press play in the phone. Each cover opens a selected favorite episode: Costco, Escheat show (Update), DoorDash: Tony Xu, The airline CEO putting Starlink on every plane, or Reiner Pope on how LLMs are trained and served. Both sections include direct Spotify links. See [player controls](ui/listening.js).
 
 ## Editing bookshelf reading notes
 
