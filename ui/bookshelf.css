@@ -130,5 +130,6 @@ body:has(#paper-viewer[open]){overflow:hidden}
 #song-preview::backdrop {background:#1d2926a0}
 #song-preview .preview-close {display:grid;place-items:center;margin-left:auto;width:44px;height:44px;background:none;color:#263439;border:0;border-radius:50%;cursor:pointer}
 #song-preview .preview-close:is(:hover,:focus-visible) {background:#c9d2c6}
+#song-link {display:block;margin-top:8px;color:#325962;text-align:center;font:14px/1.5 Arial,sans-serif}
 #song-preview iframe {display:block;border:0;border-radius:12px;width:100%}
 .covers small {display:block;color:#d9d1e3;line-height:1.2;margin-top:3px}

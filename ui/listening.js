@@ -23,6 +23,7 @@ faves.addEventListener('click', event => {
   player.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
   player.src = 'https://open.spotify.com/embed/track/' + button.dataset.track;
   songPlayer.replaceChildren(player);
+  document.querySelector('#song-link').href = 'https://open.spotify.com/track/' + button.dataset.track;
   songPreview.showModal();
 });
 songPreview.querySelector('button').addEventListener('click', () => songPreview.close());
