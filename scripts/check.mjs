@@ -13,7 +13,7 @@ const pageScenes = {
 const scenes = [['great-sand-dunes','guide.webp',12],['hawaii-volcanoes','guide.jpg',5],['banff','guide.webp',7],['sleeping-bear','guide.webp',12],['beaumont','guide.webp',9]];
 const root = new URL('../', import.meta.url);
 const scripts = [];
-for (const dir of ['scenes', 'ui', 'scripts', 'research']) {
+for (const dir of ['scenes', 'ui', 'scripts']) {
   for (const file of await readdir(new URL(dir + '/', root), {recursive:true})) {
     if (/\.[cm]?js$/.test(file)) scripts.push(dir + '/' + file);
   }
@@ -49,7 +49,7 @@ assert.ok(live.looseLeaves.length<=8&&live.looseLeaves.every(leaf=>leaf.x<190),'
 for (const name of [live.atlas,...live.foreground.map(group=>group.atlas),'cloud-curtain-p1.webp']) {
   await access(new URL('assets/'+name,root));
 }
-for (const page of [...Object.keys(pageScenes),'credits.html','research.html']) {
+for (const page of [...Object.keys(pageScenes),'credits.html']) {
   const html = await readFile(new URL(page,root),'utf8');
   if (page === 'life.html') {
     const images = html.replace(/<!--[\s\S]*?-->/g, '').match(/<img\b[^>]*>/g) ?? [];
@@ -77,12 +77,12 @@ for (const page of [...Object.keys(pageScenes),'credits.html','research.html']) 
     await access(new URL(target.replace(/^\//,''),root));
   }
 }
-const researchHTML = await readFile(new URL('research.html', root), 'utf8');
-const rendererPaths = researchHTML.match(/renderer\.src = location\.protocol === "file:" \? "\.\/([^"]+)" : "\/([^"]+)";/);
-assert.ok(rendererPaths, 'Research renderer paths are declared');
-assert.equal(rendererPaths[1], rendererPaths[2], 'Local and deployed research renderer paths match');
-await access(new URL(rendererPaths[1], root));
 const routing = JSON.parse(await readFile(new URL('vercel.json', root), 'utf8'));
+for (const route of ['/research', '/research/', '/research.html', '/research/research-page.js']) {
+  const rewrite = routing.rewrites.find(rule => rule.source === route);
+  assert.ok(rewrite, route + ': external Ktric route exists');
+  assert.equal(new URL(rewrite.destination).origin, 'https://ktric.vercel.app', route + ': Ktric owns research');
+}
 const unknownPageRedirect = routing.redirects.find(rule => rule.destination === 'https://yash.kalani.name/');
 assert.equal(unknownPageRedirect.permanent, false, 'Unknown-page redirect is temporary');
 const unknownPage = new RegExp('^' + unknownPageRedirect.source + '$');

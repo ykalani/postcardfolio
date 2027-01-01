@@ -1,6 +1,10 @@
 {
   "cleanUrls": true,
   "rewrites": [
+    {"source":"/research","destination":"https://ktric.vercel.app/"},
+    {"source":"/research/","destination":"https://ktric.vercel.app/"},
+    {"source":"/research.html","destination":"https://ktric.vercel.app/"},
+    {"source":"/research/research-page.js","destination":"https://ktric.vercel.app/research/research-page.js"},
     {"source":"/ui/now-playing","destination":"/api/now-playing"},
     {"source":"/api/forge","destination":"https://yashos-eosin.vercel.app/api/forge"},
     {"source":"/yashOS/","destination":"https://yashos-eosin.vercel.app/"},

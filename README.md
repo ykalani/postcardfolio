@@ -15,13 +15,13 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 | `/tech-blog` | tech blog ([tech-blog.html](tech-blog.html)) | Beaumont Tower | [beaumont.js](scenes/beaumont.js) |
 | `/life` | [life.html](life.html) | Lake Louise, Banff | [banff.js](scenes/banff.js) |
 
-| `/research` | [research.html](research.html) | ASCII ocean | [research-page.js](research/research-page.js) |
+| `/research` | [Ktric](https://github.com/ykalani/ktric) | ASCII ocean | Proxied from standalone Ktric deployment |
 
 ### Routes and publishing
 
 Use SVG, CSS shapes, or painted assets for interface icons so mobile browsers preserve their intended appearance. See [icon consistency across devices](AGENTS.md#icon-consistency-across-devices).
 
-- [Research](https://yash.kalani.name/research) is a standalone ASCII-ocean experiment index. Select a sea fan, tube sponge, staghorn coral or its label to inspect the corresponding planned experiment. Tab and press Enter or Space to open a note and Escape to return to its button. Tap open water to release a fish. Pause freezes the scene. Use the visible Plain view control (or [/research?view=plain](https://yash.kalani.name/research?view=plain)) to read every experiment and source without the animated artwork; Ocean view returns to the scene. Research is not linked from the six landscape tabs.
+- [Research](https://yash.kalani.name/research) is now maintained in [Ktric](https://github.com/ykalani/ktric), an independently deployed ASCII-ocean experiment index. The portfolio proxies the standalone app at /research and its renderer; local development redirects to the standalone deployment (override with `KTRIC_URL`). Select a sea fan, tube sponge, staghorn coral or its label to inspect the corresponding planned experiment. Tab and press Enter or Space to open a note and Escape to return to its button. Tap open water to release a fish. Pause freezes the scene. Use the visible Plain view control (or [/research?view=plain](https://yash.kalani.name/research?view=plain)) to read every experiment and source without the animated artwork; Ocean view returns to the scene. Research is not linked from the six landscape tabs.
 - Unrecognized visitor page paths temporarily redirect to the homepage. Valid pages, reserved service paths, and static-file requests are excluded by [vercel.json](vercel.json); local development redirects to its local homepage.
 - On Experience, Projects, and yashstack, select the photo stamp to enlarge it while the paper is open. Close the photo or press Escape to return to the same reading position. [Photo controls](ui/photo.js) keep the stamp accessible inside the open paper.
 - The [Broad Datathon entry](projects.html#broad-datathon) links to a public case-study PDF. Original competition files and datasets are not published.
