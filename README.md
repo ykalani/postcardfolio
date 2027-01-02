@@ -19,7 +19,7 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 
 ### Routes and publishing
 
-The seven static pages share [the avatar favicon](favicon.svg).
+The seven static pages use the browser title `Yash Kalani` and share [the avatar favicon](favicon.svg).
 
 Use SVG, CSS shapes, or painted assets for interface icons so mobile browsers preserve their intended appearance. See [icon consistency across devices](AGENTS.md#icon-consistency-across-devices).
 

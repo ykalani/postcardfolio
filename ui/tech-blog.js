@@ -2,7 +2,6 @@
   const list = document.getElementById('articles');
   const articles = [...document.querySelectorAll('article.paper-entry')];
   const heading = document.getElementById('paper-title');
-  const indexTitle = document.title;
 
   // Keep the list in sync with each article's heading and publication date.
   for (const article of articles) {
@@ -30,7 +29,6 @@
     const active = target?.closest('article.paper-entry');
     list.hidden = Boolean(active);
     for (const article of articles) article.hidden = article !== active;
-    document.title = active ? active.querySelector('h3').textContent + ' \u00b7 Yash Kalani' : indexTitle;
     if (initial && !active) return;
     const start = active ? target : heading;
     start.tabIndex = -1;
