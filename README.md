@@ -19,6 +19,8 @@ Source for [yash.kalani.name](https://yash.kalani.name): static HTML, CSS, and J
 
 ### Routes and publishing
 
+The seven static pages share [the avatar favicon](favicon.svg).
+
 Use SVG, CSS shapes, or painted assets for interface icons so mobile browsers preserve their intended appearance. See [icon consistency across devices](AGENTS.md#icon-consistency-across-devices).
 
 - [Research](https://yash.kalani.name/research) is now maintained in [Ktric](https://github.com/ykalani/ktric), an independently deployed ASCII-ocean experiment index. The portfolio proxies the standalone app at /research and its renderer; local development redirects to the standalone deployment (override with `KTRIC_URL`). Select a sea fan, tube sponge, staghorn coral or its label to inspect the corresponding planned experiment. Tab and press Enter or Space to open a note and Escape to return to its button. Tap open water to release a fish. Pause freezes the scene. Use the visible Plain view control (or [/research?view=plain](https://yash.kalani.name/research?view=plain)) to read every experiment and source without the animated artwork; Ocean view returns to the scene. Research is not linked from the six landscape tabs.
