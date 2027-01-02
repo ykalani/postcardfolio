@@ -1,11 +1,12 @@
 (() => {
   const viewer = document.querySelector('#photo-viewer');
   const stamp = document.querySelector('.scene-photo-stamp');
+  const home = document.querySelector('.home-stamp');
   const sheet = document.querySelector('.paper-sheet');
   if (sheet) {
     // Only descendants of the open modal can receive clicks or keyboard focus.
     const scene = stamp.parentElement;
-    const placeStamp = () => (sheet.open ? sheet : scene).append(stamp);
+    const placeStamp = () => (sheet.open ? sheet : scene).append(home, stamp);
     new MutationObserver(placeStamp).observe(sheet, {attributes:true, attributeFilter:['open']});
     if (sheet.open) placeStamp();
   }

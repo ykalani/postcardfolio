@@ -29,6 +29,7 @@ Use SVG, CSS shapes, or painted assets for interface icons so mobile browsers pr
 - The [Broad Datathon entry](projects.html#broad-datathon) links to a public case-study PDF. Original competition files and datasets are not published.
 - Select the corner stamp on the tech blog to enlarge the game day photo. Beaumont Tower links to Instagram.
 - The desktop “feel the falls!” label moves clear of the postcard and points back to Bridalveil Fall.
+- Select the avatar stamp at the upper left of any landscape to return home.
 - Select the profile photo on the home postcard to enlarge it in the same viewer used for scene photos.
 - The home postcard pairs Yash’s greeting and introduction with ruled lines for the résumé PDF, LinkedIn and GitHub. The links stack below the introduction on phones. Select More links to flip it over.
 - `/about` and `/links` both open the back of the home postcard with all profile links at `/?about=1`; they are not separate content pages. Production routing is defined in [vercel.json](vercel.json). The local server is a development approximation.
